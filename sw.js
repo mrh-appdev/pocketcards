@@ -1,18 +1,28 @@
 'use strict';
 
-const CACHE_NAME = 'pocketcards-pwa-v6.1.2-icons';
+const CACHE_NAME = 'pocketcards-pwa-v6.1.3';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icons/icon.svg',
+  './icons/icon-20.png',
+  './icons/icon-29.png',
   './icons/icon-32.png',
+  './icons/icon-40.png',
+  './icons/icon-58.png',
+  './icons/icon-60.png',
+  './icons/icon-76.png',
+  './icons/icon-80.png',
+  './icons/icon-87.png',
   './icons/icon-120.png',
   './icons/icon-152.png',
   './icons/icon-167.png',
   './icons/icon-180.png',
   './icons/icon-192.png',
+  './icons/icon-256.png',
   './icons/icon-512.png',
+  './icons/icon-1024.png',
   './icons/apple-touch-icon.png'
 ];
 

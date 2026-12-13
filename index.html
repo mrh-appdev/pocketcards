@@ -9,8 +9,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; worker-src 'self';" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#006A6A" />
+<meta name="theme-color" content="#007A72" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
@@ -154,25 +155,45 @@ svg.ico{display:inline-block;vertical-align:middle;flex-shrink:0}
 .mob-menu-btn{display:inline-flex}
 
 /* ===== Dashboard ===== */
-.dash-shell{display:flex;height:100%;min-height:0;width:100%;background:var(--bg);overflow:hidden}
-.dash-side{width:220px;flex-shrink:0;border-right:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;padding:14px 12px;gap:6px;overflow:auto}
+.dash-shell{display:flex;height:100%;min-height:0;width:100%;background:var(--bg);overflow:hidden;position:relative}
+.dash-shell::before{content:'';position:absolute;inset:0;pointer-events:none;background:
+  radial-gradient(900px 420px at 12% -10%, rgba(0,122,114,.14), transparent 60%),
+  radial-gradient(700px 380px at 90% 0%, rgba(232,168,56,.10), transparent 55%),
+  radial-gradient(600px 400px at 70% 100%, rgba(46,139,139,.08), transparent 50%);
+  z-index:0}
+.dash-side{position:relative;z-index:1;width:220px;flex-shrink:0;border-right:1px solid var(--line);background:color-mix(in srgb, var(--card) 92%, transparent);backdrop-filter:blur(16px);display:flex;flex-direction:column;padding:14px 12px;gap:6px;overflow:auto}
 .dash-side-title{font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.04em;text-transform:uppercase;padding:4px 10px 8px}
-.dash-nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;font-size:13px;font-weight:600;color:var(--text2);cursor:pointer;transition:background .14s,color .14s;border:none;background:transparent;width:100%;text-align:left}
+.dash-nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;font-size:13px;font-weight:600;color:var(--text2);cursor:pointer;transition:background .14s,color .14s,transform .14s;border:none;background:transparent;width:100%;text-align:left}
 .dash-nav-item:hover{background:var(--hover);color:var(--text)}
-.dash-nav-item.on{background:var(--md-secondary-container);color:var(--md-on-secondary-container)}
+.dash-nav-item.on{background:var(--md-secondary-container);color:var(--md-on-secondary-container);box-shadow:0 4px 14px rgba(0,50,48,.08)}
 .dash-nav-item .cnt{margin-left:auto;font-size:11px;font-weight:700;padding:2px 8px;border-radius:9999px;background:var(--subtle);color:var(--text3)}
 .dash-nav-item.on .cnt{background:rgba(0,32,32,.12);color:var(--md-on-secondary-container)}
-.dash-main{flex:1;min-width:0;overflow:auto;padding:18px 20px 40px;display:flex;flex-direction:column;gap:18px}
-.dash-hero{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.dash-metric{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:var(--md-elev-1);display:flex;flex-direction:column;gap:6px}
-.dash-metric .m-label{font-size:12px;font-weight:600;color:var(--text3)}
-.dash-metric .m-val{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
-.dash-metric.overdue .m-val{color:#D94B38}
+.dash-main{position:relative;z-index:1;flex:1;min-width:0;overflow:auto;padding:20px 22px 48px;display:flex;flex-direction:column;gap:16px}
+.dash-hero{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.dash-metric{position:relative;background:color-mix(in srgb, var(--card) 88%, transparent);border:1px solid color-mix(in srgb, var(--line) 80%, transparent);border-radius:24px;padding:18px 18px 16px;box-shadow:0 10px 28px rgba(15,40,38,.07), 0 1px 0 rgba(255,255,255,.4) inset;display:flex;flex-direction:column;gap:10px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);overflow:hidden;transition:transform .18s ease, box-shadow .18s ease}
+.dash-metric:hover{transform:translateY(-2px);box-shadow:0 16px 36px rgba(15,40,38,.10), 0 1px 0 rgba(255,255,255,.5) inset}
+.dash-metric .m-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dash-metric .m-ico{width:32px;height:32px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.55);border:1px solid rgba(0,0,0,.06);color:var(--text2);flex-shrink:0}
+.dash-metric .m-go{width:28px;height:28px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.7);border:none;color:var(--text);cursor:pointer;transition:background .14s,transform .14s}
+.dash-metric .m-go:hover{background:#fff;transform:scale(1.05)}
+.dash-metric .m-label{font-size:13px;font-weight:600;color:var(--text2);letter-spacing:-.01em}
+.dash-metric .m-val{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1;color:var(--text)}
+.dash-metric .m-sub{display:flex;align-items:center;gap:8px;min-height:18px}
+.dash-metric .m-spark{flex:1;height:22px;opacity:.85}
+.dash-metric.overdue{background:linear-gradient(145deg, rgba(217,75,56,.16), rgba(255,255,255,.55) 55%, rgba(255,255,255,.35))}
+.dash-metric.overdue .m-val{color:#C23B2C}
+.dash-metric.today{background:linear-gradient(145deg, rgba(232,168,56,.18), rgba(255,255,255,.55) 55%, rgba(255,255,255,.35))}
 .dash-metric.today .m-val{color:#B8531E}
+.dash-metric.high{background:linear-gradient(145deg, rgba(0,122,114,.18), rgba(255,255,255,.55) 55%, rgba(255,255,255,.35))}
 .dash-metric.high .m-val{color:var(--accent)}
-.dash-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:var(--md-elev-1)}
+html[data-theme="dark"] .dash-metric{background:color-mix(in srgb, var(--card) 80%, transparent);box-shadow:0 12px 32px rgba(0,0,0,.28)}
+html[data-theme="dark"] .dash-metric.overdue{background:linear-gradient(145deg, rgba(217,75,56,.28), rgba(30,40,40,.55))}
+html[data-theme="dark"] .dash-metric.today{background:linear-gradient(145deg, rgba(232,168,56,.25), rgba(30,40,40,.55))}
+html[data-theme="dark"] .dash-metric.high{background:linear-gradient(145deg, rgba(0,122,114,.28), rgba(30,40,40,.55))}
+html[data-theme="dark"] .dash-metric .m-ico,html[data-theme="dark"] .dash-metric .m-go{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.08);color:var(--text2)}
+.dash-card{background:color-mix(in srgb, var(--card) 94%, transparent);border:1px solid color-mix(in srgb, var(--line) 85%, transparent);border-radius:24px;padding:16px 18px;box-shadow:0 10px 28px rgba(15,40,38,.06);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .dash-card-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:8px}
-.dash-card-h h3{margin:0;font-size:14px;font-weight:700}
+.dash-card-h h3{margin:0;font-size:14px;font-weight:700;letter-spacing:-.01em}
 .dash-focus-list{display:flex;flex-direction:column;gap:8px}
 .dash-cat-label{font-size:11px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:var(--text3);margin:12px 0 6px;padding:0 2px}
 .dash-cat-label:first-child{margin-top:0}
@@ -237,19 +258,23 @@ svg.ico{display:inline-block;vertical-align:middle;flex-shrink:0}
 .dash-list-item .li-s{font-size:11px;color:var(--text3);flex-shrink:0}
 @media(max-width:960px){
   .dash-side{display:none}
-  .dash-hero{grid-template-columns:repeat(3,1fr);gap:8px}
-  .dash-metric{padding:12px 10px;border-radius:14px}
-  .dash-metric .m-label{font-size:10px}
-  .dash-metric .m-val{font-size:20px}
+  .dash-hero{grid-template-columns:repeat(3,1fr);gap:10px}
+  .dash-metric{padding:12px 12px;border-radius:20px}
+  .dash-metric .m-label{font-size:11px}
+  .dash-metric .m-val{font-size:22px}
+  .dash-metric .m-ico{width:28px;height:28px}
+  .dash-metric .m-go{width:26px;height:26px}
   .dash-two-col{grid-template-columns:1fr}
 }
 @media(max-width:860px){
   .dash-main{padding:12px 12px 28px}
 }
 @media(max-width:400px){
-  .dash-metric{padding:10px 8px}
-  .dash-metric .m-val{font-size:18px}
-  .dash-metric .m-label{font-size:9px}
+  .dash-metric{padding:10px 10px;border-radius:18px}
+  .dash-metric .m-val{font-size:20px}
+  .dash-metric .m-label{font-size:10px}
+  .dash-metric .m-spark{display:none}
+  .dash-metric .m-sub{min-height:0}
 }
 @media(max-width:860px){.float-nav{display:none}.bnav{display:flex}.hide-sm{display:none!important}}
 
@@ -921,6 +946,7 @@ body.kb-open .sl-detail{bottom:0!important}
 
 const ICONS={
   chevL:'<polyline points="15 18 9 12 15 6"/>',
+  arrowUpR:'<line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/>',
   shapes:'<rect x="3" y="3" width="7" height="7" rx="1"/><circle cx="17.5" cy="6.5" r="3.5"/><path d="M14 20l4-7 4 7z"/>',
   db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
   annotate:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
@@ -1065,7 +1091,7 @@ async function encryptBackupPayload(payload,pass,meta={}){
   const iv=crypto.getRandomValues(new Uint8Array(12));
   const key=await deriveAesKey(pass,salt,150000);
   const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(payload)));
-  return{audithubEncrypted:true,alg:'AES-256-GCM',kdf:'PBKDF2-SHA256',iterations:150000,salt:b64(salt),iv:b64(iv),exportedAt:now(),...meta,ciphertext:b64(ct)};
+  return{pocketcardsEncrypted:true,alg:'AES-256-GCM',kdf:'PBKDF2-SHA256',iterations:150000,salt:b64(salt),iv:b64(iv),exportedAt:now(),...meta,ciphertext:b64(ct)};
 }
 async function decryptBackupPayload(env,pass){
   const key=await deriveAesKey(pass,u8(env.salt),env.iterations||150000);
@@ -1112,7 +1138,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:1,minor:2,build:'20261213.17'};
+const APP_VER={significant:6,major:1,minor:3,build:'20261213.23'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -1522,7 +1548,7 @@ async function handleImportFile(f,opts={}){
   if(!f)return;
   try{
     const parsed=JSON.parse(await f.text());
-    if(parsed&&parsed.audithubEncrypted){
+    if(parsed&&(parsed.pocketcardsEncrypted||parsed.audithubEncrypted)){
       const{m:modalEl}=openModal('Decrypt 256-bit Backup',`
         <p style="margin:0 0 12px;font-size:13px;color:var(--text2)">This backup is encrypted with <strong>AES-256-GCM</strong>${parsed.projectCode?` (Project: <b>${esc(parsed.projectCode)}</b>)`:''}. Enter the backup password / PIN to unlock and restore.</p>
         <div class="field"><label>Backup Password / PIN</label><input type="password" class="inp" id="imp-pin" placeholder="Enter backup password / PIN"/></div>
@@ -7031,9 +7057,33 @@ async function renderDashboard(){
     <aside class="dash-side">${sideHtml}</aside>
     <div class="dash-main">
       <div class="dash-hero" id="dash-sec-focus">
-        <div class="dash-metric overdue"><div class="m-label">Overdue</div><div class="m-val">${overdueN}</div></div>
-        <div class="dash-metric today"><div class="m-label">Due today</div><div class="m-val">${todayN}</div></div>
-        <div class="dash-metric high"><div class="m-label">High priority</div><div class="m-val">${highN}</div></div>
+        <div class="dash-metric overdue" data-jump-focus="overdue">
+          <div class="m-top">
+            <span class="m-ico">${ico('bell',15)}</span>
+            <button type="button" class="m-go" data-ds-jump="focus" title="Open Focus">${ico('arrowUpR',14)}</button>
+          </div>
+          <div class="m-label">Overdue</div>
+          <div class="m-val">${overdueN}</div>
+          <div class="m-sub"><svg class="m-spark" viewBox="0 0 80 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14 L12 12 L24 15 L36 9 L48 11 L60 6 L72 8 L80 4" fill="none" stroke="#C23B2C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/></svg></div>
+        </div>
+        <div class="dash-metric today" data-jump-focus="today">
+          <div class="m-top">
+            <span class="m-ico">${ico('clock',15)}</span>
+            <button type="button" class="m-go" data-ds-jump="focus" title="Open Focus">${ico('arrowUpR',14)}</button>
+          </div>
+          <div class="m-label">Due today</div>
+          <div class="m-val">${todayN}</div>
+          <div class="m-sub"><svg class="m-spark" viewBox="0 0 80 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12 L12 10 L24 13 L36 8 L48 10 L60 7 L72 9 L80 5" fill="none" stroke="#B8531E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/></svg></div>
+        </div>
+        <div class="dash-metric high" data-jump-focus="high">
+          <div class="m-top">
+            <span class="m-ico">${ico('star',15)}</span>
+            <button type="button" class="m-go" data-ds-jump="focus" title="Open Focus">${ico('arrowUpR',14)}</button>
+          </div>
+          <div class="m-label">High priority</div>
+          <div class="m-val">${highN}</div>
+          <div class="m-sub"><svg class="m-spark" viewBox="0 0 80 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 10 L12 12 L24 8 L36 11 L48 6 L60 9 L72 5 L80 7" fill="none" stroke="#007A72" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/></svg></div>
+        </div>
       </div>
 
       <div class="dash-card" id="dash-sec-focus-list">
@@ -7085,6 +7135,21 @@ async function renderDashboard(){
     const el=root.querySelector('#'+id);
     if(main&&el){main.scrollTo({top:Math.max(0, el.offsetTop-12), behavior:'smooth'});}
   });
+  root.querySelectorAll('[data-ds-jump]').forEach(b=>b.onclick=e=>{
+    e.stopPropagation();
+    S.dashSection='focus';
+    root.querySelectorAll('[data-ds]').forEach(x=>x.classList.toggle('on',x.dataset.ds==='focus'));
+    const el=root.querySelector('#dash-sec-focus-list')||root.querySelector('#dash-sec-focus');
+    const main=root.querySelector('.dash-main');
+    if(main&&el) main.scrollTo({top:Math.max(0, el.offsetTop-12), behavior:'smooth'});
+  });
+  root.querySelectorAll('.dash-metric').forEach(card=>card.addEventListener('click',e=>{
+    if(e.target.closest('button')) return;
+    S.dashSection='focus';
+    const el=root.querySelector('#dash-sec-focus-list')||root.querySelector('#dash-sec-focus');
+    const main=root.querySelector('.dash-main');
+    if(main&&el) main.scrollTo({top:Math.max(0, el.offsetTop-12), behavior:'smooth'});
+  }));
   root.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{S.dashDate=b.dataset.day;renderDashboard()});
   root.querySelector('#dash-cal-prev')?.addEventListener('click',()=>{
     const d=dashParseYMD(sel);d.setMonth(d.getMonth()-1);S.dashDate=dashLocalYMD(d);renderDashboard();

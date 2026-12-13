@@ -1,4 +1,4 @@
-# PocketCards — Hubs & Flows (v6.1.2)
+# PocketCards — Hubs & Flows (v6.1.3)
 
 **PocketCards** (formerly PocketScope) is a local-first, offline-ready **Progressive Web App (PWA)** built with zero external or commercial libraries. It unifies **Actions & Notes (Hubs)**, **Process Walkthrough Diagrams (Flows)**, **IndexedDB storage**, and **AES-256-GCM encrypted backups** into a single Material 3 workspace.
 
