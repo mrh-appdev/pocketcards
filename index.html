@@ -169,7 +169,7 @@ svg.ico{display:inline-block;vertical-align:middle;flex-shrink:0}
 .dash-nav-item .cnt{margin-left:auto;font-size:11px;font-weight:700;padding:2px 8px;border-radius:9999px;background:var(--subtle);color:var(--text3)}
 .dash-nav-item.on .cnt{background:rgba(0,32,32,.12);color:var(--md-on-secondary-container)}
 .dash-main{position:relative;z-index:1;flex:1;min-width:0;overflow:auto;padding:20px 22px 48px;display:flex;flex-direction:column;gap:16px}
-.dash-hero{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.dash-hero{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .dash-metric{position:relative;background:color-mix(in srgb, var(--card) 88%, transparent);border:1px solid color-mix(in srgb, var(--line) 80%, transparent);border-radius:24px;padding:18px 18px 16px;box-shadow:0 10px 28px rgba(15,40,38,.07), 0 1px 0 rgba(255,255,255,.4) inset;display:flex;flex-direction:column;gap:10px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);overflow:hidden;transition:transform .18s ease, box-shadow .18s ease}
 .dash-metric:hover{transform:translateY(-2px);box-shadow:0 16px 36px rgba(15,40,38,.10), 0 1px 0 rgba(255,255,255,.5) inset}
 .dash-metric .m-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -184,12 +184,15 @@ svg.ico{display:inline-block;vertical-align:middle;flex-shrink:0}
 .dash-metric.overdue .m-val{color:#C23B2C}
 .dash-metric.today{background:linear-gradient(145deg, rgba(232,168,56,.18), rgba(255,255,255,.55) 55%, rgba(255,255,255,.35))}
 .dash-metric.today .m-val{color:#B8531E}
-.dash-metric.high{background:linear-gradient(145deg, rgba(0,122,114,.18), rgba(255,255,255,.55) 55%, rgba(255,255,255,.35))}
-.dash-metric.high .m-val{color:var(--accent)}
+.dash-metric.week{background:linear-gradient(145deg, rgba(0,122,114,.18), rgba(255,255,255,.55) 55%, rgba(255,255,255,.35))}
+.dash-metric.week .m-val{color:var(--accent)}
+.dash-metric.open{background:linear-gradient(145deg, rgba(46,139,139,.14), rgba(255,255,255,.55) 55%, rgba(255,255,255,.35))}
+.dash-metric.open .m-val{color:#1F6F6A}
 html[data-theme="dark"] .dash-metric{background:color-mix(in srgb, var(--card) 80%, transparent);box-shadow:0 12px 32px rgba(0,0,0,.28)}
 html[data-theme="dark"] .dash-metric.overdue{background:linear-gradient(145deg, rgba(217,75,56,.28), rgba(30,40,40,.55))}
 html[data-theme="dark"] .dash-metric.today{background:linear-gradient(145deg, rgba(232,168,56,.25), rgba(30,40,40,.55))}
-html[data-theme="dark"] .dash-metric.high{background:linear-gradient(145deg, rgba(0,122,114,.28), rgba(30,40,40,.55))}
+html[data-theme="dark"] .dash-metric.week{background:linear-gradient(145deg, rgba(0,122,114,.28), rgba(30,40,40,.55))}
+html[data-theme="dark"] .dash-metric.open{background:linear-gradient(145deg, rgba(46,139,139,.22), rgba(30,40,40,.55))}
 html[data-theme="dark"] .dash-metric .m-ico,html[data-theme="dark"] .dash-metric .m-go{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.08);color:var(--text2)}
 .dash-card{background:color-mix(in srgb, var(--card) 94%, transparent);border:1px solid color-mix(in srgb, var(--line) 85%, transparent);border-radius:24px;padding:16px 18px;box-shadow:0 10px 28px rgba(15,40,38,.06);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .dash-card-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:8px}
@@ -258,7 +261,7 @@ html[data-theme="dark"] .dash-metric .m-ico,html[data-theme="dark"] .dash-metric
 .dash-list-item .li-s{font-size:11px;color:var(--text3);flex-shrink:0}
 @media(max-width:960px){
   .dash-side{display:none}
-  .dash-hero{grid-template-columns:repeat(3,1fr);gap:10px}
+  .dash-hero{grid-template-columns:repeat(2,1fr);gap:10px}
   .dash-metric{padding:12px 12px;border-radius:20px}
   .dash-metric .m-label{font-size:11px}
   .dash-metric .m-val{font-size:22px}
@@ -373,7 +376,8 @@ html[data-theme="dark"] .dash-metric .m-ico,html[data-theme="dark"] .dash-metric
 .fn-btn.danger{color:var(--red)}.fn-btn.danger:hover{background:var(--red-bg);color:var(--red)}
 .sl-det-back{display:none;align-items:center;gap:4px}
 .sl-det-back-lbl{font-weight:600}
-#dt-popout-host .sl-det-back{display:inline-flex!important}
+#dt-popout-host .sl-det-back{display:none!important}
+#dt-popout-host .sl-det-top #dt-del{display:inline-flex!important}
 .sl-det-body{flex:1;overflow:auto;padding:0;position:relative}
 .sl-det-inner{padding:18px 22px}
 .sl-det-foot{padding:8px 22px;border-top:1px solid var(--line);font-size:11px;color:var(--text3);display:flex;justify-content:space-between;flex-shrink:0;background:var(--card2)}
@@ -564,6 +568,21 @@ body.kb-open .sl-detail{bottom:0!important}
 .fl-sub-float-pop{position:absolute;right:12px;bottom:58px;z-index:26;width:min(340px,88vw);max-height:300px;overflow:auto;background:var(--md-surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--md-elev-3);padding:12px}
 .fl-chrome-hidden .fl-tl,.fl-chrome-hidden .fl-tr,.fl-chrome-hidden .fl-dock,.fl-chrome-hidden .fl-zoom,.fl-chrome-hidden .fl-align,.fl-chrome-hidden .fl-minimap,.fl-chrome-hidden .fl-sub-float-btn,.fl-chrome-hidden .fl-sub-float-pop,.fl-chrome-hidden .fl-fab-menu{display:none!important}
 .fl-show-ui{position:absolute;top:12px;right:12px;z-index:28;box-shadow:var(--shadow2)}
+
+/* Tablet portrait / narrow tablet: bnav visible under 860px; avoid dock overlap */
+@media(max-width:1024px) and (min-width:761px){
+  .fl-dock{bottom:14px;max-width:min(94vw,720px);flex-wrap:nowrap;overflow-x:auto}
+  .fl-zoom{bottom:14px;left:12px}
+  .fl-sub-float-btn{bottom:14px;right:12px}
+  .fl-sub-float-pop{bottom:58px;right:12px}
+}
+@media(max-width:860px) and (min-width:761px){
+  .fl-dock{bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:28}
+  .fl-zoom{bottom:calc(128px + env(safe-area-inset-bottom,0px));left:8px;z-index:28}
+  .fl-sub-float-btn{bottom:calc(128px + env(safe-area-inset-bottom,0px));right:8px;z-index:28}
+  .fl-sub-float-pop{bottom:calc(172px + env(safe-area-inset-bottom,0px));right:8px;z-index:29}
+}
+
 .side-sheet-bd{position:fixed;inset:calc(56px + env(safe-area-inset-top,0px)) 0 0 0;background:rgba(19,28,28,.22);z-index:68;backdrop-filter:blur(1px)}.side-sheet-bd[hidden]{display:none!important}
 @media(max-width:760px){
   .fl-side.open{position:fixed;top:calc(52px + env(safe-area-inset-top,0px));right:0;bottom:calc(54px + env(safe-area-inset-bottom,0px));width:100%;z-index:70;border-radius:24px 24px 0 0;box-shadow:var(--md-elev-3)}
@@ -848,11 +867,12 @@ body.kb-open .sl-detail{bottom:0!important}
   .fl-ink-bar{bottom:112px}
   .comments-col{position:fixed;inset:56px 0 58px 0;width:100%;z-index:60}
   .sl-det-body{padding-bottom:58px}
-  .fl-dock{bottom:8px;max-width:calc(100vw - 16px);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
-  .fl-zoom{bottom:64px;left:8px}
+  /* Keep Flows chrome above bottom nav (bnav ~64px + safe area) */
+  .fl-dock{bottom:calc(72px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 16px);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;z-index:28}
+  .fl-zoom{bottom:calc(128px + env(safe-area-inset-bottom,0px));left:8px;z-index:28}
   .fl-minimap{display:none}
-  .fl-sub-float-btn{bottom:64px;right:8px}
-  .fl-sub-float-pop{bottom:108px;right:8px}
+  .fl-sub-float-btn{bottom:calc(128px + env(safe-area-inset-bottom,0px));right:8px;z-index:28}
+  .fl-sub-float-pop{bottom:calc(172px + env(safe-area-inset-bottom,0px));right:8px;z-index:29}
   .set-wrap{padding:10px 10px 16px}
   .set-map-nav{width:100%;border-right:none}
   .set-map.has-detail .set-map-nav{display:none}
@@ -3426,10 +3446,13 @@ async function renderDetailPane(host){
   const atts=await dbBy('attachments','noteId',task.id);
   const tags=(task.fields?.tags||'').split(',').map(s=>s.trim()).filter(Boolean);
   const owners=parseOwners(task.fields?.owner);
+  const isFs=host.id==='dt-popout-host';
 
   host.innerHTML=`
     <div class="sl-det-top">
-      <button type="button" class="btn btn-g btn-sm sl-det-back" id="dt-back" title="Back to list">${ico('chevL',15)}<span class="sl-det-back-lbl">Back</span></button>
+      ${isFs
+        ? `<button type="button" class="fn-btn danger" id="dt-del" title="Move to Recycle Bin" aria-label="Delete">${ico('trash',15)}</button>`
+        : `<button type="button" class="btn btn-g btn-sm sl-det-back" id="dt-back" title="Back to list">${ico('chevL',15)}<span class="sl-det-back-lbl">Back</span></button>`}
       ${src==='flows'?`<button type="button" class="btn btn-s btn-sm" id="dt-jump">${ico('flow',14)} Flow Step ↗</button>`:''}
       ${host.id==='sl-detail'?`<button type="button" class="fn-btn" id="dt-popout" title="Edit in Full Screen" aria-label="Edit in Full Screen">${ico('extWin',15)}</button>`:''}
       <div class="fn-group" style="margin-left:auto">
@@ -3452,7 +3475,7 @@ async function renderDetailPane(host){
           <div class="sl-chk ${done?'done':''}" id="dt-chk" style="margin-top:5px">${done?ico('check',12):''}</div>
           <button type="button" class="note-emoji-btn ${task.emoji?'has':''}" id="dt-emoji-btn" title="${task.emoji?'Change emoji':'Add emoji'}">${task.emoji?esc(task.emoji):'+'}</button>
           <input class="sl-det-title" id="dt-title" value="${esc(task.title||'')}" style="${done?'text-decoration:line-through;color:var(--text3)':''}"/>
-          <button type="button" class="fn-btn danger" id="dt-del" title="Move to Recycle Bin" aria-label="Delete">${ico('trash',15)}</button>
+          ${isFs?'':`<button type="button" class="fn-btn danger" id="dt-del" title="Move to Recycle Bin" aria-label="Delete">${ico('trash',15)}</button>`}
         </div>
         <div class="sl-chips">
           <label class="sl-chip">${ico('folder',13)} <select id="dt-proj">${[['active','Active'],['not-started','Not Started'],['on-hold','On Hold'],['closed','Closed']].map(([st,lbl])=>{const grp=S.projects.filter(p=>(p.status||'active')===st||(st==='closed'&&p.status==='completed'));return grp.length?`<optgroup label="${lbl}">${grp.map(p=>`<option value="${p.id}" ${p.id===task.projectId?'selected':''}>${esc(p.code)}</option>`).join('')}</optgroup>`:''}).join('')}</select></label>
@@ -3493,7 +3516,6 @@ async function renderDetailPane(host){
     </div>
     <div class="sl-det-foot"><span><span id="dt-wc">0 words</span><span id="dt-save-st" class="save-st saved">✓ Saved</span></span><span>By ${esc(task.author||S.settings.name||'User')} · ${(task.updatedAt||now()).slice(0,16).replace('T',' ')}</span></div>`;
 
-  const isFs=host.id==='dt-popout-host';
   const fsSlot=isFs?document.getElementById('dt-fs-title-slot'):null;
   if(fsSlot){
     fsSlot.innerHTML='';
@@ -6882,7 +6904,9 @@ async function renderDashboard(){
   const focus=dashFocusItems(tasks);
   const overdueN=focus.filter(x=>x.overdue).length;
   const todayN=focus.filter(x=>x.dueToday).length;
-  const highN=focus.filter(x=>x.high).length;
+  const weekN=tasksDueWithin(7,tasks).filter(x=>!x.done).length;
+  const openN=(dashStatusCounts(tasks).open)||tasks.filter(t=>!isTaskDone(t)).length;
+  const activeProjN=projects.filter(p=>p.status==='active'||p.status==='not_started'||!p.status).length;
   const sel=dashEnsureDate();
   const dayItems=dashItemsForDay(tasks,sel);
   const {map:stMap,statuses}=dashStatusCounts(tasks);
@@ -7075,14 +7099,23 @@ async function renderDashboard(){
           <div class="m-val">${todayN}</div>
           <div class="m-sub"><svg class="m-spark" viewBox="0 0 80 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12 L12 10 L24 13 L36 8 L48 10 L60 7 L72 9 L80 5" fill="none" stroke="#B8531E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/></svg></div>
         </div>
-        <div class="dash-metric high" data-jump-focus="high">
+        <div class="dash-metric week" data-jump-section="calendar">
           <div class="m-top">
-            <span class="m-ico">${ico('star',15)}</span>
-            <button type="button" class="m-go" data-ds-jump="focus" title="Open Focus">${ico('arrowUpR',14)}</button>
+            <span class="m-ico">${ico('cal',15)}</span>
+            <button type="button" class="m-go" data-ds-jump="calendar" title="Open Calendar">${ico('arrowUpR',14)}</button>
           </div>
-          <div class="m-label">High priority</div>
-          <div class="m-val">${highN}</div>
-          <div class="m-sub"><svg class="m-spark" viewBox="0 0 80 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 10 L12 12 L24 8 L36 11 L48 6 L60 9 L72 5 L80 7" fill="none" stroke="#007A72" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/></svg></div>
+          <div class="m-label">Due this week</div>
+          <div class="m-val">${weekN}</div>
+          <div class="m-sub"><svg class="m-spark" viewBox="0 0 80 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12 L12 10 L24 11 L36 8 L48 9 L60 6 L72 7 L80 4" fill="none" stroke="#007A72" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/></svg></div>
+        </div>
+        <div class="dash-metric open" data-jump-section="status">
+          <div class="m-top">
+            <span class="m-ico">${ico('checkSq',15)}</span>
+            <button type="button" class="m-go" data-ds-jump="status" title="Open Status">${ico('arrowUpR',14)}</button>
+          </div>
+          <div class="m-label">Open actions</div>
+          <div class="m-val">${openN}</div>
+          <div class="m-sub"><svg class="m-spark" viewBox="0 0 80 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14 L12 13 L24 12 L36 11 L48 10 L60 9 L72 8 L80 7" fill="none" stroke="#2E8B8B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/></svg></div>
         </div>
       </div>
 
@@ -7137,9 +7170,11 @@ async function renderDashboard(){
   });
   root.querySelectorAll('[data-ds-jump]').forEach(b=>b.onclick=e=>{
     e.stopPropagation();
-    S.dashSection='focus';
-    root.querySelectorAll('[data-ds]').forEach(x=>x.classList.toggle('on',x.dataset.ds==='focus'));
-    const el=root.querySelector('#dash-sec-focus-list')||root.querySelector('#dash-sec-focus');
+    const sec=b.getAttribute('data-ds-jump')||'focus';
+    S.dashSection=sec;
+    root.querySelectorAll('[data-ds]').forEach(x=>x.classList.toggle('on',x.dataset.ds===sec));
+    const map={focus:'dash-sec-focus-list',calendar:'dash-sec-calendar',projects:'dash-sec-projects',status:'dash-sec-status',recent:'dash-sec-recent'};
+    const el=root.querySelector('#'+(map[sec]||'dash-sec-focus-list'))||root.querySelector('#dash-sec-focus');
     const main=root.querySelector('.dash-main');
     if(main&&el) main.scrollTo({top:Math.max(0, el.offsetTop-12), behavior:'smooth'});
   });
