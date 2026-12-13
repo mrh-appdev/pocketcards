@@ -784,11 +784,15 @@ html[data-theme="dark"] .note-toolbar{background:rgba(25,30,30,.92)}
 }
 
 @media print{
-  @page{size:landscape;margin:10mm}
-  body{background:#fff!important}
-  .topbar,.bnav,.float-nav,.rem-bar,.fl-dock,.fl-zoom,.fl-side,.fl-tl,.fl-tr,.fl-minimap,.fl-align,.dock-stack,.sl-side,.sl-list-pane,.sl-resizer,.sl-det-top,.sl-det-foot,.note-toolbar,.sub-float-btn,.sub-float-pop{display:none!important}
+  /* Prefer A3 landscape; browser print dialog may still allow override */
+  @page{size:A3 landscape;margin:8mm}
+  html,body{background:#fff!important;width:100%!important;height:auto!important;overflow:visible!important}
+  .app{height:auto!important;overflow:visible!important}
+  .topbar,.bnav,.float-nav,.rem-bar,.upd-bar,.fl-dock,.fl-zoom,.fl-side,.fl-tl,.fl-tr,.fl-minimap,.fl-align,.dock-stack,.sl-side,.sl-list-pane,.sl-resizer,.sl-det-top,.sl-det-foot,.note-toolbar,.sub-float-btn,.sub-float-pop,.dash-side,.dash-shell{display:none!important}
   .workspace,.pane,.sl-shell,.sl-detail,.fl-shell,.fl-main,.fl-host{position:static!important;height:auto!important;overflow:visible!important;width:100%!important;max-width:100%!important}
-  #fl-svg{width:100%!important;height:90vh!important;background:#fff!important}.pane:not(.on){display:none!important}
+  #pane-flows.pane.on{display:block!important}
+  #fl-svg{width:100%!important;height:auto!important;max-height:none!important;background:#fff!important;display:block!important}
+  .pane:not(.on){display:none!important}
 }
 </style>
 </head>
@@ -1010,7 +1014,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:1,minor:2,build:'20261213.15'};
+const APP_VER={significant:6,major:1,minor:2,build:'20261213.16'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -1018,10 +1022,10 @@ const appVersionFull=()=>`v${APP_VERSION} (Build ${APP_BUILD})`;
 
 const S={
   project:null,projects:[],allTasks:[],tasks:[],allNodes:[],attCounts:{},binCount:0,
-  module:'workspace',wsView:'all',wsStatus:'open',wsProj:'all',wsTag:'',wsSearch:'',itemSort:'dueDate',itemGroup:'due',collapsedGroups:new Set(),dashDate:null,dashSection:'focus',dashMonthPopOpen:false,dashStatusFilter:null,dashScrollTo:null,dashScrollTop:null,
+  module:'dashboard',wsView:'all',wsStatus:'open',wsProj:'all',wsTag:'',wsSearch:'',itemSort:'dueDate',itemGroup:'due',collapsedGroups:new Set(),dashDate:null,dashSection:'focus',dashMonthPopOpen:false,dashStatusFilter:null,dashScrollTo:null,dashScrollTop:null,
   activeId:null,detailWidth:null,mobSideOpen:false,sideCollapsed:false,scCollapsed:false,tagsCollapsed:false,commentsOpen:false,setSection:'profile',
-  settings:{name:'User',avatar:'a1',avatarEmoji:'🧭',avatarBg:'#006A6A',theme:'light',version:APP_VERSION,backupEveryDays:7,lastBackup:null,pinHash:'',pinSalt:'',onboarded:false,demoMode:false,shortcuts:[],defaultMilestoneStages:['Engagement','Planning','Fieldwork','Reporting'],updatePolicy:'prompt',dismissedUpdateVersion:null},
-  unlocked:false,diagrams:[],diagram:null,nodes:[],edges:[],layers:[],undo:[],redo:[],
+  settings:{name:'User',avatar:'a1',avatarEmoji:'🧭',avatarBg:'#006A6A',theme:'light',version:APP_VERSION,backupEveryDays:7,lastBackup:null,pinHash:'',pinSalt:'',onboarded:false,demoMode:false,shortcuts:[],defaultMilestoneStages:['Engagement','Planning','Fieldwork','Reporting'],updatePolicy:'prompt',dismissedUpdateVersion:null,launchModule:'dashboard'},
+  unlocked:false,_booted:false,_resumeModule:null,diagrams:[],diagram:null,nodes:[],edges:[],layers:[],undo:[],redo:[],
   selected:null,selectedIds:new Set(),selectedEdge:null,snapshots:[],tags:[]
 };
 function applyTheme(t){
@@ -1474,12 +1478,12 @@ async function ensureSeed(){
 }
 async function loadSettings(){
   const s=await dbGet('kv','settings');
-  if(s)S.settings={name:s.name||'User',avatar:s.avatar||'a1',avatarEmoji:s.avatarEmoji||'🧭',avatarBg:s.avatarBg||'#006A6A',theme:s.theme||'light',version:APP_VERSION,pinHash:s.pinHash||'',pinSalt:s.pinSalt||'',backupEveryDays:s.backupEveryDays??7,autoSaveMins:s.autoSaveMins??10,lastBackup:s.lastBackup||null,backupDismissed:!!s.backupDismissed,onboarded:!!s.onboarded,demoMode:!!s.demoMode,shortcuts:Array.isArray(s.shortcuts)?s.shortcuts:[],defaultMilestoneStages:Array.isArray(s.defaultMilestoneStages)&&s.defaultMilestoneStages.length?s.defaultMilestoneStages:['Engagement','Planning','Fieldwork','Reporting'],noteStatuses:Array.isArray(s.noteStatuses)&&s.noteStatuses.length?s.noteStatuses:[...DEFAULT_NOTE_STATUSES],updatePolicy:['prompt','manual','stay'].includes(s.updatePolicy)?s.updatePolicy:'prompt',dismissedUpdateVersion:s.dismissedUpdateVersion||null};
+  if(s)S.settings={name:s.name||'User',avatar:s.avatar||'a1',avatarEmoji:s.avatarEmoji||'🧭',avatarBg:s.avatarBg||'#006A6A',theme:s.theme||'light',version:APP_VERSION,pinHash:s.pinHash||'',pinSalt:s.pinSalt||'',backupEveryDays:s.backupEveryDays??7,autoSaveMins:s.autoSaveMins??10,lastBackup:s.lastBackup||null,backupDismissed:!!s.backupDismissed,onboarded:!!s.onboarded,demoMode:!!s.demoMode,shortcuts:Array.isArray(s.shortcuts)?s.shortcuts:[],defaultMilestoneStages:Array.isArray(s.defaultMilestoneStages)&&s.defaultMilestoneStages.length?s.defaultMilestoneStages:['Engagement','Planning','Fieldwork','Reporting'],noteStatuses:Array.isArray(s.noteStatuses)&&s.noteStatuses.length?s.noteStatuses:[...DEFAULT_NOTE_STATUSES],updatePolicy:['prompt','manual','stay'].includes(s.updatePolicy)?s.updatePolicy:'prompt',dismissedUpdateVersion:s.dismissedUpdateVersion||null,launchModule:['dashboard','workspace','flows'].includes(s.launchModule)?s.launchModule:'dashboard'};
   applyTheme(S.settings.theme);
   if(typeof restartAutoSaveTimer==='function')restartAutoSaveTimer();
 }
 async function saveSettings(extra={}){const cur=await dbGet('kv','settings')||{id:'settings'};Object.assign(cur,S.settings,extra,{id:'settings'});await dbPut('kv',cur)}
-async function loadUI(){const ui=await dbGet('kv','ui');if(ui){S.module=ui.module==='tasks'||ui.module==='notes'?'workspace':(ui.module||'workspace');S.wsView=ui.wsView==='notes'?'all':(ui.wsView||'all');S.activeDiagramId=ui.activeDiagramId||null;S.detailWidth=ui.detailWidth||null;S.itemSort=ui.itemSort||'dueDate';S.itemGroup=ui.itemGroup||'due';S.sideCollapsed=!!ui.sideCollapsed;S.scCollapsed=!!ui.scCollapsed;S.tagsCollapsed=!!ui.tagsCollapsed;S.railPinned=!!ui.railPinned}}
+async function loadUI(){const ui=await dbGet('kv','ui');if(ui){S.module=ui.module==='tasks'||ui.module==='notes'?'workspace':(['dashboard','workspace','flows','settings'].includes(ui.module)?ui.module:'dashboard');S.wsView=ui.wsView==='notes'?'all':(ui.wsView||'all');S.activeDiagramId=ui.activeDiagramId||null;S.detailWidth=ui.detailWidth||null;S.itemSort=ui.itemSort||'dueDate';S.itemGroup=ui.itemGroup||'due';S.sideCollapsed=!!ui.sideCollapsed;S.scCollapsed=!!ui.scCollapsed;S.tagsCollapsed=!!ui.tagsCollapsed;S.railPinned=!!ui.railPinned}}
 async function saveUI(){await dbPut('kv',{id:'ui',activeProjectId:S.project?.id||null,module:S.module,wsView:S.wsView,activeDiagramId:S.diagram?.id||null,detailWidth:S.detailWidth,itemSort:S.itemSort,itemGroup:S.itemGroup,sideCollapsed:!!S.sideCollapsed,scCollapsed:!!S.scCollapsed,tagsCollapsed:!!S.tagsCollapsed,railPinned:!!S.railPinned})}
 function projectModTs(p){
   let max=String(p?.updatedAt||p?.createdAt||'');
@@ -1605,7 +1609,9 @@ function showLock(mode='enter',onVerified=null){
       el.hidden=true;
       if(mode==='verify-change'){showLock('setup',onVerified);return}
       if(mode==='verify-remove'){S.settings.pinHash='';S.settings.pinSalt='';await saveSettings({pinHash:'',pinSalt:''});toast('PIN removed');if(onVerified)onVerified();return}
-      S.unlocked=true;bootApp();
+      // Cold start vs mid-session lock
+      if(S._booted)await resumeAfterUnlock();
+      else await bootApp();
     }
   };
 }
@@ -1689,7 +1695,7 @@ function showShortcutsModal(){
   openModal('Keyboard Shortcuts',`
     <h4 class="set-sec">Global</h4>
     <div class="layer-row"><span style="flex:1">Quick Jump / Search</span><span><span class="kbd">Ctrl/⌘ + K</span> or <span class="kbd">/</span></span></div>
-    <div class="layer-row"><span style="flex:1">Hubs / Flows / Comments / Reminders / Settings</span><span><span class="kbd">1</span> <span class="kbd">2</span> <span class="kbd">3</span> <span class="kbd">4</span> <span class="kbd">5</span></span></div>
+    <div class="layer-row"><span style="flex:1">Home / Hubs / Flows / Comments / Reminders / Settings</span><span><span class="kbd">1</span> <span class="kbd">2</span> <span class="kbd">3</span> <span class="kbd">4</span> <span class="kbd">5</span> <span class="kbd">6</span></span></div>
     <div class="layer-row"><span style="flex:1">Keyboard Shortcuts / Close Popup</span><span><span class="kbd">?</span> / <span class="kbd">Esc</span></span></div>
     <h4 class="set-sec" style="margin-top:14px">Hubs (Actions &amp; Notes)</h4>
     <div class="layer-row"><span style="flex:1">New Action / Note</span><span class="kbd">N</span></div>
@@ -4856,11 +4862,12 @@ function ensureGlobalListeners(){
     if(typing)return;
     if(e.key==='?'){e.preventDefault();showShortcutsModal();return}
     if(e.key==='/'){e.preventDefault();openQuickJump();return}
-    if(e.key==='1'){S.module='workspace';await saveUI();render();return}
-    if(e.key==='2'){S.module='flows';await saveUI();render();return}
-    if(e.key==='3'){e.preventDefault();document.getElementById('nav-comments')?.click();return}
-    if(e.key==='4'){e.preventDefault();document.getElementById('nav-reminders')?.click();return}
-    if(e.key==='5'){S.module='settings';await saveUI();render();return}
+    if(e.key==='1'){S.module='dashboard';await saveUI();render();return}
+    if(e.key==='2'){S.module='workspace';await saveUI();render();return}
+    if(e.key==='3'){S.module='flows';await saveUI();render();return}
+    if(e.key==='4'){e.preventDefault();document.getElementById('nav-comments')?.click();return}
+    if(e.key==='5'){e.preventDefault();document.getElementById('nav-reminders')?.click();return}
+    if(e.key==='6'){S.module='settings';await saveUI();render();return}
     if(S.module==='workspace'){
       if(e.key.toLowerCase()==='n'){e.preventDefault();document.getElementById('sl-quick-add')?.focus();return}
       if(e.key.toLowerCase()==='c'){e.preventDefault();S.commentsOpen=!S.commentsOpen;syncChrome();renderWorkspace();return}
@@ -5610,6 +5617,63 @@ function openNodeDrawer(node){
   body.querySelector('#dn-add-todo').onclick=async()=>{node.todos=node.todos||[];const td={id:uid('td'),text:'Follow-up action',done:false,owner:'',due:'',tags:[],taskId:null};node.todos.push(td);await syncWalkTodoToTask(node,td);await save();renderTodos();window._paintFlowSubTasks?.()};
 }
 
+
+function printFlowLandscapeA3(){
+  const run=()=>{
+    const svg=document.getElementById('fl-svg');
+    if(!svg){toast('Open a Flow first');return}
+    const nodes=S.nodes||[];
+    let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+    for(const n of nodes){
+      const x=+n.x||0,y=+n.y||0,w=+(n.w||n.width||160)||160,h=+(n.h||n.height||80)||80;
+      minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x+w);maxY=Math.max(maxY,y+h);
+    }
+    // strokes / freehand points if present
+    for(const n of nodes){
+      if(Array.isArray(n.points)){
+        for(const pt of n.points){
+          const px=Array.isArray(pt)?+pt[0]:+pt.x, py=Array.isArray(pt)?+pt[1]:+pt.y;
+          if(isFinite(px)&&isFinite(py)){minX=Math.min(minX,px);minY=Math.min(minY,py);maxX=Math.max(maxX,px);maxY=Math.max(maxY,py)}
+        }
+      }
+    }
+    if(!nodes.length||!isFinite(minX)){minX=0;minY=0;maxX=1200;maxY=800}
+    const pad=48;
+    minX-=pad;minY-=pad;maxX+=pad;maxY+=pad;
+    const bw=Math.max(40,maxX-minX), bh=Math.max(40,maxY-minY);
+    const prev={
+      viewBox:svg.getAttribute('viewBox'),
+      width:svg.getAttribute('width'),
+      height:svg.getAttribute('height'),
+      style:svg.getAttribute('style')||'',
+      preserveAspectRatio:svg.getAttribute('preserveAspectRatio')
+    };
+    svg.setAttribute('viewBox',`${minX} ${minY} ${bw} ${bh}`);
+    svg.setAttribute('preserveAspectRatio','xMidYMid meet');
+    svg.removeAttribute('width');svg.removeAttribute('height');
+    svg.style.width='100%';
+    svg.style.height='auto';
+    svg.style.maxHeight='none';
+    let cleaned=false;
+    const cleanup=()=>{
+      if(cleaned)return;cleaned=true;
+      if(prev.viewBox!=null)svg.setAttribute('viewBox',prev.viewBox);else svg.removeAttribute('viewBox');
+      if(prev.width!=null)svg.setAttribute('width',prev.width);else svg.removeAttribute('width');
+      if(prev.height!=null)svg.setAttribute('height',prev.height);else svg.removeAttribute('height');
+      if(prev.preserveAspectRatio!=null)svg.setAttribute('preserveAspectRatio',prev.preserveAspectRatio);
+      svg.setAttribute('style',prev.style);
+      window.removeEventListener('afterprint',cleanup);
+    };
+    window.addEventListener('afterprint',cleanup);
+    setTimeout(cleanup,60000);
+    setTimeout(()=>window.print(),120);
+  };
+  if(S.module!=='flows'||!document.getElementById('fl-svg')){
+    S.module='flows';
+    saveUI().then(()=>render().then(()=>setTimeout(run,80)));
+  }else run();
+}
+
 function openLayersDock(){
   const dock=document.getElementById('dock-layers');
   document.getElementById('dock-snaps')?.classList.remove('open');
@@ -5991,7 +6055,7 @@ function exportFlowToMermaid(){
   const a=document.createElement('a');a.href=u;a.download=(S.diagram.title||'flow').replace(/[^\w\-]+/g,'_')+'.mmd';a.click();
   setTimeout(()=>URL.revokeObjectURL(u),1000);toast('Mermaid exported');
 }
-function openPrintDock(){const dock=document.getElementById('dock-print');document.getElementById('dock-layers')?.classList.remove('open');document.getElementById('dock-snaps')?.classList.remove('open');if(dock.classList.contains('open')){dock.classList.remove('open');return}dock.innerHTML=`<div class="dock-title">Share / Export</div><div class="dock-item" id="fl-exp-csv"><div class="dock-meta"><strong>Export CSV (.csv)</strong><span>Tabular steps &amp; links</span></div></div><div class="dock-item" id="fl-exp-xlsx"><div class="dock-meta"><strong>Export Excel (.xlsx)</strong><span>Spreadsheet workbook</span></div></div><div class="dock-item" id="fl-exp-drawio"><div class="dock-meta"><strong>Export draw.io (.drawio)</strong><span>Editable diagram for draw.io</span></div></div><div class="dock-item" id="fl-exp-mmd"><div class="dock-meta"><strong>Export Mermaid (.mmd)</strong><span>Mermaid flowchart syntax</span></div></div><div class="dock-item" id="fl-exp-md"><div class="dock-meta"><strong>Export Markdown (.md)</strong><span>Steps, descriptions &amp; links</span></div></div><div class="dock-item" id="fl-exp-bk"><div class="dock-meta"><strong>Backup This Flow (.json)</strong><span>256-bit encrypted or JSON</span></div></div><div class="dock-item" id="fl-exp-svg"><div class="dock-meta"><strong>Export SVG</strong><span>Vector diagram</span></div></div><div class="dock-item" id="fl-exp-png"><div class="dock-meta"><strong>Export PNG</strong><span>High-res image</span></div></div><div class="dock-title" style="margin-top:6px">Print / PDF</div><div class="dock-item" id="fl-exp-print"><div class="dock-meta"><strong>Print / Save as PDF</strong><span>Landscape default (adjust in print dialog)</span></div></div>`;dock.classList.add('open');dock.querySelector('#fl-exp-csv').onclick=()=>{dock.classList.remove('open');exportFlowToCsv()};dock.querySelector('#fl-exp-xlsx').onclick=()=>{dock.classList.remove('open');exportFlowToXlsx()};dock.querySelector('#fl-exp-drawio').onclick=()=>{dock.classList.remove('open');exportFlowToDrawio()};dock.querySelector('#fl-exp-mmd').onclick=()=>{dock.classList.remove('open');exportFlowToMermaid()};dock.querySelector('#fl-exp-md').onclick=()=>{dock.classList.remove('open');exportFlowToMarkdown()};dock.querySelector('#fl-exp-bk').onclick=()=>{dock.classList.remove('open');openBackupModal('',S.diagram?.id||'')};dock.querySelector('#fl-exp-svg').onclick=()=>{const xml=new XMLSerializer().serializeToString(document.getElementById('fl-svg'));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([xml],{type:'image/svg+xml'}));a.download=(S.diagram?.title||'flow')+'.svg';a.click();dock.classList.remove('open')};dock.querySelector('#fl-exp-png').onclick=()=>{const svg=document.getElementById('fl-svg');const xml=new XMLSerializer().serializeToString(svg);const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=(svg.clientWidth||1200)*2;c.height=(svg.clientHeight||800)*2;const ctx=c.getContext('2d');ctx.fillStyle='#FFFFFF';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(S.diagram?.title||'flow')+'.png';a.click()})};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);dock.classList.remove('open')};dock.querySelector('#fl-exp-print').onclick=()=>{dock.classList.remove('open');setTimeout(()=>window.print(),150)}}
+function openPrintDock(){const dock=document.getElementById('dock-print');document.getElementById('dock-layers')?.classList.remove('open');document.getElementById('dock-snaps')?.classList.remove('open');if(dock.classList.contains('open')){dock.classList.remove('open');return}dock.innerHTML=`<div class="dock-title">Share / Export</div><div class="dock-item" id="fl-exp-csv"><div class="dock-meta"><strong>Export CSV (.csv)</strong><span>Tabular steps &amp; links</span></div></div><div class="dock-item" id="fl-exp-xlsx"><div class="dock-meta"><strong>Export Excel (.xlsx)</strong><span>Spreadsheet workbook</span></div></div><div class="dock-item" id="fl-exp-drawio"><div class="dock-meta"><strong>Export draw.io (.drawio)</strong><span>Editable diagram for draw.io</span></div></div><div class="dock-item" id="fl-exp-mmd"><div class="dock-meta"><strong>Export Mermaid (.mmd)</strong><span>Mermaid flowchart syntax</span></div></div><div class="dock-item" id="fl-exp-md"><div class="dock-meta"><strong>Export Markdown (.md)</strong><span>Steps, descriptions &amp; links</span></div></div><div class="dock-item" id="fl-exp-bk"><div class="dock-meta"><strong>Backup This Flow (.json)</strong><span>256-bit encrypted or JSON</span></div></div><div class="dock-item" id="fl-exp-svg"><div class="dock-meta"><strong>Export SVG</strong><span>Vector diagram</span></div></div><div class="dock-item" id="fl-exp-png"><div class="dock-meta"><strong>Export PNG</strong><span>High-res image</span></div></div><div class="dock-title" style="margin-top:6px">Print / PDF</div><div class="dock-item" id="fl-exp-print"><div class="dock-meta"><strong>Print / Save as PDF</strong><span>Landscape default (adjust in print dialog)</span></div></div>`;dock.classList.add('open');dock.querySelector('#fl-exp-csv').onclick=()=>{dock.classList.remove('open');exportFlowToCsv()};dock.querySelector('#fl-exp-xlsx').onclick=()=>{dock.classList.remove('open');exportFlowToXlsx()};dock.querySelector('#fl-exp-drawio').onclick=()=>{dock.classList.remove('open');exportFlowToDrawio()};dock.querySelector('#fl-exp-mmd').onclick=()=>{dock.classList.remove('open');exportFlowToMermaid()};dock.querySelector('#fl-exp-md').onclick=()=>{dock.classList.remove('open');exportFlowToMarkdown()};dock.querySelector('#fl-exp-bk').onclick=()=>{dock.classList.remove('open');openBackupModal('',S.diagram?.id||'')};dock.querySelector('#fl-exp-svg').onclick=()=>{const xml=new XMLSerializer().serializeToString(document.getElementById('fl-svg'));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([xml],{type:'image/svg+xml'}));a.download=(S.diagram?.title||'flow')+'.svg';a.click();dock.classList.remove('open')};dock.querySelector('#fl-exp-png').onclick=()=>{const svg=document.getElementById('fl-svg');const xml=new XMLSerializer().serializeToString(svg);const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=(svg.clientWidth||1200)*2;c.height=(svg.clientHeight||800)*2;const ctx=c.getContext('2d');ctx.fillStyle='#FFFFFF';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(S.diagram?.title||'flow')+'.png';a.click()})};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);dock.classList.remove('open')};dock.querySelector('#fl-exp-print').onclick=()=>{dock.classList.remove('open');printFlowLandscapeA3()}}
 function paintMinimap(){const host=document.getElementById('fl-minimap');if(!host)return;const nodes=S.nodes||[];if(!nodes.length){host.innerHTML='<div style="padding:8px;font-size:10px;color:var(--text3);text-align:center">Minimap</div>';return}let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;nodes.forEach(n=>{minX=Math.min(minX,n.x);minY=Math.min(minY,n.y);maxX=Math.max(maxX,n.x+nw(n));maxY=Math.max(maxY,n.y+nh(n))});minX-=40;minY-=40;maxX+=40;maxY+=40;const bw=Math.max(1,maxX-minX),bh=Math.max(1,maxY-minY),mw=156,mh=96,sc=Math.min(mw/bw,mh/bh),ox=(mw-bw*sc)/2,oy=(mh-bh*sc)/2,svg=document.getElementById('fl-svg'),cw=svg?.clientWidth||900,ch=svg?.clientHeight||600,vx=-flow.panX/flow.zoom,vy=-flow.panY/flow.zoom,vw=cw/flow.zoom,vh=ch/flow.zoom;host.innerHTML=`<svg viewBox="0 0 ${mw} ${mh}">${nodes.map(n=>`<rect x="${ox+(n.x-minX)*sc}" y="${oy+(n.y-minY)*sc}" width="${Math.max(2,nw(n)*sc)}" height="${Math.max(2,nh(n)*sc)}" rx="1" fill="#2E8B8B" opacity=".5"/>`).join('')}<rect class="mm-view" x="${ox+(vx-minX)*sc}" y="${oy+(vy-minY)*sc}" width="${vw*sc}" height="${vh*sc}"/></svg>`;host.onclick=e=>{const r=host.getBoundingClientRect(),mx=(e.clientX-r.left)/r.width*mw,my=(e.clientY-r.top)/r.height*mh;flow.panX=cw/2-(minX+(mx-ox)/sc)*flow.zoom;flow.panY=ch/2-(minY+(my-oy)/sc)*flow.zoom;drawFlow();paintMinimap()}}
 
 /* ==================== APPLE-STYLE SETTINGS MAP ==================== */
@@ -6040,6 +6104,14 @@ function renderSettings(){
             <button type="button" class="btn btn-s btn-sm" id="set-av-bg"><span style="width:14px;height:14px;border-radius:4px;background:${esc(avBg)};display:inline-block;border:1px solid rgba(0,0,0,.15)"></span> Pick Bg Color</button>
             <button type="button" class="btn btn-p btn-sm" id="set-save-user" style="margin-left:auto">Save Profile</button>
           </div>
+        </div>
+        <div class="set-inset-row">
+          <div style="flex:1"><div style="font-size:13.5px;font-weight:600">Launch page</div><div style="font-size:12px;color:var(--text2)">Shown after open or unlock when there is no previous working page. Locking mid-session returns you to the page you left.</div></div>
+          <select class="sel" id="set-launch-mod" style="width:140px">
+            <option value="dashboard" ${(S.settings.launchModule||'dashboard')==='dashboard'?'selected':''}>Home</option>
+            <option value="workspace" ${S.settings.launchModule==='workspace'?'selected':''}>Hubs</option>
+            <option value="flows" ${S.settings.launchModule==='flows'?'selected':''}>Flows</option>
+          </select>
         </div>
         <div class="set-inset-row">
           <div style="flex:1"><div style="font-size:13.5px;font-weight:600">Auto-Save Frequency (Notes &amp; Flows)</div><div style="font-size:12px;color:var(--text2)">Keeps up to 5 recent auto-saved versions</div></div>
@@ -6229,6 +6301,13 @@ function renderSettings(){
       root.querySelector('#set-av-bg').onclick=e=>{e.stopPropagation();openColorPopover(e.currentTarget,S.settings.avatarBg||'#2E8B8B',async col=>{S.settings.avatarBg=col;await saveSettings();syncChrome();renderSettings()})};
       root.querySelector('#set-save-user').onclick=async()=>{S.settings.name=root.querySelector('#set-name').value.trim()||'User';S.settings.avatarEmoji=root.querySelector('#set-av-emoji').value.trim()||S.settings.avatarEmoji||'🧭';await saveSettings();syncChrome();toast('Profile saved');renderSettings()};
       root.querySelector('#set-autosave-mins').onchange=async e=>{S.settings.autoSaveMins=+e.target.value;await saveSettings();restartAutoSaveTimer();toast(S.settings.autoSaveMins?`Auto-save set to every ${S.settings.autoSaveMins} min`:'Auto-save turned off')};
+      root.querySelector('#set-launch-mod')?.addEventListener('change',async e=>{
+        const v=e.target.value;
+        if(!['dashboard','workspace','flows'].includes(v))return;
+        S.settings.launchModule=v;await saveSettings();
+        const labels={dashboard:'Home',workspace:'Hubs',flows:'Flows'};
+        toast('Launch page: '+(labels[v]||v));
+      });
     }else if(sec==='milestones'){
       root.querySelectorAll('[data-ms-stage]').forEach(inp=>inp.onchange=async()=>{
         const list=[...(S.settings.defaultMilestoneStages||['Engagement','Planning','Fieldwork','Reporting'])];
@@ -6456,7 +6535,7 @@ function toggleUserMenu(force){
     <button type="button" class="user-menu-item" id="um-legal">${ico('note',14)} About &amp; Legal</button>
   `;
   um.hidden=false;
-  um.querySelector('#um-lock-app')?.addEventListener('click',()=>{um.hidden=true;S.unlocked=false;showLock('enter')});
+  um.querySelector('#um-lock-app')?.addEventListener('click',()=>{um.hidden=true;S._resumeModule=S.module;S.unlocked=false;showLock('enter')});
   um.querySelector('#um-nudge-bk')?.addEventListener('click',()=>{um.hidden=true;openBackupModal()});
   um.querySelector('#um-nudge-dis')?.addEventListener('click',async()=>{S.settings.backupNudgeDismissedAt=now();await saveSettings();syncChrome();um.hidden=true});
   um.querySelector('#um-bin').onclick=()=>{um.hidden=true;openRecycleBinModal()};
@@ -6984,7 +7063,30 @@ async function render(){
   else if(S.module==='flows'){await refreshFlow();await refreshSnapshots();renderFlows()}
   else renderSettings();
 }
-async function bootApp(){await ensureSeed();await migrateNotesToUnifiedTasks();await loadSettings();await loadTags();await loadUI();await refreshProjects();await refreshWorkspaceData();await refreshFlow();await refreshSnapshots();await render();setTimeout(()=>showReminderPanel(false),600);setTimeout(()=>checkForAppUpdate(true),1800)}
+async function bootApp(){
+  await ensureSeed();await migrateNotesToUnifiedTasks();await loadSettings();await loadTags();await loadUI();
+  // Unlock mid-session → previous working page; otherwise use launch page preference
+  if(S._resumeModule){
+    S.module=S._resumeModule;S._resumeModule=null;
+  }else{
+    const lm=S.settings.launchModule||'dashboard';
+    if(['dashboard','workspace','flows'].includes(lm))S.module=lm;
+  }
+  await saveUI();
+  await refreshProjects();await refreshWorkspaceData();await refreshFlow();await refreshSnapshots();
+  S._booted=true;S.unlocked=true;
+  await render();
+  setTimeout(()=>showReminderPanel(false),600);setTimeout(()=>checkForAppUpdate(true),1800)
+}
+async function resumeAfterUnlock(){
+  // Mid-session unlock: keep data in memory, restore previous module only
+  if(S._resumeModule){
+    S.module=S._resumeModule;S._resumeModule=null;
+    await saveUI();
+  }
+  S.unlocked=true;
+  await render();
+}
 async function main(){
   await openDB();await loadSettings();
   const projs=await dbAll('projects');
