@@ -189,6 +189,9 @@ svg.ico{display:inline-block;vertical-align:middle;flex-shrink:0}
 .dash-cal-day.sel{background:var(--accent);color:#fff}
 .dash-cal-day .dot{width:5px;height:5px;border-radius:50%;background:var(--orange);margin-top:2px}
 .dash-cal-day.sel .dot{background:#fff}
+.dash-week-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.dash-week-label{flex:1;border:none;background:var(--md-surface-med);border-radius:12px;padding:8px 10px;font-size:12.5px;font-weight:700;color:var(--text);cursor:pointer;text-align:center}
+.dash-week-label:hover{background:var(--hover)}
 .dash-week{display:flex;gap:6px;justify-content:space-between}
 .dash-week-day{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:14px;cursor:pointer;border:1px solid transparent;background:var(--card2);transition:all .14s}
 .dash-week-day:hover{border-color:var(--line)}
@@ -197,6 +200,8 @@ svg.ico{display:inline-block;vertical-align:middle;flex-shrink:0}
 .dash-week-day .dn{font-size:15px;font-weight:800}
 .dash-week-day .ddot{width:5px;height:5px;border-radius:50%;background:var(--orange)}
 .dash-week-day.sel .ddot{background:#fff}
+.dash-month-pop{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.dash-month-pop[hidden]{display:none!important}
 .dash-day-list{display:flex;flex-direction:column;gap:8px}
 .dash-day-item{display:flex;gap:12px;align-items:stretch}
 .dash-day-time{width:52px;flex-shrink:0;font-size:11px;font-weight:700;color:var(--text3);padding-top:12px;text-align:right}
@@ -973,7 +978,7 @@ const appVersionFull=()=>`v${APP_VERSION} (Build ${APP_BUILD})`;
 
 const S={
   project:null,projects:[],allTasks:[],tasks:[],allNodes:[],attCounts:{},binCount:0,
-  module:'workspace',wsView:'all',wsStatus:'open',wsProj:'all',wsTag:'',wsSearch:'',itemSort:'dueDate',itemGroup:'due',collapsedGroups:new Set(),dashDate:null,dashSection:'focus',
+  module:'workspace',wsView:'all',wsStatus:'open',wsProj:'all',wsTag:'',wsSearch:'',itemSort:'dueDate',itemGroup:'due',collapsedGroups:new Set(),dashDate:null,dashSection:'focus',dashMonthPopOpen:false,
   activeId:null,detailWidth:null,mobSideOpen:false,sideCollapsed:false,scCollapsed:false,tagsCollapsed:false,commentsOpen:false,setSection:'profile',
   settings:{name:'User',avatar:'a1',avatarEmoji:'🧭',avatarBg:'#006A6A',theme:'light',version:APP_VERSION,backupEveryDays:7,lastBackup:null,pinHash:'',pinSalt:'',onboarded:false,demoMode:false,shortcuts:[],defaultMilestoneStages:['Engagement','Planning','Fieldwork','Reporting'],updatePolicy:'prompt',dismissedUpdateVersion:null},
   unlocked:false,diagrams:[],diagram:null,nodes:[],edges:[],layers:[],undo:[],redo:[],
@@ -6591,14 +6596,21 @@ async function renderDashboard(){
   // Calendar (month on desktop, week on mobile)
   let calHtml='';
   if(mobile){
-    calHtml=`<div class="dash-week">`+weekDays.map((ds,i)=>{
+    const weekLabel=(()=>{const a=dashParseYMD(weekDays[0]),b=dashParseYMD(weekDays[6]);const opts={month:'short',day:'numeric'};return a.toLocaleDateString(undefined,opts)+' – '+b.toLocaleDateString(undefined,opts)})();
+    calHtml=`<div class="dash-week-toolbar">
+      <button type="button" class="btn btn-g btn-sm" id="dash-week-prev" title="Previous week" aria-label="Previous week">‹</button>
+      <button type="button" class="dash-week-label" id="dash-week-open-month" title="Open month calendar">${esc(weekLabel)} ▾</button>
+      <button type="button" class="btn btn-g btn-sm" id="dash-week-next" title="Next week" aria-label="Next week">›</button>
+    </div>
+    <div class="dash-week">`+weekDays.map((ds,i)=>{
       const d=dashParseYMD(ds);
       const hasDue=tasks.some(t=>(t.fields?.dueDate||'').slice(0,10)===ds);
       return `<button type="button" class="dash-week-day ${ds===sel?'sel':''}" data-day="${ds}">
         <span class="wd">${DOW[i]}</span><span class="dn">${d.getDate()}</span>
         ${hasDue?'<span class="ddot"></span>':''}
       </button>`;
-    }).join('')+`</div>`;
+    }).join('')+`</div>
+    <div class="dash-month-pop" id="dash-month-pop" hidden></div>`;
   }else{
     const first=new Date(year,month,1);
     const startPad=first.getDay();
@@ -6719,6 +6731,59 @@ async function renderDashboard(){
   root.querySelector('#dash-cal-next')?.addEventListener('click',()=>{
     const d=dashParseYMD(sel);d.setMonth(d.getMonth()+1);S.dashDate=dashLocalYMD(d);renderDashboard();
   });
+  // Mobile week navigation
+  root.querySelector('#dash-week-prev')?.addEventListener('click',()=>{
+    S.dashMonthPopOpen=false;
+    const d=dashParseYMD(sel);d.setDate(d.getDate()-7);S.dashDate=dashLocalYMD(d);renderDashboard();
+  });
+  root.querySelector('#dash-week-next')?.addEventListener('click',()=>{
+    S.dashMonthPopOpen=false;
+    const d=dashParseYMD(sel);d.setDate(d.getDate()+7);S.dashDate=dashLocalYMD(d);renderDashboard();
+  });
+  root.querySelector('#dash-week-open-month')?.addEventListener('click',()=>{
+    const pop=root.querySelector('#dash-month-pop');
+    if(!pop)return;
+    if(!pop.hidden){pop.hidden=true;S.dashMonthPopOpen=false;return}
+    S.dashMonthPopOpen=true;
+    // Build mini month calendar for current selected month
+    const a=dashParseYMD(sel);
+    const y=a.getFullYear(), m=a.getMonth();
+    const dens=dashDueDensity(tasks,y,m);
+    const first=new Date(y,m,1);
+    const startPad=first.getDay();
+    const daysInMonth=new Date(y,m+1,0).getDate();
+    let cells='';
+    for(let i=0;i<startPad;i++)cells+=`<div class="dash-cal-day other"></div>`;
+    for(let d=1;d<=daysInMonth;d++){
+      const ds=y+'-'+dashPad(m+1)+'-'+dashPad(d);
+      const isToday=ds===dashTodayStr();
+      const isSel=ds===sel;
+      const has=!!dens[ds];
+      cells+=`<button type="button" class="dash-cal-day ${isToday?'today':''} ${isSel?'sel':''}" data-day="${ds}">${d}${has?'<span class="dot"></span>':''}</button>`;
+    }
+    pop.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <button type="button" class="btn btn-g btn-sm" id="dash-mpop-prev">‹</button>
+      <span style="font-size:13px;font-weight:700">${a.toLocaleString(undefined,{month:'long',year:'numeric'})}</span>
+      <button type="button" class="btn btn-g btn-sm" id="dash-mpop-next">›</button>
+    </div>
+    <div class="dash-cal-daygrid">${['Su','Mo','Tu','We','Th','Fr','Sa'].map(d=>`<div class="dow">${d}</div>`).join('')}${cells}</div>`;
+    pop.hidden=false;
+    pop.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{S.dashDate=b.dataset.day;S.dashMonthPopOpen=false;renderDashboard()});
+    pop.querySelector('#dash-mpop-prev')?.addEventListener('click',e=>{
+      e.stopPropagation();
+      S.dashMonthPopOpen=true;
+      const nd=dashParseYMD(sel);nd.setMonth(nd.getMonth()-1);S.dashDate=dashLocalYMD(nd);renderDashboard();
+    });
+    pop.querySelector('#dash-mpop-next')?.addEventListener('click',e=>{
+      e.stopPropagation();
+      S.dashMonthPopOpen=true;
+      const nd=dashParseYMD(sel);nd.setMonth(nd.getMonth()+1);S.dashDate=dashLocalYMD(nd);renderDashboard();
+    });
+  });
+  // Restore open month pop after re-render (e.g. after month nav)
+  if(S.dashMonthPopOpen && root.querySelector('#dash-week-open-month')){
+    root.querySelector('#dash-week-open-month').click();
+  }
   root.querySelectorAll('[data-jump]').forEach(el=>el.onclick=async()=>{
     const t=tasks.find(x=>x.id===el.dataset.jump);
     if(t)await jumpToAction(t);
