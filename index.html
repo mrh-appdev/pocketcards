@@ -174,6 +174,11 @@ svg.ico{display:inline-block;vertical-align:middle;flex-shrink:0}
 .dash-card-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:8px}
 .dash-card-h h3{margin:0;font-size:14px;font-weight:700}
 .dash-focus-list{display:flex;flex-direction:column;gap:8px}
+.dash-cat-label{font-size:11px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:var(--text3);margin:12px 0 6px;padding:0 2px}
+.dash-cat-label:first-child{margin-top:0}
+.dash-cat-label.overdue{color:#D94B38}
+.dash-cat-label.today{color:#B8531E}
+.dash-cat-label.high{color:var(--accent)}
 .dash-focus-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card2);cursor:pointer;transition:border-color .14s,box-shadow .14s}
 .dash-focus-item:hover{border-color:var(--accent);box-shadow:var(--md-elev-1)}
 .dash-focus-item .fi-dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0}
@@ -989,7 +994,7 @@ const appVersionFull=()=>`v${APP_VERSION} (Build ${APP_BUILD})`;
 
 const S={
   project:null,projects:[],allTasks:[],tasks:[],allNodes:[],attCounts:{},binCount:0,
-  module:'workspace',wsView:'all',wsStatus:'open',wsProj:'all',wsTag:'',wsSearch:'',itemSort:'dueDate',itemGroup:'due',collapsedGroups:new Set(),dashDate:null,dashSection:'focus',dashMonthPopOpen:false,dashStatusFilter:null,
+  module:'workspace',wsView:'all',wsStatus:'open',wsProj:'all',wsTag:'',wsSearch:'',itemSort:'dueDate',itemGroup:'due',collapsedGroups:new Set(),dashDate:null,dashSection:'focus',dashMonthPopOpen:false,dashStatusFilter:null,dashScrollTo:null,dashScrollTop:null,
   activeId:null,detailWidth:null,mobSideOpen:false,sideCollapsed:false,scCollapsed:false,tagsCollapsed:false,commentsOpen:false,setSection:'profile',
   settings:{name:'User',avatar:'a1',avatarEmoji:'🧭',avatarBg:'#006A6A',theme:'light',version:APP_VERSION,backupEveryDays:7,lastBackup:null,pinHash:'',pinSalt:'',onboarded:false,demoMode:false,shortcuts:[],defaultMilestoneStages:['Engagement','Planning','Fieldwork','Reporting'],updatePolicy:'prompt',dismissedUpdateVersion:null},
   unlocked:false,diagrams:[],diagram:null,nodes:[],edges:[],layers:[],undo:[],redo:[],
@@ -6592,6 +6597,11 @@ function relTime(iso){
 async function renderDashboard(){
   const root=document.getElementById('pane-dashboard');
   if(!root)return;
+  // Preserve scroll unless an explicit target is requested
+  const prevMain=root.querySelector('.dash-main');
+  if(prevMain && S.dashScrollTo==null){
+    S.dashScrollTop=prevMain.scrollTop;
+  }
   const tasks=S.allTasks||[];
   const projects=S.projects||[];
   const focus=dashFocusItems(tasks);
@@ -6628,8 +6638,8 @@ async function renderDashboard(){
     <button type="button" class="dash-nav-item ${S.dashSection==='status'?'on':''}" data-ds="status">${ico('checkSq',15)} Status</button>
     <button type="button" class="dash-nav-item ${S.dashSection==='recent'?'on':''}" data-ds="recent">${ico('clock',15)} Recent</button>`;
 
-  // Focus metrics + list
-  const focusList=focus.slice(0,8).map(it=>{
+  // Focus metrics + list — categorised by Overdue / Due today (high-priority without due goes under Due today bucket note)
+  const renderFocusItem=it=>{
     const t=it.task;
     const proj=projects.find(p=>p.id===t.projectId);
     const col=it.overdue?'#D94B38':(it.dueToday?'#B8531E':(it.high?'#006A6A':'#585C65'));
@@ -6638,7 +6648,25 @@ async function renderDashboard(){
       <div class="fi-body"><div class="fi-title">${esc(t.title||'Untitled')}</div>
       <div class="fi-meta">${proj?`<span>${esc(proj.code||proj.title||'')}</span>`:''}${it.due?`<span>${esc(it.due)}</span>`:''}${it.high?'<span>High</span>':''}</div></div>
     </div>`;
-  }).join('')||`<div style="font-size:13px;color:var(--text3);padding:12px 0">Nothing needs attention right now.</div>`;
+  };
+  const focusOverdue=focus.filter(x=>x.overdue);
+  const focusDueToday=focus.filter(x=>x.dueToday);
+  // High priority that is neither overdue nor due today — show under a small extra group only if present
+  const focusHighOnly=focus.filter(x=>x.high&&!x.overdue&&!x.dueToday);
+  let focusList='';
+  if(!focusOverdue.length&&!focusDueToday.length&&!focusHighOnly.length){
+    focusList=`<div style="font-size:13px;color:var(--text3);padding:12px 0">Nothing needs attention right now.</div>`;
+  }else{
+    if(focusOverdue.length){
+      focusList+=`<div class="dash-cat-label overdue">Overdue · ${focusOverdue.length}</div>`+focusOverdue.slice(0,8).map(renderFocusItem).join('');
+    }
+    if(focusDueToday.length){
+      focusList+=`<div class="dash-cat-label today">Due today · ${focusDueToday.length}</div>`+focusDueToday.slice(0,8).map(renderFocusItem).join('');
+    }
+    if(focusHighOnly.length){
+      focusList+=`<div class="dash-cat-label high">High priority · ${focusHighOnly.length}</div>`+focusHighOnly.slice(0,6).map(renderFocusItem).join('');
+    }
+  }
 
   // Calendar (month on desktop, week on mobile)
   let calHtml='';
@@ -6720,7 +6748,35 @@ async function renderDashboard(){
   const recentTitle=statusFilter?('Status · '+(statusFilter.replace(/^\d+\.\s*/,''))):'Recent';
   const recentEmpty=statusFilter?'No items with this status.':'No recent activity';
   const recentHtml=recent.map(t=>`<div class="dash-list-item" data-jump="${t.id}"><span class="li-t">${esc(t.title||'Untitled')}</span><span class="li-s">${statusFilter?esc((t.fields?.status||'').replace(/^\d+\.\s*/,'')):relTime(t.updatedAt)}</span></div>`).join('')||`<div style="font-size:13px;color:var(--text3)">${recentEmpty}</div>`;
-  const remindHtml=remind.map(it=>`<div class="dash-list-item" data-jump="${it.task.id}"><span class="li-t">${esc(it.task.title||'Untitled')}</span><span class="li-s" style="color:${it.overdue?'#D94B38':'var(--text3)'}">${esc(it.due)}</span></div>`).join('')||`<div style="font-size:13px;color:var(--text3)">No upcoming reminders</div>`;
+  const remindByDay={};
+  for(const it of remind){
+    const key=it.overdue?'Overdue':it.due;
+    (remindByDay[key]??=[]).push(it);
+  }
+  const remindDayKeys=Object.keys(remindByDay).sort((a,b)=>{
+    if(a==='Overdue')return -1;
+    if(b==='Overdue')return 1;
+    return a.localeCompare(b);
+  });
+  const todayStr=dashTodayStr();
+  const dayLabel=d=>{
+    if(d==='Overdue')return 'Overdue';
+    if(d===todayStr)return 'Today';
+    const dt=dashParseYMD(d);
+    const tmr=new Date();tmr.setHours(0,0,0,0);tmr.setDate(tmr.getDate()+1);
+    if(dashLocalYMD(tmr)===d)return 'Tomorrow';
+    return dt.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+  };
+  let remindHtml='';
+  if(!remindDayKeys.length){
+    remindHtml=`<div style="font-size:13px;color:var(--text3)">No upcoming reminders</div>`;
+  }else{
+    for(const key of remindDayKeys){
+      const list=remindByDay[key];
+      remindHtml+=`<div class="dash-cat-label ${key==='Overdue'?'overdue':(key===todayStr?'today':'')}">${esc(dayLabel(key))} · ${list.length}</div>`;
+      remindHtml+=list.map(it=>`<div class="dash-list-item" data-jump="${it.task.id}"><span class="li-t">${esc(it.task.title||'Untitled')}</span><span class="li-s" style="color:${it.overdue?'#D94B38':'var(--text3)'}">${esc(it.due)}</span></div>`).join('');
+    }
+  }
 
   root.innerHTML=`<div class="dash-shell">
     <aside class="dash-side">${sideHtml}</aside>
@@ -6775,8 +6831,10 @@ async function renderDashboard(){
     S.dashSection=b.dataset.ds;
     root.querySelectorAll('[data-ds]').forEach(x=>x.classList.toggle('on',x.dataset.ds===S.dashSection));
     const map={focus:'dash-sec-focus',calendar:'dash-sec-calendar',projects:'dash-sec-projects',status:'dash-sec-status',recent:'dash-sec-recent'};
-    const el=root.querySelector('#'+(map[S.dashSection]||'dash-sec-focus'));
-    if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+    const id=map[S.dashSection]||'dash-sec-focus';
+    const main=root.querySelector('.dash-main');
+    const el=root.querySelector('#'+id);
+    if(main&&el){main.scrollTo({top:Math.max(0, el.offsetTop-12), behavior:'smooth'});}
   });
   root.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{S.dashDate=b.dataset.day;renderDashboard()});
   root.querySelector('#dash-cal-prev')?.addEventListener('click',()=>{
@@ -6859,6 +6917,23 @@ async function renderDashboard(){
   if(S.dashMonthPopOpen && root.querySelector('#dash-week-open-month')){
     root.querySelector('#dash-week-open-month').click();
   }
+  // Restore scroll position or honour explicit scroll target (Status → Recent)
+  const mainEl=root.querySelector('.dash-main');
+  if(mainEl){
+    const targetId=S.dashScrollTo;
+    S.dashScrollTo=null;
+    requestAnimationFrame(()=>{
+      if(targetId){
+        const el=root.querySelector('#'+targetId);
+        if(el){
+          const top=el.offsetTop - 12;
+          mainEl.scrollTop=Math.max(0, top);
+        }
+      }else if(typeof S.dashScrollTop==='number'){
+        mainEl.scrollTop=S.dashScrollTop;
+      }
+    });
+  }
   root.querySelectorAll('[data-jump]').forEach(el=>el.onclick=async()=>{
     const t=tasks.find(x=>x.id===el.dataset.jump);
     if(t)await jumpToAction(t);
@@ -6872,11 +6947,9 @@ async function renderDashboard(){
   root.querySelectorAll('[data-status]').forEach(el=>el.onclick=()=>{
     const v=el.dataset.status||'';
     S.dashStatusFilter=v?((S.dashStatusFilter===v)?null:v):null;
-    // Keep Recent in view
     S.dashSection='recent';
+    S.dashScrollTo='dash-sec-recent';
     renderDashboard();
-    const target=document.getElementById('dash-sec-recent');
-    if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
   });
 }
 
