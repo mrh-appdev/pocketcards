@@ -219,8 +219,11 @@ svg.ico{display:inline-block;vertical-align:middle;flex-shrink:0}
 .dash-stepper span.done{background:#2A7B56}
 .dash-stepper span.cur{background:var(--accent)}
 .dash-status-row{display:flex;flex-wrap:wrap;gap:8px}
-.dash-status-chip{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:9999px;font-size:12px;font-weight:700;border:1px solid var(--line);background:var(--card2);cursor:pointer;transition:all .14s}
-.dash-status-chip:hover{border-color:var(--accent)}
+.dash-status-chip{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:9999px;font-size:12px;font-weight:700;border:1px solid var(--line);background:var(--card2);cursor:pointer;transition:all .14s;color:var(--text2)}
+.dash-status-chip:hover{border-color:var(--accent);color:var(--text)}
+.dash-status-chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.dash-status-chip.on .sc-n{color:#fff}
+.dash-status-chip.clear{background:transparent;border-style:dashed;color:var(--text3);font-weight:600}
 .dash-status-chip .sc-n{font-size:14px;font-weight:800}
 .dash-two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .dash-list-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
@@ -229,11 +232,19 @@ svg.ico{display:inline-block;vertical-align:middle;flex-shrink:0}
 .dash-list-item .li-s{font-size:11px;color:var(--text3);flex-shrink:0}
 @media(max-width:960px){
   .dash-side{display:none}
-  .dash-hero{grid-template-columns:1fr}
+  .dash-hero{grid-template-columns:repeat(3,1fr);gap:8px}
+  .dash-metric{padding:12px 10px;border-radius:14px}
+  .dash-metric .m-label{font-size:10px}
+  .dash-metric .m-val{font-size:20px}
   .dash-two-col{grid-template-columns:1fr}
 }
 @media(max-width:860px){
   .dash-main{padding:12px 12px 28px}
+}
+@media(max-width:400px){
+  .dash-metric{padding:10px 8px}
+  .dash-metric .m-val{font-size:18px}
+  .dash-metric .m-label{font-size:9px}
 }
 @media(max-width:860px){.float-nav{display:none}.bnav{display:flex}.hide-sm{display:none!important}}
 
@@ -970,7 +981,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:1,minor:2,build:'20261213.13'};
+const APP_VER={significant:6,major:1,minor:2,build:'20261213.14'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -978,7 +989,7 @@ const appVersionFull=()=>`v${APP_VERSION} (Build ${APP_BUILD})`;
 
 const S={
   project:null,projects:[],allTasks:[],tasks:[],allNodes:[],attCounts:{},binCount:0,
-  module:'workspace',wsView:'all',wsStatus:'open',wsProj:'all',wsTag:'',wsSearch:'',itemSort:'dueDate',itemGroup:'due',collapsedGroups:new Set(),dashDate:null,dashSection:'focus',dashMonthPopOpen:false,
+  module:'workspace',wsView:'all',wsStatus:'open',wsProj:'all',wsTag:'',wsSearch:'',itemSort:'dueDate',itemGroup:'due',collapsedGroups:new Set(),dashDate:null,dashSection:'focus',dashMonthPopOpen:false,dashStatusFilter:null,
   activeId:null,detailWidth:null,mobSideOpen:false,sideCollapsed:false,scCollapsed:false,tagsCollapsed:false,commentsOpen:false,setSection:'profile',
   settings:{name:'User',avatar:'a1',avatarEmoji:'🧭',avatarBg:'#006A6A',theme:'light',version:APP_VERSION,backupEveryDays:7,lastBackup:null,pinHash:'',pinSalt:'',onboarded:false,demoMode:false,shortcuts:[],defaultMilestoneStages:['Engagement','Planning','Fieldwork','Reporting'],updatePolicy:'prompt',dismissedUpdateVersion:null},
   unlocked:false,diagrams:[],diagram:null,nodes:[],edges:[],layers:[],undo:[],redo:[],
@@ -6459,6 +6470,34 @@ function dashPad(n){return String(n).padStart(2,'0')}
 function dashLocalYMD(d){return d.getFullYear()+'-'+dashPad(d.getMonth()+1)+'-'+dashPad(d.getDate())}
 function dashTodayStr(){return dashLocalYMD(new Date())}
 function dashEnsureDate(){if(!S.dashDate)S.dashDate=dashTodayStr();return S.dashDate}
+
+function dashBindSwipe(el, onLeft, onRight){
+  if(!el||el.dataset.swipeBound)return;
+  el.dataset.swipeBound='1';
+  let x0=null,y0=null,locked=false;
+  const thresh=48;
+  el.addEventListener('touchstart',e=>{
+    if(!e.touches||!e.touches[0])return;
+    x0=e.touches[0].clientX;y0=e.touches[0].clientY;locked=false;
+  },{passive:true});
+  el.addEventListener('touchmove',e=>{
+    if(x0==null||!e.touches||!e.touches[0])return;
+    const dx=e.touches[0].clientX-x0, dy=e.touches[0].clientY-y0;
+    if(!locked&&Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.2)locked=true;
+  },{passive:true});
+  el.addEventListener('touchend',e=>{
+    if(x0==null)return;
+    const t=e.changedTouches&&e.changedTouches[0];
+    if(!t){x0=null;return}
+    const dx=t.clientX-x0;
+    if(locked&&Math.abs(dx)>=thresh){
+      if(dx<0&&typeof onLeft==='function')onLeft();
+      else if(dx>0&&typeof onRight==='function')onRight();
+    }
+    x0=null;y0=null;locked=false;
+  },{passive:true});
+}
+
 function dashParseYMD(s){const[y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)}
 function dashFocusItems(tasks){
   const today=dashTodayStr();
@@ -6563,7 +6602,15 @@ async function renderDashboard(){
   const dayItems=dashItemsForDay(tasks,sel);
   const {map:stMap,statuses}=dashStatusCounts(tasks);
   const projH=dashProjectHealth(projects,tasks);
-  const recent=[...tasks].sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||''))).slice(0,6);
+  const statusFilter=S.dashStatusFilter||null;
+  let recent;
+  if(statusFilter){
+    recent=tasks.filter(t=>(t.fields?.status||'')===statusFilter)
+      .sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')))
+      .slice(0,12);
+  }else{
+    recent=[...tasks].sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||''))).slice(0,6);
+  }
   const remind=tasksDueWithin(7,tasks).filter(x=>!x.done).slice(0,5);
 
   const mobile=window.innerWidth<=960;
@@ -6578,7 +6625,7 @@ async function renderDashboard(){
     <button type="button" class="dash-nav-item ${S.dashSection==='focus'?'on':''}" data-ds="focus">${ico('bell',15)} Focus Today <span class="cnt">${focus.length}</span></button>
     <button type="button" class="dash-nav-item ${S.dashSection==='calendar'?'on':''}" data-ds="calendar">${ico('cal',15)} Calendar</button>
     <button type="button" class="dash-nav-item ${S.dashSection==='projects'?'on':''}" data-ds="projects">${ico('hub',15)} Projects <span class="cnt">${projH.length}</span></button>
-    <button type="button" class="dash-nav-item ${S.dashSection==='status'?'on':''}" data-ds="status">${ico('checkSq',15)} By Status</button>
+    <button type="button" class="dash-nav-item ${S.dashSection==='status'?'on':''}" data-ds="status">${ico('checkSq',15)} Status</button>
     <button type="button" class="dash-nav-item ${S.dashSection==='recent'?'on':''}" data-ds="recent">${ico('clock',15)} Recent</button>`;
 
   // Focus metrics + list
@@ -6658,14 +6705,21 @@ async function renderDashboard(){
     </div>`;
   }).join('')||`<div style="font-size:13px;color:var(--text3)">No active projects.</div>`;
 
-  // Status chips
-  const statusChips=statuses.map(s=>{
+  // Status chips — exclude Done/completed style statuses; selected chip filters Recent
+  const statusChips=statuses.filter(s=>{
+    const label=s.v.replace(/^\d+\.\s*/,'');
+    return !/\b(done|complete|completed|closed)\b/i.test(label) && s.c!=='pill-g';
+  }).map(s=>{
     const n=stMap[s.v]||0;
-    return `<button type="button" class="dash-status-chip" data-status="${esc(s.v)}"><span class="sc-n">${n}</span> ${esc(s.v.replace(/^\d+\.\s*/,''))}</button>`;
-  }).join('');
+    const on=statusFilter===s.v;
+    const label=s.v.replace(/^\d+\.\s*/,'');
+    return `<button type="button" class="dash-status-chip ${on?'on':''}" data-status="${esc(s.v)}"><span class="sc-n">${n}</span> ${esc(label)}</button>`;
+  }).join('')+(statusFilter?`<button type="button" class="dash-status-chip clear" data-status="">Clear</button>`:'');
 
   // Recent + reminders
-  const recentHtml=recent.map(t=>`<div class="dash-list-item" data-jump="${t.id}"><span class="li-t">${esc(t.title||'Untitled')}</span><span class="li-s">${relTime(t.updatedAt)}</span></div>`).join('')||`<div style="font-size:13px;color:var(--text3)">No recent activity</div>`;
+  const recentTitle=statusFilter?('Status · '+(statusFilter.replace(/^\d+\.\s*/,''))):'Recent';
+  const recentEmpty=statusFilter?'No items with this status.':'No recent activity';
+  const recentHtml=recent.map(t=>`<div class="dash-list-item" data-jump="${t.id}"><span class="li-t">${esc(t.title||'Untitled')}</span><span class="li-s">${statusFilter?esc((t.fields?.status||'').replace(/^\d+\.\s*/,'')):relTime(t.updatedAt)}</span></div>`).join('')||`<div style="font-size:13px;color:var(--text3)">${recentEmpty}</div>`;
   const remindHtml=remind.map(it=>`<div class="dash-list-item" data-jump="${it.task.id}"><span class="li-t">${esc(it.task.title||'Untitled')}</span><span class="li-s" style="color:${it.overdue?'#D94B38':'var(--text3)'}">${esc(it.due)}</span></div>`).join('')||`<div style="font-size:13px;color:var(--text3)">No upcoming reminders</div>`;
 
   root.innerHTML=`<div class="dash-shell">
@@ -6699,13 +6753,13 @@ async function renderDashboard(){
       </div>
 
       <div class="dash-card" id="dash-sec-status">
-        <div class="dash-card-h"><h3>By Status</h3></div>
+        <div class="dash-card-h"><h3>Status</h3><span style="font-size:12px;color:var(--text3)">Tap a status to filter Recent</span></div>
         <div class="dash-status-row">${statusChips}</div>
       </div>
 
       <div class="dash-two-col" id="dash-sec-recent">
         <div class="dash-card">
-          <div class="dash-card-h"><h3>Recent</h3></div>
+          <div class="dash-card-h"><h3>${recentTitle}</h3><span style="font-size:12px;color:var(--text3)">${recent.length} item${recent.length===1?'':'s'}</span></div>
           ${recentHtml}
         </div>
         <div class="dash-card">
@@ -6731,6 +6785,23 @@ async function renderDashboard(){
   root.querySelector('#dash-cal-next')?.addEventListener('click',()=>{
     const d=dashParseYMD(sel);d.setMonth(d.getMonth()+1);S.dashDate=dashLocalYMD(d);renderDashboard();
   });
+  // Swipe month on desktop/full month grid
+  const monthGrid=root.querySelector('#dash-sec-calendar .dash-cal-daygrid')||root.querySelector('#dash-sec-calendar .dash-card');
+  const monthHost=root.querySelector('#dash-sec-calendar');
+  if(monthHost){
+    dashBindSwipe(monthHost,
+      ()=>{const d=dashParseYMD(sel);d.setMonth(d.getMonth()+1);S.dashDate=dashLocalYMD(d);renderDashboard();},
+      ()=>{const d=dashParseYMD(sel);d.setMonth(d.getMonth()-1);S.dashDate=dashLocalYMD(d);renderDashboard();}
+    );
+  }
+  // Swipe week strip on mobile also shifts by week
+  const weekHost=root.querySelector('.dash-week');
+  if(weekHost){
+    dashBindSwipe(weekHost,
+      ()=>{S.dashMonthPopOpen=false;const d=dashParseYMD(sel);d.setDate(d.getDate()+7);S.dashDate=dashLocalYMD(d);renderDashboard();},
+      ()=>{S.dashMonthPopOpen=false;const d=dashParseYMD(sel);d.setDate(d.getDate()-7);S.dashDate=dashLocalYMD(d);renderDashboard();}
+    );
+  }
   // Mobile week navigation
   root.querySelector('#dash-week-prev')?.addEventListener('click',()=>{
     S.dashMonthPopOpen=false;
@@ -6779,6 +6850,10 @@ async function renderDashboard(){
       S.dashMonthPopOpen=true;
       const nd=dashParseYMD(sel);nd.setMonth(nd.getMonth()+1);S.dashDate=dashLocalYMD(nd);renderDashboard();
     });
+    dashBindSwipe(pop,
+      ()=>{S.dashMonthPopOpen=true;const nd=dashParseYMD(sel);nd.setMonth(nd.getMonth()+1);S.dashDate=dashLocalYMD(nd);renderDashboard();},
+      ()=>{S.dashMonthPopOpen=true;const nd=dashParseYMD(sel);nd.setMonth(nd.getMonth()-1);S.dashDate=dashLocalYMD(nd);renderDashboard();}
+    );
   });
   // Restore open month pop after re-render (e.g. after month nav)
   if(S.dashMonthPopOpen && root.querySelector('#dash-week-open-month')){
@@ -6794,11 +6869,14 @@ async function renderDashboard(){
     S.module='workspace';S.wsProj=proj.id;S.wsView='all';S.wsStatus='open';
     await saveUI();await render();
   });
-  root.querySelectorAll('[data-status]').forEach(el=>el.onclick=async()=>{
-    S.module='workspace';S.wsStatus='open';S.wsView='all';S.wsSearch='';
-    // Best-effort: open workspace; user can filter further
-    await saveUI();await render();
-    toast('Opened Hub — filter by status: '+el.dataset.status);
+  root.querySelectorAll('[data-status]').forEach(el=>el.onclick=()=>{
+    const v=el.dataset.status||'';
+    S.dashStatusFilter=v?((S.dashStatusFilter===v)?null:v):null;
+    // Keep Recent in view
+    S.dashSection='recent';
+    renderDashboard();
+    const target=document.getElementById('dash-sec-recent');
+    if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
   });
 }
 
