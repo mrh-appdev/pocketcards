@@ -400,6 +400,36 @@ html[data-theme="dark"] .dash-metric .m-ico,html[data-theme="dark"] .dash-metric
   .dash-ho-actions .btn-p{flex:1;min-height:44px}
 }
 
+/* ===== UI polish pass ===== */
+.dash-next{
+  background:var(--surface);
+  border:1px solid color-mix(in srgb,var(--brand) 26%,var(--line));
+  box-shadow:0 1px 0 color-mix(in srgb,var(--brand) 8%,transparent), var(--md-elev-1);
+}
+.dash-next .nx-title{letter-spacing:-.015em}
+.dash-handoff{padding:18px 18px 16px}
+.dash-ho-item{border-radius:14px;padding:12px 14px;gap:12px}
+.dash-ho-item .ho-title{letter-spacing:-.01em}
+.dash-signal-chip{border-radius:12px;padding:10px 12px 10px 14px;background:var(--surface)}
+.dash-signal-chip .sg-n{font-variant-numeric:tabular-nums}
+.dash-week-day{border-radius:12px;transition:transform .12s,border-color .14s,background .14s}
+.dash-week-day:active{transform:scale(.97)}
+.dash-attn-proj{border-radius:14px}
+.btn{transition:background .14s,border-color .14s,transform .12s,box-shadow .14s}
+.btn:active{transform:scale(.98)}
+.btn-p{box-shadow:0 1px 2px color-mix(in srgb, var(--brand) 22%, transparent)}
+.topbar{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:color-mix(in srgb,var(--surface) 90%, transparent)}
+.float-nav{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.bnav{backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);background:color-mix(in srgb,var(--surface) 92%, transparent);border-top:1px solid var(--line)}
+.toast{border-radius:12px}
+.modal-card,.sheet{border-radius:16px}
+.fl-tl,.fl-tr{border-radius:14px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);background:color-mix(in srgb,var(--surface) 92%, transparent)}
+@media(max-width:960px){
+  .fl-dock-zoom .fl-z-pct{min-width:40px;font-size:10.5px}
+  .fl-dock-zoom .btn{min-width:28px;min-height:28px}
+}
+
+
 .dash-focus-item .fi-dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0}
 .dash-focus-item .fi-body{flex:1;min-width:0}
 .dash-focus-item .fi-title{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -892,7 +922,15 @@ body.kb-open .sl-detail{bottom:0!important}
 
 .fl-align{position:absolute;top:56px;left:50%;transform:translateX(-50%);z-index:26;display:none;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:4px 10px;box-shadow:var(--md-elev-2);align-items:center}.fl-align.show{display:flex}
 .fl-tr{position:absolute;top:12px;right:max(12px,env(safe-area-inset-right,0px));z-index:25;display:inline-flex;align-items:center;flex-wrap:nowrap;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:4px 6px;box-shadow:var(--md-elev-1);max-width:calc(100vw - 24px);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.fl-tr::-webkit-scrollbar{display:none}.fl-tr .btn{min-height:28px;border-radius:var(--radius-md);flex-shrink:0;white-space:nowrap}.fl-tr .m3-split{margin:0!important;min-height:28px;flex-shrink:0}.fl-tr .m3-split-main,.fl-tr .m3-split-more{padding:4px 10px;font-size:12px;white-space:nowrap}
-.fl-zoom{position:absolute;left:max(14px,env(safe-area-inset-left,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:25;display:flex;flex-direction:column;align-items:stretch;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:4px;box-shadow:var(--md-elev-1)}.fl-zoom .btn{min-width:36px;min-height:32px;padding:0 8px;border-radius:var(--radius-md);font-weight:700;font-size:12px;justify-content:center}
+.fl-zoom{display:none!important}
+.fl-dock-zoom{display:inline-flex;align-items:center;gap:2px;flex-shrink:0;padding:0 2px;border-radius:var(--radius-md);background:var(--card2);border:1px solid var(--line)}
+.fl-dock-zoom .btn{min-height:30px;min-width:30px;padding:0 6px;font-weight:700;font-size:12px;border:none;background:transparent;box-shadow:none}
+.fl-dock-zoom .btn:hover{background:var(--hover)}
+.fl-dock-zoom .fl-z-pct{min-width:44px;font-family:var(--font-mono);font-size:11px;font-weight:600;color:var(--text2)}
+.fl-dock{border-radius:18px;padding:6px 10px;gap:4px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);background:color-mix(in srgb, var(--surface) 92%, transparent)}
+.fl-dock .btn{min-height:34px;border-radius:10px}
+.fl-dock .btn-ico{width:34px}
+.fl-dock .sep{height:20px;margin:0 3px;opacity:.85}
 .fl-side{width:0;min-width:0;overflow:hidden;background:var(--surface);border-left:0 solid var(--line);border-radius:var(--radius-xl) 0 0 var(--radius-xl);display:flex;flex-direction:column;flex-shrink:0;transition:width .2s var(--ease),box-shadow .2s var(--ease)}.fl-side.open{width:min(380px,92vw);border-left-width:1px;box-shadow:var(--md-elev-2)}
 .fl-side .drawer-h{padding:14px 16px;background:var(--paper);border-bottom:1px solid var(--line);gap:8px}
 .fl-side .drawer-b{padding:14px 16px;display:flex;flex-direction:column;gap:12px}
@@ -1734,7 +1772,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:2,minor:8,build:'20261215.015'};
+const APP_VER={significant:6,major:2,minor:9,build:'20261215.040'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -6426,10 +6464,16 @@ function renderFlows(){
       <span class="sep"></span>
       ${S.diagram?`<button type="button" class="btn ${S.diagram.locked!==false?'btn-p':'btn-g'} btn-ico" id="fl-lock" title="${S.diagram.locked!==false?'Unlock flow':'Lock flow'}" aria-label="Toggle lock">${ico(S.diagram.locked!==false?'lock':'unlock',15)}</button>`:''}
       <button type="button" class="btn btn-g btn-ico" id="fl-hide-ui" title="Hide toolbars" aria-label="Hide toolbars">${ico('eyeOff',15)}</button>
+      <span class="sep"></span>
+      <div class="fl-dock-zoom" title="Zoom">
+        <button type="button" class="btn btn-g btn-ico" id="fl-zout" title="Zoom out">−</button>
+        <button type="button" class="btn btn-g fl-z-pct" id="fl-zreset" title="Reset zoom">100%</button>
+        <button type="button" class="btn btn-g btn-ico" id="fl-zin" title="Zoom in">+</button>
+        <button type="button" class="btn btn-g btn-ico" id="fl-fit" title="Fit to screen (0)">${ico('fit',14)}</button>
+      </div>
       <input type="file" id="fl-img-in" accept="image/*" hidden/>
     </nav>
     <div class="fl-fab-menu" id="fl-fab-menu"></div>
-    <div class="fl-zoom" title="Zoom"><button type="button" class="btn btn-g" id="fl-zin" title="Zoom in">+</button><button type="button" class="btn btn-g" id="fl-zreset" title="Reset zoom">100%</button><button type="button" class="btn btn-g" id="fl-zout" title="Zoom out">−</button><button type="button" class="btn btn-g" id="fl-fit" title="Fit to screen (0)">${ico('fit',14)}</button></div>
     <div class="fl-tr"><button type="button" class="btn btn-g btn-sm" id="fl-layers" title="Layers">${ico('layers',13)} Layers</button><span style="width:1px;height:18px;background:var(--line);margin:2px 2px"></span><button type="button" class="btn btn-g btn-sm" id="fl-snap" title="Snapshots">${ico('clock',13)} Snapshots</button><span style="width:1px;height:18px;background:var(--line);margin:2px 2px"></span><span class="m3-split" id="fl-exp-imp-split" style="margin:0;min-height:28px"><button type="button" class="m3-split-main" id="fl-print" style="padding:4px 10px;font-size:12px" title="Share &amp; Export Flow">${ico('share',13)} Share</button><span class="m3-split-sep"></span><button type="button" class="m3-split-more" id="fl-imp-md" style="padding:4px 10px;font-size:12px" title="Import Markdown or draw.io">${ico('upload',13)} Import</button></span><input type="file" id="fl-imp-md-in" accept=".md,.markdown,.drawio,.xml,text/markdown,text/xml,application/xml,text/plain" hidden/></div>
     ${flow.hideChrome?`<button type="button" class="btn btn-p btn-sm fl-show-ui" id="fl-show-ui" title="Show toolbars">${ico('eye',14)} Show Toolbars</button>`:''}
     <button type="button" class="fl-sub-float-btn" id="fl-sub-float" title="Sub-tasks in this Flow"></button>
