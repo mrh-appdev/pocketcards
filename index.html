@@ -506,10 +506,11 @@ html[data-theme="dark"] .note-toolbar{background:rgba(25,30,30,.92)}
 .sub-row{display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid var(--line);font-size:12px;flex-wrap:wrap}
 .sub-row:last-of-type{border-bottom:none}
 .sub-mini-in{border:1px solid var(--line);border-radius:6px;padding:2px 6px;font-size:11px;background:var(--card);min-height:24px;cursor:pointer}
-.dt-sub-foot-btn{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;min-height:26px;border-radius:9999px;background:var(--md-primary-container);color:var(--md-on-primary-container);border:1px solid var(--accent);font-size:11.5px;font-weight:700;cursor:pointer;transition:background .14s var(--ease),color .14s var(--ease),transform .14s var(--ease);flex-shrink:0;line-height:1}
-.dt-sub-foot-btn:hover{background:var(--md-primary);color:var(--md-on-primary);transform:translateY(-1px)}
-.dt-sub-foot-btn .dt-sub-cnt{font-variant-numeric:tabular-nums;min-width:1ch}
+.dt-sub-foot-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:3px 7px;min-height:26px;min-width:28px;box-sizing:border-box;border-radius:9999px;background:var(--md-primary-container);color:var(--md-on-primary-container);border:1px solid var(--accent);font-size:12px;font-weight:600;cursor:pointer;transition:background .14s var(--ease),color .14s var(--ease);flex-shrink:0;line-height:1}
+.dt-sub-foot-btn:hover{background:var(--md-primary);color:var(--md-on-primary)}
+.dt-sub-foot-btn .dt-sub-cnt{font-variant-numeric:tabular-nums;min-width:1ch;font-size:inherit;font-weight:inherit}
 .dt-sub-foot-btn.on{background:var(--md-primary);color:var(--md-on-primary)}
+.dt-sub-foot-btn svg{width:13px;height:13px;flex-shrink:0}
 .sub-float-pop{position:absolute;right:max(12px, env(safe-area-inset-right,0px));bottom:calc(52px + env(safe-area-inset-bottom,0px));z-index:31;width:min(340px, calc(100% - 24px));max-height:min(280px, 42vh);overflow:auto;background:var(--md-surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--md-elev-3);padding:12px;-webkit-overflow-scrolling:touch}
 /* Reserve space so FAB doesn't cover editor end */
 .sl-det-body{padding-bottom:64px}
@@ -603,7 +604,7 @@ body.kb-open .sl-detail{bottom:0!important}
   .note-tbl-bar .tbl-sec{display:none!important}
   .note-tbl-bar-more{display:inline-flex}
   .sub-float-pop{bottom:calc(48px + env(safe-area-inset-bottom,0px));right:10px;max-height:min(260px,38vh)}
-  .dt-sub-foot-btn{padding:2px 8px;min-height:24px;font-size:11px}
+  .dt-sub-foot-btn{padding:2px 6px;min-height:24px;min-width:26px;font-size:12px}
   .dt-sub-foot-btn svg{width:12px;height:12px}
   .sl-det-foot-left{gap:8px}
   .note-sel-pop{max-width:calc(100vw - 16px);padding:3px 4px;gap:2px}
@@ -1364,7 +1365,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:1,minor:25,build:'20261214.96'};
+const APP_VER={significant:6,major:1,minor:26,build:'20261214.98'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
