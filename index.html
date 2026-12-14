@@ -1200,7 +1200,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:1,minor:14,build:'20261214.18'};
+const APP_VER={significant:6,major:1,minor:16,build:'20261214.20'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -1662,7 +1662,10 @@ async function seedDemoData(profile={}){
   await dbPut('tasks',{id:'task_2',projectId:pid,title:'Walkthrough Kickoff Notes',author:'Demo User',isNote:true,versions:[{id:'ver_demo1',label:'Initial Scope v1',savedAt:now(),html:'<p>Initial walkthrough scope draft prior to EMEA confirmation.</p>'}],richHtml:'<p>Reviewed <mark class="note-cmt-ref" data-cid="cmt_demo1">initial process scope</mark> with stakeholders. Linked plan: <span class="note-link-ref" contenteditable="false" data-note-id="task_4" title="Open note">📝 Finalize Q2 test plan</span>&nbsp;</p><div class="note-task" data-tid="nt_1" contenteditable="false"><input type="checkbox"/><span class="nt-text" contenteditable="true">Confirm system owner list</span></div><table data-sticky-hd="1"><thead><tr><th>Control Area</th><th>Owner</th><th>Status</th></tr></thead><tbody><tr style="background-color:#E6F4EC"><td>User Access Review</td><td>IT Ops</td><td>Completed</td></tr><tr><td>Change Management</td><td>DevOps</td><td>In Progress</td></tr><tr><td style="background-color:#FDF6D8">Backup &amp; Recovery</td><td>Infra</td><td>Pending</td></tr></tbody></table>',comments:[{id:'cmt_demo1',quote:'initial process scope',text:'Verify if EMEA entities are included in Q4 scope.',author:'Demo User',createdAt:now().slice(0,16),replies:[{id:'rep_1',text:'Confirmed with Finance controller — EMEA is in scope.',author:'Demo User',createdAt:now().slice(0,16)}]}],fields:{owner:'SM(IA)',priority:'med',status:'01. Todo',dueDate:dayOff(3),recurrence:'weekly',tags:'audit',category:'Note',notes:'Reviewed initial process scope with stakeholders. Linked plan: Finalize Q2 test plan.',modified:now().replace('T',' ').slice(0,16)}});
   await dbPut('tasks',{id:'task_3',projectId:pid2,title:'Review privileged access list',author:'Demo User',richHtml:'<p>Verify quarterly admin access recertification.</p>',comments:[],fields:{owner:'IAM Team',priority:'high',status:'03. Review',dueDate:dayOff(-2),tags:'access,itgc',category:'Manual',notes:'Verify quarterly admin access recertification.',modified:now().replace('T',' ').slice(0,16)}});
   await dbPut('tasks',{id:'task_4',projectId:pid2,title:'Finalize Q2 test plan',author:'Demo User',isNote:true,richHtml:'<p>Draft sampling methodology for change management.</p>',comments:[],fields:{owner:'Audit Lead',priority:'low',status:'01. Todo',dueDate:dayOff(14),recurrence:'monthly',tags:'planning',category:'Note',notes:'Draft sampling methodology for change management.',modified:now().replace('T',' ').slice(0,16)}});
-  await dbPut('tasks',{id:'task_5',projectId:pid,parentTaskId:'task_2',title:'Verify EMEA entity list',author:'Demo User',richHtml:'',comments:[],fields:{status:'01. Todo',dueDate:dayOff(2),tags:'scope',category:'Manual',notes:'',modified:now().replace('T',' ').slice(0,16)}});
+  await dbPut('tasks',{id:'task_5',projectId:pid,parentTaskId:'task_2',title:'Verify EMEA entity list',author:'Demo User',isNote:true,richHtml:'<p>Confirm which EMEA entities fall into the H2 sample. Linked from kickoff notes.</p>',comments:[],fields:{status:'01. Todo',dueDate:dayOff(2),tags:'scope',category:'Sub-task',notes:'',modified:now().replace('T',' ').slice(0,16)}});
+  // Standalone notes (no project) — shown in the Notes folder
+  await dbPut('tasks',{id:'task_standalone1',projectId:null,title:'Personal audit checklist',author:'Demo User',isNote:true,richHtml:'<p>General reminders not tied to a project.</p><div class="note-task" data-tid="nt_sa1" contenteditable="false"><input type="checkbox"/><span class="nt-text" contenteditable="true">Review last quarter findings</span></div>',comments:[],fields:{status:'01. Todo',dueDate:dayOff(7),tags:'personal',category:'Note',notes:'',modified:now().replace('T',' ').slice(0,16)}});
+  await dbPut('tasks',{id:'task_standalone2',projectId:null,title:'Meeting notes — team sync',author:'Demo User',isNote:true,richHtml:'<p>Quick notes from the weekly team sync. No project assigned.</p>',comments:[],fields:{status:'01. Todo',dueDate:'',tags:'meeting',category:'Note',notes:'',modified:now().replace('T',' ').slice(0,16)}});
   await dbPut('kv',{id:'settings',name:profile.name||'Demo User',avatar:'a1',avatarEmoji:profile.avatarEmoji||'🧭',avatarBg:profile.avatarBg||'#2E8B8B',pinHash:'',pinSalt:'',version:APP_VERSION,backupEveryDays:7,onboarded:true,demoMode:true,shortcuts:['task_2']});
   await dbPut('kv',{id:'ui',activeProjectId:pid,module:'workspace',wsView:'all',itemGroup:'due'});
 }
@@ -3613,7 +3616,7 @@ async function renderDetailPane(host){
           ${isFs?'':`<button type="button" class="fn-btn danger" id="dt-del" title="Move to Recycle Bin" aria-label="Delete">${ico('trash',15)}</button>`}
         </div>
         <div class="sl-chips">
-          <label class="sl-chip">${ico('folder',13)} <select id="dt-proj">${[['active','Active'],['not-started','Not Started'],['on-hold','On Hold'],['closed','Closed']].map(([st,lbl])=>{const grp=S.projects.filter(p=>(p.status||'active')===st||(st==='closed'&&p.status==='completed'));return grp.length?`<optgroup label="${lbl}">${grp.map(p=>`<option value="${p.id}" ${p.id===task.projectId?'selected':''}>${esc(p.code)}</option>`).join('')}</optgroup>`:''}).join('')}</select></label>
+          <label class="sl-chip">${ico('folder',13)} <select id="dt-proj"><option value="" ${!task.projectId?'selected':''}>N/A</option>${[['active','Active'],['not-started','Not Started'],['on-hold','On Hold'],['closed','Closed']].map(([st,lbl])=>{const grp=S.projects.filter(p=>(p.status||'active')===st||(st==='closed'&&p.status==='completed'));return grp.length?`<optgroup label="${lbl}">${grp.map(p=>`<option value="${p.id}" ${p.id===task.projectId?'selected':''}>${esc(p.code)}</option>`).join('')}</optgroup>`:''}).join('')}</select></label>
           <span class="m3-split" id="dt-date-split" style="margin:0;min-height:28px;border-radius:9999px">
             <button type="button" class="m3-split-main ${od?'on':''}" id="dt-due-btn" style="padding:3px 10px;font-size:12px" title="Set due date">${ico('cal',13)} <span>${esc(task.fields?.dueDate||'Due date')}</span></button>
             <span class="m3-split-sep"></span>
@@ -3670,7 +3673,7 @@ async function renderDetailPane(host){
   const pushNoteHist=()=>{const snap=serializeNoteEditor(ed);if(nHist.undo[nHist.undo.length-1]!==snap){nHist.undo.push(snap);if(nHist.undo.length>50)nHist.undo.shift();nHist.redo=[]}};
   const saveTask=async(rerender=false)=>{
     setSaveSt('saving');
-    task.title=q('#dt-title').value.trim()||task.title;task.projectId=host.querySelector('#dt-proj').value;
+    task.title=q('#dt-title').value.trim()||task.title;const _pid=host.querySelector('#dt-proj').value;task.projectId=_pid||null;
     if(task.noteMode==='md'&&mdEd){task.mdText=mdEd.value;task.richHtml=markdownToHtml(mdEd.value)}
     else{task.richHtml=serializeNoteEditor(ed);task.mdText=htmlToMarkdown(ed)}
     const tmp=document.createElement('div');tmp.innerHTML=task.richHtml;
@@ -6909,20 +6912,24 @@ function openTutorialModal(){
   openModal('PocketCards Tutorial',`
     <div style="display:grid;gap:12px;font-size:13px;line-height:1.55;color:var(--text2)">
       <div class="set-card" style="padding:12px 14px">
-        <div style="font-weight:800;color:var(--text);margin-bottom:4px">1. Hubs, Projects &amp; Action Cards</div>
-        <div>Create projects from the <b>All Actions | +</b> split button or <b>Manage Projects</b>. Use the <b>All / Active / Not Started / Completed</b> switcher to filter action cards by project status. Pin up to 10 key card notes to <b>Shortcuts</b> with ★.</div>
+        <div style="font-weight:800;color:var(--text);margin-bottom:4px">1. Home — Project Health</div>
+        <div>The dashboard shows active projects ordered by started status, then most recently modified. Use the <b>Manage</b> button to open Project Manager and create or edit projects.</div>
       </div>
       <div class="set-card" style="padding:12px 14px">
-        <div style="font-weight:800;color:var(--text);margin-bottom:4px">2. Rich Notes &amp; Slash Commands (<code>/</code>)</div>
-        <div>Type <code>/</code> anywhere in a note to insert blocks and links: <code>/H1</code>–<code>/H3</code>, <code>/T</code>, <code>/list</code>, <code>/list-number</code>, <code>/checkbox</code>, <code>/line</code>, <code>/line-dashed</code>, <code>/timeline</code>, <code>/task</code>, <code>/tag</code>, <code>/step</code>, or <code>@note</code>. Tables support filtering, sorting, Tab/Enter navigation, and CSV/ODS export. Notes auto-save up to 5 recent versions to <b>History</b> (default every 10 minutes, configurable in Settings), and can be saved as reusable templates.</div>
+        <div style="font-weight:800;color:var(--text);margin-bottom:4px">2. Hubs — Projects, Notes & Standalone Notes</div>
+        <div>Create projects from the <b>All Actions | +</b> button or <b>Manage Projects</b>. Filter with the <b>All / Active / Not Started / Completed</b> switcher. The <b>Notes</b> folder in the sidebar groups notes that have no project assigned. Create one with <b>+ → Standalone Note</b>, or select the Notes folder and add a note. Unassigned notes show <b>N/A</b> in the project dropdown. Sub-tasks show a <b>Parent Note ↗</b> link that jumps to the parent. Pin key items to <b>Shortcuts</b> with ★.</div>
       </div>
       <div class="set-card" style="padding:12px 14px">
-        <div style="font-weight:800;color:var(--text);margin-bottom:4px">3. Walkthrough Flows</div>
-        <div>Projects start without flows so you can create one with <b>+ New Flow</b> or <b>Import MD</b> whenever needed. Lock a flow to prevent accidental edits, use <b>+</b> quick-connect handles, smart snap guides, <code>Ctrl/Cmd+F</code> node finder, and restore up to 5 recent auto-saved <b>Snapshots</b>.</div>
+        <div style="font-weight:800;color:var(--text);margin-bottom:4px">3. Rich Notes & Slash Commands (<code>/</code>)</div>
+        <div>Type <code>/</code> in a note for categorized commands: <code>/H1</code>–<code>/H3</code>, <code>/list</code>, <code>/checkbox</code>, <code>/task</code>, <code>/tag</code>, <code>/attachment</code>, <code>/step</code>, <code>/note</code>, <code>/quote</code>, <code>/code</code>, <code>/timeline</code>, <code>/table</code>, and more. Use arrow keys to navigate the popup. Tables support filtering, sorting, and export. Notes auto-save versions to <b>History</b> and can be saved as templates.</div>
       </div>
       <div class="set-card" style="padding:12px 14px">
-        <div style="font-weight:800;color:var(--text);margin-bottom:4px">4. Security, Backups &amp; Recycle Bin</div>
-        <div>All data is stored locally in IndexedDB. Configure custom <b>Milestone Stages</b>, <b>Note Statuses</b>, <b>PIN Lock</b>, and <b>AES-256-GCM Backups</b> in <b>Settings</b> or from the user menu. Deleted items move to the <b>Recycle Bin</b> and require confirmation before permanent deletion.</div>
+        <div style="font-weight:800;color:var(--text);margin-bottom:4px">4. Walkthrough Flows</div>
+        <div>Create a flow with <b>+ New Flow</b> or <b>Import MD</b>. On mobile, toolbars start hidden — tap to show them. Lock a flow to prevent accidental edits. Use quick-connect handles, snap guides, node finder, and restore from <b>Snapshots</b>. Linked flow steps appear as clickable references in notes.</div>
+      </div>
+      <div class="set-card" style="padding:12px 14px">
+        <div style="font-weight:800;color:var(--text);margin-bottom:4px">5. Settings, Security & Updates</div>
+        <div>All data stays local. Configure <b>PIN Lock</b>, <b>notifications</b>, <b>backup reminders</b>, and <b>update policy</b> (Prompt / Manual / Stay on current build) in Settings. The status bar shows key settings at a glance. Deleted items go to the <b>Recycle Bin</b>. Export encrypted backups from the user menu.</div>
       </div>
     </div>
   `,{hideSave:true,center:true});
