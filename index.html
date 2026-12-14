@@ -436,6 +436,8 @@ html[data-theme="dark"] .note-toolbar{background:rgba(25,30,30,.92)}
 .note-editor .note-tag{display:inline-block;background:var(--accent-s);color:var(--accent);border-radius:6px;padding:1px 7px;font-size:12px;font-weight:600;margin:0 2px}
 .note-editor .note-flow-ref{display:inline-flex;align-items:center;gap:4px;background:var(--purple-bg);color:var(--purple);border-radius:6px;padding:1px 8px;font-size:12px;font-weight:600;margin:0 2px;cursor:pointer;user-select:none}
 .note-editor .note-link-ref{display:inline-flex;align-items:center;gap:4px;background:var(--md-primary-container);color:var(--md-on-primary-container);border-radius:6px;padding:1px 8px;font-size:12px;font-weight:600;margin:0 2px;cursor:pointer;user-select:none}
+.note-editor .note-att-ref{display:inline-flex;align-items:center;gap:4px;background:var(--md-secondary-container);color:var(--md-on-secondary-container);border-radius:6px;padding:1px 8px;font-size:12px;font-weight:600;margin:0 2px;cursor:pointer;user-select:none}
+.note-editor .note-att-ref:hover{filter:brightness(.96)}
 .note-editor .note-task{display:flex;align-items:flex-start;gap:8px;padding:3px 0;margin:3px 0}
 .note-editor .note-task.done span{text-decoration:line-through;color:var(--text3)}
 
@@ -454,6 +456,7 @@ html[data-theme="dark"] .note-toolbar{background:rgba(25,30,30,.92)}
 .pop-sw:hover{transform:scale(1.08)}
 .inline-pop{position:fixed;z-index:375;background:var(--md-surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow2);min-width:210px;max-width:290px;max-height:220px;overflow:auto;padding:6px}
 .inline-pop[hidden]{display:none!important}
+.inline-pop-cat{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);padding:8px 12px 4px;pointer-events:none}
 .inline-pop-item{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:9999px;font-size:12px;cursor:pointer}
 .inline-pop-item:hover,.inline-pop-item.on{background:var(--md-primary-container);color:var(--md-on-primary-container);font-weight:600}
 
@@ -782,6 +785,15 @@ body.kb-open .sl-detail{bottom:0!important}
 .set-inset-row:last-child{border-bottom:none}
 .set-divider{height:1px;background:var(--line);margin:8px 0}
 .set-map-back{display:none;margin-bottom:12px}
+
+.set-status-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;padding:8px 10px;background:var(--md-surface-low);border:1px solid var(--line);border-radius:12px}
+.set-status-item{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--text2);padding:2px 8px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+.sw{position:relative;display:inline-block;width:42px;height:24px;flex-shrink:0}
+.sw input{opacity:0;width:0;height:0}
+.sw-track{position:absolute;cursor:pointer;inset:0;background:var(--line);border-radius:999px;transition:.2s}
+.sw-track:before{content:'';position:absolute;height:18px;width:18px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw input:checked + .sw-track{background:var(--accent)}
+.sw input:checked + .sw-track:before{transform:translateX(18px)}
 /* v5.6.0 UI/UX Enhancements */
 .sl-active-filters{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:8px;padding:6px 10px;border-radius:12px;background:var(--md-surface-low);border:1px solid var(--line)}
 .sl-af-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:9999px;background:var(--md-secondary-container);color:var(--md-on-secondary-container);font-size:11.5px;font-weight:600;cursor:pointer}
@@ -1188,7 +1200,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:1,minor:8,build:'20261214.12'};
+const APP_VER={significant:6,major:1,minor:10,build:'20261214.14'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -1198,7 +1210,7 @@ const S={
   project:null,projects:[],allTasks:[],tasks:[],allNodes:[],attCounts:{},binCount:0,
   module:'dashboard',wsView:'all',wsStatus:'open',wsProj:'all',wsTag:'',wsSearch:'',itemSort:'dueDate',itemGroup:'due',collapsedGroups:new Set(),dashDate:null,dashSection:'focus',dashMonthPopOpen:false,dashStatusFilter:null,dashScrollTo:null,dashScrollTop:null,
   activeId:null,detailWidth:null,mobSideOpen:false,sideCollapsed:false,scCollapsed:false,tagsCollapsed:false,commentsOpen:false,setSection:'profile',
-  settings:{name:'User',avatar:'a1',avatarEmoji:'🧭',avatarBg:'#006A6A',theme:'light',version:APP_VERSION,backupEveryDays:7,lastBackup:null,pinHash:'',pinSalt:'',onboarded:false,demoMode:false,shortcuts:[],defaultMilestoneStages:['Engagement','Planning','Fieldwork','Reporting'],updatePolicy:'prompt',dismissedUpdateVersion:null,launchModule:'dashboard'},
+  settings:{name:'User',avatar:'a1',avatarEmoji:'🧭',avatarBg:'#006A6A',theme:'light',version:APP_VERSION,backupEveryDays:7,lastBackup:null,pinHash:'',pinSalt:'',onboarded:false,demoMode:false,shortcuts:[],defaultMilestoneStages:['Engagement','Planning','Fieldwork','Reporting'],updatePolicy:'prompt',dismissedUpdateVersion:null,launchModule:'dashboard',notificationsEnabled:true},
   unlocked:false,_booted:false,_resumeModule:null,diagrams:[],diagram:null,nodes:[],edges:[],layers:[],undo:[],redo:[],
   selected:null,selectedIds:new Set(),selectedEdge:null,snapshots:[],tags:[]
 };
@@ -1412,7 +1424,7 @@ async function showReminderPanel(force){
   const backupDue=needsBackupReminder()&&!S.settings.backupDismissed;
   if(!items.length&&!backupDue&&!force){bar.classList.remove('show');return}
   const byDate={};for(const it of items){(byDate[it.due]??=[]).push(it)}
-  const canNotify=(typeof Notification!=='undefined'&&Notification.permission!=='denied');
+  const canNotify=(S.settings.notificationsEnabled!==false && typeof Notification!=='undefined' && Notification.permission!=='denied');
   let h=`<div style="display:flex;align-items:center;justify-content:space-between;gap:6px"><h4 style="margin:0;font-size:13px">Reminders · next 14 days</h4><div style="display:flex;align-items:center;gap:4px">${canNotify?`<button type="button" class="btn btn-g btn-sm" id="rem-notify" style="color:#fff;font-size:11px">${Notification.permission==='granted'?'🔔 Notify Now':'🔔 Enable Alerts'}</button>`:''}<button type="button" class="btn btn-g btn-sm" id="rem-close" style="color:#fff">✕</button></div></div>`;
   if(backupDue)h+=`<div class="rem-item overdue"><span style="flex:1">Backup recommended — last: ${esc((S.settings.lastBackup||'never').slice(0,10))}</span><button type="button" class="btn btn-s btn-sm" id="rem-backup" style="color:var(--text)">Backup now</button><button type="button" class="btn btn-g btn-sm" id="rem-dismiss" style="color:#fff">Dismiss</button></div>`;
   for(const[due,list]of Object.entries(byDate)){
@@ -1465,13 +1477,15 @@ function showUpdateBanner(force){
 }
 async function checkForAppUpdate(quiet){
   const pol=S.settings.updatePolicy||'prompt';
-  if(pol==='stay')return;
+  // Stay: never check. Manual: never auto-check (only the Settings button does).
+  if(pol==='stay'||(pol==='manual'&&quiet))return;
   if(!('serviceWorker'in navigator))return;
   try{
     const reg=await navigator.serviceWorker.getRegistration();
     if(!reg)return;
     await reg.update();
     if(reg.waiting){
+      // Prompt always shows banner on auto-check; Manual only shows on explicit (non-quiet) check
       if(pol==='prompt'||!quiet)showUpdateBanner(false);
     }
   }catch{}
@@ -1654,7 +1668,7 @@ async function ensureSeed(){
 }
 async function loadSettings(){
   const s=await dbGet('kv','settings');
-  if(s)S.settings={name:s.name||'User',avatar:s.avatar||'a1',avatarEmoji:s.avatarEmoji||'🧭',avatarBg:s.avatarBg||'#006A6A',theme:s.theme||'light',version:APP_VERSION,pinHash:s.pinHash||'',pinSalt:s.pinSalt||'',backupEveryDays:s.backupEveryDays??7,autoSaveMins:s.autoSaveMins??10,lastBackup:s.lastBackup||null,backupDismissed:!!s.backupDismissed,onboarded:!!s.onboarded,demoMode:!!s.demoMode,shortcuts:Array.isArray(s.shortcuts)?s.shortcuts:[],defaultMilestoneStages:Array.isArray(s.defaultMilestoneStages)&&s.defaultMilestoneStages.length?s.defaultMilestoneStages:['Engagement','Planning','Fieldwork','Reporting'],noteStatuses:Array.isArray(s.noteStatuses)&&s.noteStatuses.length?s.noteStatuses:[...DEFAULT_NOTE_STATUSES],updatePolicy:['prompt','manual','stay'].includes(s.updatePolicy)?s.updatePolicy:'prompt',dismissedUpdateVersion:s.dismissedUpdateVersion||null,launchModule:['dashboard','workspace','flows'].includes(s.launchModule)?s.launchModule:'dashboard'};
+  if(s)S.settings={name:s.name||'User',avatar:s.avatar||'a1',avatarEmoji:s.avatarEmoji||'🧭',avatarBg:s.avatarBg||'#006A6A',theme:s.theme||'light',version:APP_VERSION,pinHash:s.pinHash||'',pinSalt:s.pinSalt||'',backupEveryDays:s.backupEveryDays??7,autoSaveMins:s.autoSaveMins??10,lastBackup:s.lastBackup||null,backupDismissed:!!s.backupDismissed,onboarded:!!s.onboarded,demoMode:!!s.demoMode,shortcuts:Array.isArray(s.shortcuts)?s.shortcuts:[],defaultMilestoneStages:Array.isArray(s.defaultMilestoneStages)&&s.defaultMilestoneStages.length?s.defaultMilestoneStages:['Engagement','Planning','Fieldwork','Reporting'],noteStatuses:Array.isArray(s.noteStatuses)&&s.noteStatuses.length?s.noteStatuses:[...DEFAULT_NOTE_STATUSES],updatePolicy:['prompt','manual','stay'].includes(s.updatePolicy)?s.updatePolicy:'prompt',dismissedUpdateVersion:s.dismissedUpdateVersion||null,launchModule:['dashboard','workspace','flows'].includes(s.launchModule)?s.launchModule:'dashboard',notificationsEnabled:s.notificationsEnabled!==false};
   applyTheme(S.settings.theme);
   if(typeof restartAutoSaveTimer==='function')restartAutoSaveTimer();
 }
@@ -2301,29 +2315,23 @@ function openProjectManager(){
               </select>
             </div>
           </div>
-          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px">
-            <button type="button" class="btn btn-g" id="ep-cancel">Cancel</button>
-            <button type="button" class="btn btn-p" id="ep-save">${ico('lock',14)} Save & Lock</button>
-          </div>
         </div>
-      `,{hideSave:true,center:true});
-      const esh=em.querySelector('.sheet');if(esh){esh.style.width='min(480px,94vw)'}
-      em.querySelector('#ep-cancel').onclick=()=>eClose();
-      em.querySelector('#ep-save').onclick=async()=>{
-        const code=em.querySelector('#ep-code').value.trim();
-        const title=em.querySelector('#ep-title').value.trim();
+      `,{center:true,saveLabel:'Save & Lock',onSave:async(modal,cl)=>{
+        const code=modal.querySelector('#ep-code').value.trim();
+        const title=modal.querySelector('#ep-title').value.trim();
         if(!code||!title){toast('Code and title are required');return}
         p.code=code;p.title=title;
-        p.targetDate=em.querySelector('#ep-target').value||'';
-        p.status=em.querySelector('#ep-status').value;
+        p.targetDate=modal.querySelector('#ep-target').value||'';
+        p.status=modal.querySelector('#ep-status').value;
         await dbPut('projects',p);
         await refreshProjects();
         syncChrome();
         if(S.module==='workspace')renderWorkspace();
-        eClose();
+        cl();
         paint();
         toast('Project saved & locked');
-      };
+      }});
+      const esh=em.querySelector('.sheet');if(esh){esh.style.width='min(480px,94vw)'}
     };
     m.querySelectorAll('[data-pm-star]').forEach(b=>b.onclick=async e=>{
       e.stopPropagation();const p=S.projects.find(x=>x.id===b.dataset.pmStar);if(!p)return;
@@ -3138,29 +3146,59 @@ function wireNoteTimelines(ed,sched){
   });
 }
 function hideInlinePop(){const p=document.getElementById('inline-pop');if(p)p.hidden=true}
+
+function wireAttRefClicks(ed){
+  ed.querySelectorAll('.note-att-ref').forEach(el=>{
+    if(el._w)return;el._w=true;
+    el.onclick=async e=>{
+      e.preventDefault();e.stopPropagation();
+      const a=await dbGet('attachments',el.dataset.attId);
+      if(a?.blob)window.open(URL.createObjectURL(a.blob),'_blank');
+      else toast('Attachment not found');
+    };
+  });
+}
 function wireInlineShortcuts(ed,onTagAdded,sched,onCheckbox,onSubTaskAdded){
   const pop=document.getElementById('inline-pop');let activeMatch=null,selIdx=0,popItems=[];
   const SLASH_CMDS=[
-    {cmd:'task',label:'/task',desc:'Add sub-task'},
-    {cmd:'checkbox',label:'/checkbox',desc:'Insert checkbox'},
-    {cmd:'tag',label:'/tag',desc:'Add tag'},
-    {cmd:'step',label:'/step',desc:'Link flow step'},
-    {cmd:'note',label:'/note',desc:'Link note'},
-    {cmd:'timeline',label:'/timeline',desc:'Insert timeline'},
-    {cmd:'h1',label:'/H1',desc:'Heading 1'},
-    {cmd:'h2',label:'/H2',desc:'Heading 2'},
-    {cmd:'h3',label:'/H3',desc:'Heading 3'},
-    {cmd:'t',label:'/T',desc:'Normal text'},
-    {cmd:'list',label:'/list',desc:'Bulleted list'},
-    {cmd:'list-number',label:'/list-number',desc:'Numbered list'},
-    {cmd:'line',label:'/line',desc:'Horizontal line'},
-    {cmd:'line-dashed',label:'/line-dashed',desc:'Dashed line'},
-    {cmd:'table',label:'/table',desc:'Insert Table'},
-    {cmd:'database',label:'/database',desc:'Insert Database'},
-    {cmd:'website',label:'/website',desc:'Insert Website URL'},
-    {cmd:'callout',label:'/callout',desc:'Insert callout'}
+    {cmd:'h1',label:'/H1',desc:'Heading 1',cat:'Structure'},
+    {cmd:'h2',label:'/H2',desc:'Heading 2',cat:'Structure'},
+    {cmd:'h3',label:'/H3',desc:'Heading 3',cat:'Structure'},
+    {cmd:'t',label:'/T',desc:'Normal text',cat:'Structure'},
+    {cmd:'list',label:'/list',desc:'Bulleted list',cat:'Structure'},
+    {cmd:'list-number',label:'/list-number',desc:'Numbered list',cat:'Structure'},
+    {cmd:'quote',label:'/quote',desc:'Quote block',cat:'Structure'},
+    {cmd:'code',label:'/code',desc:'Code block',cat:'Structure'},
+    {cmd:'task',label:'/task',desc:'Add sub-task',cat:'Insert'},
+    {cmd:'checkbox',label:'/checkbox',desc:'Insert checkbox',cat:'Insert'},
+    {cmd:'tag',label:'/tag',desc:'Add tag',cat:'Insert'},
+    {cmd:'attachment',label:'/attachment',desc:'Attach file',cat:'Insert'},
+    {cmd:'website',label:'/website',desc:'Insert website link',cat:'Insert'},
+    {cmd:'callout',label:'/callout',desc:'Insert callout',cat:'Blocks'},
+    {cmd:'timeline',label:'/timeline',desc:'Insert timeline',cat:'Blocks'},
+    {cmd:'table',label:'/table',desc:'Insert table',cat:'Blocks'},
+    {cmd:'database',label:'/database',desc:'Insert database',cat:'Blocks'},
+    {cmd:'line',label:'/line',desc:'Horizontal line',cat:'Blocks'},
+    {cmd:'line-dashed',label:'/line-dashed',desc:'Dashed line',cat:'Blocks'},
+    {cmd:'step',label:'/step',desc:'Link flow step',cat:'Links'},
+    {cmd:'note',label:'/note',desc:'Link note',cat:'Links'}
   ];
-  const paintPop=rect=>{if(!popItems.length){pop.hidden=true;return}pop.innerHTML=popItems.map((it,i)=>`<div class="inline-pop-item ${i===selIdx?'on':''}" data-ipi="${i}">${it.html}</div>`).join('');pop.style.left=Math.min(window.innerWidth-260,Math.max(8,rect.left))+'px';pop.style.top=Math.min(window.innerHeight-220,rect.bottom+6)+'px';pop.hidden=false;pop.querySelectorAll('.inline-pop-item').forEach(el=>el.onmousedown=e=>{e.preventDefault();applyItem(+el.dataset.ipi)})};
+  const paintPop=rect=>{
+    if(!popItems.length){pop.hidden=true;return}
+    let html='',lastCat='';
+    popItems.forEach((it,i)=>{
+      const cat=it.cat||'';
+      if(cat&&cat!==lastCat){html+=`<div class="inline-pop-cat">${esc(cat)}</div>`;lastCat=cat}
+      html+=`<div class="inline-pop-item ${i===selIdx?'on':''}" data-ipi="${i}">${it.html}</div>`;
+    });
+    pop.innerHTML=html;
+    pop.style.left=Math.min(window.innerWidth-280,Math.max(8,rect.left))+'px';
+    pop.style.top=Math.min(window.innerHeight-280,rect.bottom+6)+'px';
+    pop.hidden=false;
+    pop.querySelectorAll('.inline-pop-item').forEach(el=>el.onmousedown=e=>{e.preventDefault();applyItem(+el.dataset.ipi)});
+    const on=pop.querySelector('.inline-pop-item.on');
+    if(on)on.scrollIntoView({block:'nearest'});
+  };
   const evalInput=()=>{
     const sel=window.getSelection();if(!sel?.rangeCount){pop.hidden=true;return}const nd=sel.anchorNode,off=sel.anchorOffset;if(!nd||nd.nodeType!==3){pop.hidden=true;return}const txt=nd.textContent.slice(0,off);
     if(/^\[\]\s$/.test(txt)){nd.textContent=nd.textContent.slice(3);edInsertHtml(ed,`<div class="note-task" data-tid="${uid('nt')}" contenteditable="false"><input type="checkbox"/><span class="nt-text" contenteditable="true">New item</span></div>`);if(onCheckbox)onCheckbox();pop.hidden=true;sched();return}
@@ -3234,8 +3272,8 @@ function wireInlineShortcuts(ed,onTagAdded,sched,onCheckbox,onSubTaskAdded){
     if(mCmd){
       const q=mCmd[2].toLowerCase();
       activeMatch={node:nd,start:off-mCmd[1].length,end:off,mode:'cmd',query:q};selIdx=0;
-      const cmds=SLASH_CMDS.filter(c=>!q||c.cmd.startsWith(q));
-      popItems=cmds.map(c=>({cmd:c.cmd,html:`<span style="font-weight:700;color:var(--accent)">${c.label}</span><span style="margin-left:auto;font-size:11.5px;color:var(--text3)">${c.desc}</span>`}));
+      const cmds=SLASH_CMDS.filter(c=>!q||c.cmd.startsWith(q)||c.desc.toLowerCase().includes(q));
+      popItems=cmds.map(c=>({cmd:c.cmd,cat:c.cat,html:`<span style="font-weight:700;color:var(--accent)">${c.label}</span><span style="margin-left:auto;font-size:11.5px;color:var(--text3)">${c.desc}</span>`}));
       paintPop(sel.getRangeAt(0).getBoundingClientRect());return;
     }
     pop.hidden=true;activeMatch=null;
@@ -3253,6 +3291,27 @@ function wireInlineShortcuts(ed,onTagAdded,sched,onCheckbox,onSubTaskAdded){
       if(it.cmd==='table'){edInsertTableHtml(ed,'<table data-normal="1"><thead><tr><th>Column 1</th><th>Column 2</th><th>Column 3</th></tr></thead><tbody><tr><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td></tr></tbody></table><p><br/></p>');enhanceNoteTables(ed,sched);pop.hidden=true;activeMatch=null;sched();return}
       if(it.cmd==='table-smart'||it.cmd==='database'){edInsertTableHtml(ed,buildNoteDatabaseHtml()+'<p><br/></p>');enhanceNoteTables(ed,sched);pop.hidden=true;activeMatch=null;sched();return}
       if(it.cmd==='callout'){edInsertHtml(ed,'<div class="note-callout">Key observation…</div><p></p>');pop.hidden=true;activeMatch=null;sched();return}
+      if(it.cmd==='quote'){edInsertHtml(ed,'<blockquote style="margin:8px 0;padding:6px 12px;border-left:3px solid var(--accent);color:var(--text2)">Quote…</blockquote><p></p>');pop.hidden=true;activeMatch=null;sched();return}
+      if(it.cmd==='code'){edInsertHtml(ed,'<pre style="background:var(--md-surface-low);padding:10px 12px;border-radius:8px;font-family:ui-monospace,monospace;font-size:12.5px;overflow:auto"><code>code…</code></pre><p></p>');pop.hidden=true;activeMatch=null;sched();return}
+      if(it.cmd==='attachment'){
+        range.deleteContents();
+        pop.hidden=true;activeMatch=null;
+        const inp=document.createElement('input');inp.type='file';inp.multiple=true;
+        inp.onchange=async()=>{
+          const files=[...inp.files||[]];
+          for(const f of files){
+            const attId=uid('att');
+            await dbPut('attachments',{id:attId,projectId:S.project?.id||'',noteId:S.activeId||'',name:f.name,type:f.type,size:f.size,blob:f});
+            edInsertHtml(ed,`<span class="note-att-ref" contenteditable="false" data-att-id="${attId}" title="${esc(f.name)}">${ico('clip',12)} ${esc(f.name)}</span>&nbsp;`);
+          }
+          await refreshWorkspaceData();
+          wireAttRefClicks(ed);
+          sched();
+          toast(files.length>1?`${files.length} files attached`:'File attached');
+        };
+        inp.click();
+        return;
+      }
       if(it.cmd==='line'){edInsertHtml(ed,'<hr class="note-hr"/><p></p>');pop.hidden=true;activeMatch=null;sched();return}
       if(it.cmd==='line-dashed'){edInsertHtml(ed,'<hr class="note-hr dashed"/><p></p>');pop.hidden=true;activeMatch=null;sched();return}
       if(it.cmd==='checkbox'){edInsertHtml(ed,`<div class="note-task" data-tid="${uid('nt')}" contenteditable="false"><input type="checkbox"/><span class="nt-text" contenteditable="true">New item</span></div>&nbsp;`);if(onCheckbox)onCheckbox();pop.hidden=true;activeMatch=null;sched();return}
@@ -3320,7 +3379,7 @@ function wireInlineShortcuts(ed,onTagAdded,sched,onCheckbox,onSubTaskAdded){
     }
     pop.hidden=true;activeMatch=null;sched();
   };
-  ed.addEventListener('keydown',e=>{if(pop.hidden)return;if(e.key==='ArrowDown'){e.preventDefault();selIdx=Math.min(popItems.length-1,selIdx+1);pop.querySelectorAll('.inline-pop-item').forEach((el,i)=>el.classList.toggle('on',i===selIdx))}else if(e.key==='ArrowUp'){e.preventDefault();selIdx=Math.max(0,selIdx-1);pop.querySelectorAll('.inline-pop-item').forEach((el,i)=>el.classList.toggle('on',i===selIdx))}else if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();applyItem(selIdx)}else if(e.key==='Escape'){pop.hidden=true;activeMatch=null}});
+  ed.addEventListener('keydown',e=>{if(pop.hidden)return;if(e.key==='ArrowDown'){e.preventDefault();selIdx=Math.min(popItems.length-1,selIdx+1);pop.querySelectorAll('.inline-pop-item').forEach((el,i)=>el.classList.toggle('on',i===selIdx));pop.querySelector('.inline-pop-item.on')?.scrollIntoView({block:'nearest'})}else if(e.key==='ArrowUp'){e.preventDefault();selIdx=Math.max(0,selIdx-1);pop.querySelectorAll('.inline-pop-item').forEach((el,i)=>el.classList.toggle('on',i===selIdx));pop.querySelector('.inline-pop-item.on')?.scrollIntoView({block:'nearest'})}else if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();applyItem(selIdx)}else if(e.key==='Escape'){pop.hidden=true;activeMatch=null}});
   ed.addEventListener('input',evalInput);
 }
 
@@ -3551,7 +3610,7 @@ async function renderDetailPane(host){
         ${task.noteMode==='md'?'':noteToolbarHtml()}
         ${atts.length?`<div class="att-bar">${atts.map(a=>`<div class="att-chip">${ico('clip',12)} <span>${esc(a.name)}</span><button type="button" data-att-open="${a.id}">↗</button><button type="button" data-att-rm="${a.id}">✕</button></div>`).join('')}</div>`:''}
         <input type="file" id="dt-att-in" multiple hidden/>
-        <div class="note-editor" id="dt-ed" contenteditable="true" ${task.noteMode==='md'?'hidden':''} data-placeholder="Write rich notes… Type / for commands (/task, /checkbox, /tag, /step, /note, /timeline, /H1-/H3, /T, /list, /line, /table, /table-smart)"></div>
+        <div class="note-editor" id="dt-ed" contenteditable="true" ${task.noteMode==='md'?'hidden':''} data-placeholder="Write rich notes… Type / for commands (/task, /checkbox, /tag, /attachment, /step, /note, /timeline, /H1-/H3, /quote, /table)"></div>
         <textarea class="note-md-ed" id="dt-md-ed" ${task.noteMode==='md'?'':'hidden'} placeholder="Write Markdown notes… (# Heading, **bold**, - list, - [ ] checkbox, | col |)"></textarea>
       </div>
     </div>
@@ -3600,6 +3659,7 @@ async function renderDetailPane(host){
     ed.querySelectorAll('.note-task').forEach(el=>{const cb=el.querySelector('input');if(!cb||cb._w)return;cb._w=true;cb.onchange=()=>{el.classList.toggle('done',cb.checked);sched()}});
     wireFlowRefClicks(ed);
     wireNoteRefClicks(ed);
+    wireAttRefClicks(ed);
     wireElRefClicks(ed);
     wireNoteTimelines(ed,sched);
     enhanceNoteTables(ed,sched);
@@ -6352,6 +6412,10 @@ function renderSettings(){
           <div style="flex:1"><div style="font-size:13.5px;font-weight:600">Auto-Save Frequency (Notes &amp; Flows)</div><div style="font-size:12px;color:var(--text2)">Keeps up to 5 recent auto-saved versions</div></div>
           <select class="sel" id="set-autosave-mins" style="width:128px">${[0,5,10,15,30,60].map(m=>`<option value="${m}" ${+(S.settings.autoSaveMins??10)===m?'selected':''}>${m===0?'Off':'Every '+m+' min'}</option>`).join('')}</select>
         </div>
+        <div class="set-inset-row">
+          <div style="flex:1"><div style="font-size:13.5px;font-weight:600">Browser Notifications</div><div style="font-size:12px;color:var(--text2)">Allow PocketCards to show due-date and reminder alerts</div></div>
+          <label class="sw" title="Notifications"><input type="checkbox" id="set-notif" ${S.settings.notificationsEnabled!==false?'checked':''}/><span class="sw-track"></span></label>
+        </div>
       </div>`;
   }else if(sec==='milestones'){
     detailHtml=`
@@ -6497,6 +6561,12 @@ function renderSettings(){
       <div><h2 style="margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em">Settings</h2><p style="margin:2px 0 0;font-size:13px;color:var(--text2)">${demo?'Demo Mode: only Recycle Bin &amp; Reset are enabled in Settings.':'Apple-style preferences map · local-first &amp; offline ready'}</p></div>
       <span class="pill pill-n">${esc(appVersionLabel())}</span>
     </div>
+    <div class="set-status-bar">
+      <span class="set-status-item" title="Notifications">${ico('bell',13)} ${S.settings.notificationsEnabled!==false?'On':'Off'}</span>
+      <span class="set-status-item" title="PIN lock">${ico('lock',13)} ${S.settings.pinHash?'On':'Off'}</span>
+      <span class="set-status-item" title="Backup reminder">${ico('download',13)} ${+(S.settings.backupEveryDays??7)===0?'Off':`Every ${S.settings.backupEveryDays??7}d`}</span>
+      <span class="set-status-item" title="Update policy">${ico('refresh',13)} ${({prompt:'Prompt',manual:'Manual',stay:'Stay'}[S.settings.updatePolicy||'prompt'])||'Prompt'}</span>
+    </div>
     <div class="set-map ${S.setMobileDetail?'has-detail':''}">
       <nav class="set-map-nav" aria-label="Settings sections">
         <div class="set-group-lbl">Account</div>
@@ -6536,6 +6606,15 @@ function renderSettings(){
       root.querySelector('#set-av-bg').onclick=e=>{e.stopPropagation();openColorPopover(e.currentTarget,S.settings.avatarBg||'#2E8B8B',async col=>{S.settings.avatarBg=col;await saveSettings();syncChrome();renderSettings()})};
       root.querySelector('#set-save-user').onclick=async()=>{S.settings.name=root.querySelector('#set-name').value.trim()||'User';S.settings.avatarEmoji=root.querySelector('#set-av-emoji').value.trim()||S.settings.avatarEmoji||'🧭';await saveSettings();syncChrome();toast('Profile saved');renderSettings()};
       root.querySelector('#set-autosave-mins').onchange=async e=>{S.settings.autoSaveMins=+e.target.value;await saveSettings();restartAutoSaveTimer();toast(S.settings.autoSaveMins?`Auto-save set to every ${S.settings.autoSaveMins} min`:'Auto-save turned off')};
+      root.querySelector('#set-notif')?.addEventListener('change',async e=>{
+        S.settings.notificationsEnabled=e.target.checked;
+        await saveSettings({notificationsEnabled:e.target.checked});
+        if(e.target.checked && typeof Notification!=='undefined' && Notification.permission==='default'){
+          try{await Notification.requestPermission()}catch{}
+        }
+        toast(e.target.checked?'Notifications enabled':'Notifications disabled');
+        renderSettings();
+      });
       root.querySelector('#set-launch-mod')?.addEventListener('change',async e=>{
         const v=e.target.value;
         if(!['dashboard','workspace','flows'].includes(v))return;
@@ -7199,7 +7278,7 @@ async function renderDashboard(){
       </div>
 
       <div class="dash-card" id="dash-sec-projects">
-        <div class="dash-card-h"><h3>Project Health</h3></div>
+        <div class="dash-card-h"><h3>Project Health</h3><button type="button" class="btn btn-s btn-sm" id="dash-manage-projs" title="Open Project Manager">${ico('layers',13)} Manage</button></div>
         <div class="dash-proj-row">${projCards}</div>
       </div>
 
@@ -7248,6 +7327,7 @@ async function renderDashboard(){
     const main=root.querySelector('.dash-main');
     if(main&&el) main.scrollTo({top:Math.max(0, el.offsetTop-12), behavior:'smooth'});
   }));
+  root.querySelector('#dash-manage-projs')?.addEventListener('click',()=>openProjectManager());
   root.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{S.dashDate=b.dataset.day;renderDashboard()});
   root.querySelector('#dash-cal-prev')?.addEventListener('click',()=>{
     const d=dashParseYMD(sel);d.setMonth(d.getMonth()-1);S.dashDate=dashLocalYMD(d);renderDashboard();
@@ -7409,6 +7489,9 @@ if(isStandalonePwa()){const bi=document.getElementById('btn-install');if(bi)bi.h
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();if(isStandalonePwa())return;_deferredPrompt=e;const bi=document.getElementById('btn-install');if(bi)bi.hidden=false});
 window.addEventListener('appinstalled',()=>{_deferredPrompt=null;const bi=document.getElementById('btn-install');if(bi)bi.hidden=true;toast('PocketCards installed')});
 document.getElementById('btn-install')?.addEventListener('click',async()=>{if(!_deferredPrompt)return;_deferredPrompt.prompt();const ch=await _deferredPrompt.userChoice;_deferredPrompt=null;if(ch?.outcome==='accepted'){const bi=document.getElementById('btn-install');if(bi)bi.hidden=true}});
+window.addEventListener('online',()=>{
+  if((S.settings&&S.settings.updatePolicy)==='prompt')checkForAppUpdate(true);
+});
 if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
   let _swReloading=false;
   const _hadCtrl=!!navigator.serviceWorker.controller;
@@ -7418,18 +7501,15 @@ if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname
   });
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
-      const pol=(S.settings&&S.settings.updatePolicy)||'prompt';
-      // Hard stay: do not check for or announce updates at all.
-      if(pol==='stay')return;
-      if(pol==='prompt'){
-        reg.update().then(()=>{if(reg.waiting)showUpdateBanner(false)}).catch(()=>{});
-      }
+      // Do not auto-check here (settings may not be loaded yet).
+      // checkForAppUpdate() is called from bootApp after settings load.
       reg.addEventListener('updatefound',()=>{
         const nw=reg.installing;
         if(!nw)return;
         nw.addEventListener('statechange',()=>{
           if(nw.state==='installed'&&navigator.serviceWorker.controller){
             const p=(S.settings&&S.settings.updatePolicy)||'prompt';
+            // Only Prompt shows the banner automatically; Manual and Stay stay silent
             if(p==='prompt')showUpdateBanner(false);
           }
         });
