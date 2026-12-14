@@ -506,9 +506,11 @@ html[data-theme="dark"] .note-toolbar{background:rgba(25,30,30,.92)}
 .sub-row{display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid var(--line);font-size:12px;flex-wrap:wrap}
 .sub-row:last-of-type{border-bottom:none}
 .sub-mini-in{border:1px solid var(--line);border-radius:6px;padding:2px 6px;font-size:11px;background:var(--card);min-height:24px;cursor:pointer}
-.sub-float-btn{position:absolute;right:max(12px, env(safe-area-inset-right,0px));bottom:max(44px, calc(36px + env(safe-area-inset-bottom,0px)));z-index:30;display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:9999px;background:var(--md-primary-container);color:var(--md-on-primary-container);border:1px solid var(--accent);box-shadow:var(--md-elev-3);font-size:12px;font-weight:700;cursor:pointer;transition:transform .14s var(--ease);max-width:calc(100% - 24px)}
-.sub-float-btn:hover{transform:translateY(-2px);background:var(--md-primary);color:var(--md-on-primary)}
-.sub-float-pop{position:absolute;right:max(12px, env(safe-area-inset-right,0px));bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:31;width:min(340px, calc(100% - 24px));max-height:min(280px, 42vh);overflow:auto;background:var(--md-surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--md-elev-3);padding:12px;-webkit-overflow-scrolling:touch}
+.dt-sub-foot-btn{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;min-height:26px;border-radius:9999px;background:var(--md-primary-container);color:var(--md-on-primary-container);border:1px solid var(--accent);font-size:11.5px;font-weight:700;cursor:pointer;transition:background .14s var(--ease),color .14s var(--ease),transform .14s var(--ease);flex-shrink:0;line-height:1}
+.dt-sub-foot-btn:hover{background:var(--md-primary);color:var(--md-on-primary);transform:translateY(-1px)}
+.dt-sub-foot-btn .dt-sub-cnt{font-variant-numeric:tabular-nums;min-width:1ch}
+.dt-sub-foot-btn.on{background:var(--md-primary);color:var(--md-on-primary)}
+.sub-float-pop{position:absolute;right:max(12px, env(safe-area-inset-right,0px));bottom:calc(52px + env(safe-area-inset-bottom,0px));z-index:31;width:min(340px, calc(100% - 24px));max-height:min(280px, 42vh);overflow:auto;background:var(--md-surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--md-elev-3);padding:12px;-webkit-overflow-scrolling:touch}
 /* Reserve space so FAB doesn't cover editor end */
 .sl-det-body{padding-bottom:64px}
 .sl-detail{isolation:isolate}
@@ -600,9 +602,9 @@ body.kb-open .sl-detail{bottom:0!important}
   .note-tbl-bar [data-tq]{width:96px;flex:0 0 auto}
   .note-tbl-bar .tbl-sec{display:none!important}
   .note-tbl-bar-more{display:inline-flex}
-  .sub-float-btn{bottom:calc(48px + env(safe-area-inset-bottom,0px));right:10px;padding:9px 12px;font-size:11.5px}
-  .sub-float-pop{bottom:calc(96px + env(safe-area-inset-bottom,0px));right:10px;max-height:min(260px,38vh)}
-  .sl-det-foot{padding-right:110px}
+  .sub-float-pop{bottom:calc(48px + env(safe-area-inset-bottom,0px));right:10px;max-height:min(260px,38vh)}
+  .dt-sub-foot-btn{padding:2px 8px;min-height:24px;font-size:11px}
+  .dt-sub-foot-btn svg{width:12px;height:12px}
   .sl-det-foot-left{gap:8px}
   .note-sel-pop{max-width:calc(100vw - 16px);padding:3px 4px;gap:2px}
   .note-sel-pop button{min-width:34px;min-height:34px}
@@ -1089,7 +1091,7 @@ body.kb-open .sl-detail{bottom:0!important}
   @page{size:A3 landscape;margin:8mm}
   html,body{background:#fff!important;width:100%!important;height:auto!important;overflow:visible!important}
   .app{height:auto!important;overflow:visible!important}
-  .topbar,.bnav,.float-nav,.rem-bar,.upd-bar,.fl-dock,.fl-zoom,.fl-side,.fl-tl,.fl-tr,.fl-minimap,.fl-align,.dock-stack,.sl-side,.sl-list-pane,.sl-resizer,.sl-det-top,.sl-det-foot,.note-toolbar,.sub-float-btn,.sub-float-pop,.dash-side,.dash-shell{display:none!important}
+  .topbar,.bnav,.float-nav,.rem-bar,.upd-bar,.fl-dock,.fl-zoom,.fl-side,.fl-tl,.fl-tr,.fl-minimap,.fl-align,.dock-stack,.sl-side,.sl-list-pane,.sl-resizer,.sl-det-top,.sl-det-foot,.note-toolbar,.dt-sub-foot-btn,.sub-float-pop,.dash-side,.dash-shell{display:none!important}
   .workspace,.pane,.sl-shell,.sl-detail,.fl-shell,.fl-main,.fl-host{position:static!important;height:auto!important;overflow:visible!important;width:100%!important;max-width:100%!important}
   #pane-flows.pane.on{display:block!important}
   #fl-svg{width:100%!important;height:auto!important;max-height:none!important;background:#fff!important;display:block!important}
@@ -1362,7 +1364,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:1,minor:24,build:'20261214.95'};
+const APP_VER={significant:6,major:1,minor:25,build:'20261214.96'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -3834,7 +3836,6 @@ async function renderDetailPane(host){
         <textarea class="note-md-ed" id="dt-md-ed" ${task.noteMode==='md'?'':'hidden'} placeholder="Write Markdown notes… (# Heading, **bold**, - list, - [ ] checkbox, | col |)"></textarea>
       </div>
     </div>
-    <button type="button" class="sub-float-btn" id="dt-sub-float-btn">${ico('checkSq',13)} Sub-tasks (${subs.length})</button>
     <div class="sub-float-pop" id="dt-sub-float-pop" ${S._subPopOpen?'':'hidden'}>
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><strong style="font-size:12.5px">Sub-tasks (${subs.length})</strong><button type="button" class="btn btn-g btn-sm" id="dt-sub-float-close">✕</button></div>
       ${subs.map(s=>`<div class="sub-row" style="gap:5px"><input type="checkbox" data-sub-chk="${s.id}" ${isTaskDone(s)?'checked':''}/><span data-sub-title="${s.id}" title="Double-click to rename" style="flex:1;min-width:80px;font-size:12px;cursor:text;overflow-wrap:anywhere;${isTaskDone(s)?'text-decoration:line-through;color:var(--text3)':''}">${esc(s.title)}</span><button type="button" class="sub-mini-in" data-sub-due-btn="${s.id}" title="Set due date &amp; time">${esc(s.fields?.dueDate||'Due')}</button><button type="button" class="btn btn-g btn-sm" data-sub-edit="${s.id}" title="Edit sub-task" style="padding:0 4px;min-height:24px">✎</button><button type="button" class="btn btn-g btn-sm" data-sub-open="${s.id}" title="Jump to text in note / Open sub-task" style="padding:0 4px;min-height:24px">↗</button><button type="button" class="btn btn-g btn-sm" data-sub-del="${s.id}" title="Delete sub-task" style="color:var(--red);padding:0 4px;min-height:24px">✕</button></div>`).join('')||'<div style="font-size:12px;color:var(--text3);padding:6px 0">No sub-tasks yet</div>'}
@@ -3849,6 +3850,7 @@ async function renderDetailPane(host){
           <button type="button" data-nmode="rich" class="${(task.noteMode||'rich')==='rich'?'on':''}" title="Rich Text" aria-label="Rich Text Mode">${ico('note',13)}</button>
           <button type="button" data-nmode="md" class="${task.noteMode==='md'?'on':''}" title="Markdown" aria-label="Markdown Mode">${ico('code',13)}</button>
         </div>
+        <button type="button" class="dt-sub-foot-btn${S._subPopOpen?' on':''}" id="dt-sub-float-btn" title="Sub-tasks (${subs.length})" aria-label="Sub-tasks (${subs.length})" aria-expanded="${S._subPopOpen?'true':'false'}">${ico('checkSq',13)}<span class="dt-sub-cnt">${subs.length}</span></button>
         <span class="sl-det-foot-meta"><span id="dt-wc">0 words</span><span id="dt-save-st" class="save-st saved">✓ Saved</span></span>
       </div>
       <span class="sl-det-foot-right">By ${esc(task.author||S.settings.name||'User')} · ${(task.updatedAt||now()).slice(0,16).replace('T',' ')}</span>
@@ -4168,8 +4170,9 @@ async function renderDetailPane(host){
   }
   const subFloatBtn=host.querySelector('#dt-sub-float-btn'),subFloatPop=host.querySelector('#dt-sub-float-pop');
   if(subFloatBtn){
-    subFloatBtn.onclick=()=>{S._subPopOpen=!S._subPopOpen;if(subFloatPop)subFloatPop.hidden=!S._subPopOpen};
-    host.querySelector('#dt-sub-float-close')?.addEventListener('click',()=>{S._subPopOpen=false;if(subFloatPop)subFloatPop.hidden=true});
+    const syncSubBtn=()=>{subFloatBtn.classList.toggle('on',!!S._subPopOpen);subFloatBtn.setAttribute('aria-expanded',S._subPopOpen?'true':'false')};
+    subFloatBtn.onclick=()=>{S._subPopOpen=!S._subPopOpen;if(subFloatPop)subFloatPop.hidden=!S._subPopOpen;syncSubBtn()};
+    host.querySelector('#dt-sub-float-close')?.addEventListener('click',()=>{S._subPopOpen=false;if(subFloatPop)subFloatPop.hidden=true;syncSubBtn()});
   }
   host.querySelectorAll('[data-sub-chk]').forEach(cb=>cb.onchange=async()=>{await toggleTaskComplete(cb.dataset.subChk,cb.checked);renderWorkspace()});
   host.querySelectorAll('[data-sub-due-btn]').forEach(btn=>btn.onclick=e=>{e.stopPropagation();const sub=S.allTasks.find(x=>x.id===btn.dataset.subDueBtn);if(!sub)return;openDatePopover(btn,sub.fields?.dueDate||'',async ds=>{sub.fields={...sub.fields,dueDate:ds,modified:now().replace('T',' ').slice(0,16)};await dbPut('tasks',sub);await refreshWorkspaceData();renderWorkspace()})});

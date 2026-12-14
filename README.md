@@ -1,4 +1,4 @@
-# PocketCards — Hubs & Flows (v6.1.3)
+# PocketCards — Hubs & Flows (v6.1.25)
 
 **PocketCards** (formerly PocketScope) is a local-first, offline-ready **Progressive Web App (PWA)** built with zero external or commercial libraries. It unifies **Actions & Notes (Hubs)**, **Process Walkthrough Diagrams (Flows)**, **IndexedDB storage**, and **AES-256-GCM encrypted backups** into a single Material 3 workspace.
 
@@ -6,9 +6,15 @@
 
 ## Key Features
 
+### Home Dashboard
+- **Project Health** row shows started projects first, then most recently modified. Tap a card to open the project, or use **Manage** to open Project Manager.
+- Calendar and status chips for quick filtering of due items and recent activity.
+
 ### 1. Hubs (Unified Actions, Notes & Projects)
-- **3-Pane Workspace**: Collapsible left navigation sidebar (Views, Recent 5 Active Projects + More, collapsible Shortcuts up to 10 items, Tag Cloud, Recycle Bin, and Last Data Edit timestamp), middle Action/Note card list (with grouping by Due Date, Status, Priority, Project, or None), and resizable detail/note editor pane (up to 50% width).
-- **Project Management**: Manage projects directly from Hub (`Manage Projects` modal & centered `New Project` dialog) with status filters (`All`, `Active`, `Not Started`, `Closed`), inline editing (Code, Title, Target Date, Status), Milestone Stages timeline, Project Backup, and Cascade Delete to Recycle Bin.
+- **3-Pane Workspace**: Collapsible left navigation sidebar (Views, **My Projects** split button + recent projects, collapsible Shortcuts, Tag Cloud), middle Action/Note card list (grouping by Due Date, Status, Project, or None), and resizable detail/note editor pane.
+- **Unassigned Notes**: Notes default to no project unless created under a selected project. **All Actions** includes them; **My Projects** shows only project-assigned items. Unassigned notes show **N/A** in the project dropdown.
+- **Parent Note Links**: Sub-tasks and linked notes show a **Parent Note ↗** link (in the list and detail header) that jumps to the parent note, similar to linked Flow Steps.
+- **Project Management**: Manage projects from the **Manage** button on the Home dashboard or the **All Actions | +** menu. Status filters (`All`, `Active`, `Not Started`, `Completed`), milestone timeline, and cascade delete to Recycle Bin.
 - **Unified `/` Slash Commands**: Type `/` in any note to open the inline command menu:
   - `/task <title>` — Creates a real sub-task under the current item and inserts an inline checkbox.
   - `/tag <name>` — Attaches or creates a shared `#tag`.
