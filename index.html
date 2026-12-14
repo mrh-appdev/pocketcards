@@ -1200,7 +1200,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:1,minor:12,build:'20261214.16'};
+const APP_VER={significant:6,major:1,minor:14,build:'20261214.18'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -1210,7 +1210,7 @@ const S={
   project:null,projects:[],allTasks:[],tasks:[],allNodes:[],attCounts:{},binCount:0,
   module:'dashboard',wsView:'all',wsStatus:'open',wsProj:'all',wsTag:'',wsSearch:'',itemSort:'dueDate',itemGroup:'due',collapsedGroups:new Set(),dashDate:null,dashSection:'focus',dashMonthPopOpen:false,dashStatusFilter:null,dashScrollTo:null,dashScrollTop:null,
   activeId:null,detailWidth:null,mobSideOpen:false,sideCollapsed:false,scCollapsed:false,tagsCollapsed:false,commentsOpen:false,setSection:'profile',
-  settings:{name:'User',avatar:'a1',avatarEmoji:'🧭',avatarBg:'#006A6A',theme:'light',version:APP_VERSION,backupEveryDays:7,lastBackup:null,pinHash:'',pinSalt:'',onboarded:false,demoMode:false,shortcuts:[],defaultMilestoneStages:['Engagement','Planning','Fieldwork','Reporting'],updatePolicy:'prompt',dismissedUpdateVersion:null,launchModule:'dashboard',notificationsEnabled:true},
+  settings:{name:'User',avatar:'a1',avatarEmoji:'🧭',avatarBg:'#006A6A',theme:'light',version:APP_VERSION,backupEveryDays:7,lastBackup:null,pinHash:'',pinSalt:'',onboarded:false,demoMode:false,shortcuts:[],defaultMilestoneStages:['Engagement','Planning','Fieldwork','Reporting'],updatePolicy:'prompt',dismissedUpdateVersion:null,applyUpdateOnNextStart:false,launchModule:'dashboard',notificationsEnabled:true},
   unlocked:false,_booted:false,_resumeModule:null,diagrams:[],diagram:null,nodes:[],edges:[],layers:[],undo:[],redo:[],
   selected:null,selectedIds:new Set(),selectedEdge:null,snapshots:[],tags:[]
 };
@@ -1456,14 +1456,8 @@ function showUpdateBanner(force){
   if(S.settings.dismissedUpdateVersion===APP_VERSION&&!force){bar.classList.remove('show');return}
   bar.classList.add('show');
   bar.querySelector('#upd-apply').onclick=async()=>{
-    _updApplying=true;
     bar.classList.remove('show');
-    try{
-      const reg=await navigator.serviceWorker.getRegistration();
-      if(reg?.waiting){reg.waiting.postMessage?.({type:'SKIP_WAITING'});reg.waiting.postMessage({type:'SKIP_WAITING'});}
-      // Fallback: force activate via reload after a short wait
-      setTimeout(()=>location.reload(),400);
-    }catch{location.reload()}
+    await applyUpdateNow();
   };
   bar.querySelector('#upd-later').onclick=()=>{bar.classList.remove('show');toast('Update postponed')};
   bar.querySelector('#upd-stay').onclick=async()=>{
@@ -1475,6 +1469,16 @@ function showUpdateBanner(force){
     if(S.module==='settings')renderSettings();
   };
 }
+async function applyUpdateNow(){
+  _updApplying=true;
+  try{
+    const reg=await navigator.serviceWorker.getRegistration();
+    if(reg?.waiting){
+      reg.waiting.postMessage({type:'SKIP_WAITING'});
+    }
+    setTimeout(()=>location.reload(),350);
+  }catch{location.reload()}
+}
 async function checkForAppUpdate(quiet){
   const pol=S.settings.updatePolicy||'prompt';
   // Stay: never check. Manual: never auto-check (only the Settings button does).
@@ -1485,8 +1489,11 @@ async function checkForAppUpdate(quiet){
     if(!reg)return;
     await reg.update();
     if(reg.waiting){
+      S.updateAvailable=true;
       // Prompt always shows banner on auto-check; Manual only shows on explicit (non-quiet) check
       if(pol==='prompt'||!quiet)showUpdateBanner(false);
+    }else{
+      S.updateAvailable=false;
     }
   }catch{}
 }
@@ -1668,7 +1675,7 @@ async function ensureSeed(){
 }
 async function loadSettings(){
   const s=await dbGet('kv','settings');
-  if(s)S.settings={name:s.name||'User',avatar:s.avatar||'a1',avatarEmoji:s.avatarEmoji||'🧭',avatarBg:s.avatarBg||'#006A6A',theme:s.theme||'light',version:APP_VERSION,pinHash:s.pinHash||'',pinSalt:s.pinSalt||'',backupEveryDays:s.backupEveryDays??7,autoSaveMins:s.autoSaveMins??10,lastBackup:s.lastBackup||null,backupDismissed:!!s.backupDismissed,onboarded:!!s.onboarded,demoMode:!!s.demoMode,shortcuts:Array.isArray(s.shortcuts)?s.shortcuts:[],defaultMilestoneStages:Array.isArray(s.defaultMilestoneStages)&&s.defaultMilestoneStages.length?s.defaultMilestoneStages:['Engagement','Planning','Fieldwork','Reporting'],noteStatuses:Array.isArray(s.noteStatuses)&&s.noteStatuses.length?s.noteStatuses:[...DEFAULT_NOTE_STATUSES],updatePolicy:['prompt','manual','stay'].includes(s.updatePolicy)?s.updatePolicy:'prompt',dismissedUpdateVersion:s.dismissedUpdateVersion||null,launchModule:['dashboard','workspace','flows'].includes(s.launchModule)?s.launchModule:'dashboard',notificationsEnabled:s.notificationsEnabled!==false};
+  if(s)S.settings={name:s.name||'User',avatar:s.avatar||'a1',avatarEmoji:s.avatarEmoji||'🧭',avatarBg:s.avatarBg||'#006A6A',theme:s.theme||'light',version:APP_VERSION,pinHash:s.pinHash||'',pinSalt:s.pinSalt||'',backupEveryDays:s.backupEveryDays??7,autoSaveMins:s.autoSaveMins??10,lastBackup:s.lastBackup||null,backupDismissed:!!s.backupDismissed,onboarded:!!s.onboarded,demoMode:!!s.demoMode,shortcuts:Array.isArray(s.shortcuts)?s.shortcuts:[],defaultMilestoneStages:Array.isArray(s.defaultMilestoneStages)&&s.defaultMilestoneStages.length?s.defaultMilestoneStages:['Engagement','Planning','Fieldwork','Reporting'],noteStatuses:Array.isArray(s.noteStatuses)&&s.noteStatuses.length?s.noteStatuses:[...DEFAULT_NOTE_STATUSES],updatePolicy:['prompt','manual','stay'].includes(s.updatePolicy)?s.updatePolicy:'prompt',dismissedUpdateVersion:s.dismissedUpdateVersion||null,applyUpdateOnNextStart:!!s.applyUpdateOnNextStart,launchModule:['dashboard','workspace','flows'].includes(s.launchModule)?s.launchModule:'dashboard',notificationsEnabled:s.notificationsEnabled!==false};
   applyTheme(S.settings.theme);
   if(typeof restartAutoSaveTimer==='function')restartAutoSaveTimer();
 }
@@ -2448,7 +2455,7 @@ function getFilteredHubItems(){
     if(ps==='closed')return st==='closed'||st==='completed';
     return true;
   };
-  const baseTasks=S.wsProj==='all'?S.allTasks.filter(t=>matchProjStatus(t.projectId)):S.allTasks.filter(t=>t.projectId===S.wsProj);
+  const baseTasks=S.wsProj==='all'?S.allTasks.filter(t=>matchProjStatus(t.projectId)):S.wsProj==='none'?S.allTasks.filter(t=>!t.projectId):S.allTasks.filter(t=>t.projectId===S.wsProj);
   const q=S.wsSearch.trim().toLowerCase();
 
   const raw=baseTasks.filter(t=>{
@@ -2512,7 +2519,7 @@ function getGroupInfo(t,mode){
   }
   if(mode==='project'){
     const p=S.projects.find(x=>x.id===t.projectId);
-    return{key:t.projectId||'none',label:p?`${p.code} — ${p.title}`:'Unassigned',order:0,cls:''};
+    return{key:t.projectId||'none',label:p?`${p.code} — ${p.title}`:'Notes',order:0,cls:''};
   }
   return{key:'all',label:'',order:0,cls:''};
 }
@@ -2543,6 +2550,7 @@ function renderHubRowHtml(t,depth){
       <div class="sl-row-meta">
         ${statusPill(t.fields?.status)}
         ${p?`<span class="pill pill-n">${ico('folder',11)} ${esc(p.title||p.code)}</span>`:''}
+        ${t.parentTaskId?`<span class="pill pill-g" data-parent="${t.parentTaskId}" title="Jump to parent note" style="cursor:pointer">${ico('note',11)} Parent ↗</span>`:''}
         ${t.fields?.dueDate?`<span style="color:${od?'var(--orange)':'inherit'};font-weight:${od?'700':'400'}">${ico('cal',11)} ${esc(t.fields.dueDate)}</span>`:''}
         ${t.fields?.recurrence?`<span class="pill pill-n" title="Repeats ${esc(t.fields.recurrence)}">↻ ${esc(t.fields.recurrence)}</span>`:''}
         ${subs.length?(()=>{const dCnt=subs.filter(isTaskDone).length,pct=Math.round((dCnt/subs.length)*100);return`<span class="sub-prog-wrap" title="Sub-tasks: ${dCnt}/${subs.length}"><span class="sub-prog-bar"><span class="sub-prog-fill" style="width:${pct}%"></span></span><span>${dCnt}/${subs.length}</span></span>`})():''}
@@ -2616,14 +2624,25 @@ function paintHubListRows(listHost){
   }
 
   listHost.querySelectorAll('[data-chk-task]').forEach(c=>c.onclick=async e=>{e.stopPropagation();const t=S.allTasks.find(x=>x.id===c.dataset.chkTask);if(!t)return;await toggleTaskComplete(t.id,!isTaskDone(t));renderWorkspace()});
-  listHost.querySelectorAll('[data-open-task]').forEach(r=>r.onclick=()=>{S.activeId=r.dataset.openTask;renderWorkspace()});
+  listHost.querySelectorAll('[data-open-task]').forEach(r=>r.onclick=e=>{
+    const parentBtn=e.target.closest('[data-parent]');
+    if(parentBtn){
+      e.stopPropagation();
+      const parent=S.allTasks.find(x=>x.id===parentBtn.dataset.parent);
+      if(parent)jumpToAction(parent);
+      else toast('Parent note not found');
+      return;
+    }
+    S.activeId=r.dataset.openTask;renderWorkspace();
+  });
 }
 
 
 async function quickCreateNote(opts={}){
   const openEditor=opts.open!==false;
-  let pid=opts.projectId||(S.wsProj!=='all'?S.wsProj:null)||S.project?.id||S.projects[0]?.id;
-  if(!pid){toast('Add a project first');openNewProjectCenterModal();return null}
+  const standalone=opts.standalone===true||S.wsProj==='none';
+  let pid=standalone?null:(opts.projectId||(S.wsProj!=='all'&&S.wsProj!=='none'?S.wsProj:null)||S.project?.id||null);
+  if(!standalone&&!pid&&S.projects.length){pid=S.projects[0].id}
   const t={id:uid('task'),projectId:pid,title:(opts.title!=null?opts.title:'Untitled note'),author:S.settings.name||'User',isNote:true,richHtml:opts.html||'',comments:[],fields:{status:'01. Todo',priority:'',dueDate:opts.due||'',owner:'',tags:'',category:'Note',modified:now().replace('T',' ').slice(0,16)}};
   await dbPut('tasks',t);
   await refreshWorkspaceData();
@@ -2721,6 +2740,9 @@ async function renderWorkspace(){
       <div class="sl-nav-item ${S.wsView==='memos'?'on':''}" data-wsv="memos" title="Notes">${ico('note',15)}<span class="sl-nav-txt">Notes</span><span class="cnt">${memoCount}</span></div>
       <div class="sl-sec sl-rail-hide"><span>Projects</span></div>
       <button type="button" class="btn ${S.wsProj==='all'?'btn-p':'btn-s'} btn-sm sl-rail-hide" id="sl-my-projs" data-wsp="all" title="My Projects" style="width:100%;justify-content:flex-start">${ico('layers',15)}<span>My Projects</span></button>
+      <div class="sl-nav-item sl-rail-hide ${S.wsProj==='none'?'on':''}" data-wsp="none" title="Standalone notes (no project)">
+        ${ico('note',14)}<span style="flex:1">Notes</span><span class="cnt">${S.allTasks.filter(t=>!t.projectId).length}</span>
+      </div>
       ${recentActiveProjs.map(p=>`<div class="proj-card sl-rail-hide ${S.wsProj===p.id?'on':''}" data-wsp="${p.id}" data-short="${esc((p.code||'PRJ').slice(0,4))}" title="${esc(p.code)}">
         <div class="proj-card-t">${esc(p.code)}</div>
         <div class="proj-card-m">
@@ -2809,6 +2831,7 @@ async function renderWorkspace(){
       <div style="display:grid;gap:4px;min-width:160px">
         <button type="button" class="user-menu-item" id="sa-new-proj">${ico('folder',14)} New Project</button>
         <button type="button" class="user-menu-item" id="sa-new-note">${ico('note',14)} New Note</button>
+        <button type="button" class="user-menu-item" id="sa-new-standalone">${ico('note',14)} Standalone Note</button>
       </div>`;
     const r=e.currentTarget.getBoundingClientRect();
     pop.hidden=false;
@@ -2816,6 +2839,7 @@ async function renderWorkspace(){
     pop.style.top=Math.min(window.innerHeight-130,r.bottom+6)+'px';
     pop.querySelector('#sa-new-proj').onclick=()=>{pop.hidden=true;S.drawerOpen=false;openNewProjectCenterModal()};
     pop.querySelector('#sa-new-note').onclick=async()=>{pop.hidden=true;S.drawerOpen=false;await createNewNote()};
+    pop.querySelector('#sa-new-standalone').onclick=async()=>{pop.hidden=true;S.drawerOpen=false;S.wsProj='none';await quickCreateNote({title:'',standalone:true})};
   };
   root.querySelector('#sl-sc-toggle').onclick=async()=>{S.scCollapsed=!S.scCollapsed;await saveUI();renderWorkspace()};
   root.querySelector('#sl-tags-toggle').onclick=async()=>{S.tagsCollapsed=!S.tagsCollapsed;await saveUI();renderWorkspace()};
@@ -2827,6 +2851,7 @@ async function renderWorkspace(){
   root.querySelectorAll('[data-wsp]').forEach(el=>el.onclick=()=>{
     const w=el.dataset.wsp;S.drawerOpen=false;
     if(w==='all'){openProjectManager();return}
+    if(w==='none'){S.wsProj='none';S.activeId=null;renderWorkspace();return}
     S.wsProj=w;S.project=S.projects.find(p=>p.id===S.wsProj)||S.project;refreshFlow();S.activeId=null;renderWorkspace();
   });
   root.querySelectorAll('#sl-ps-sw [data-ps]').forEach(b=>b.onclick=()=>{S.wsProj='all';S.wsProjStatus=b.dataset.ps;S.activeId=null;renderWorkspace()});
@@ -3563,6 +3588,7 @@ async function renderDetailPane(host){
         ? `<button type="button" class="fn-btn danger" id="dt-del" title="Move to Recycle Bin" aria-label="Delete">${ico('trash',15)}</button>`
         : `<button type="button" class="btn btn-g btn-sm sl-det-back" id="dt-back" title="Back to list">${ico('chevL',15)}<span class="sl-det-back-lbl">Back</span></button>`}
       ${src==='flows'?`<button type="button" class="btn btn-s btn-sm" id="dt-jump">${ico('flow',14)} Flow Step ↗</button>`:''}
+      ${task.parentTaskId?`<button type="button" class="btn btn-s btn-sm" id="dt-parent" title="Jump to parent note">${ico('note',14)} Parent Note ↗</button>`:''}
       ${host.id==='sl-detail'?`<button type="button" class="fn-btn" id="dt-popout" title="Edit in Full Screen" aria-label="Edit in Full Screen">${ico('extWin',15)}</button>`:''}
       <div class="fn-group" style="margin-left:auto">
         <button type="button" class="fn-btn ${(S.settings.shortcuts||[]).includes(task.id)?'on':''}" id="dt-pin-sc" title="Pin to Shortcuts (max 10)">${ico('star',14)}</button>
@@ -4029,6 +4055,11 @@ async function renderDetailPane(host){
   host.querySelectorAll('[data-att-open]').forEach(b=>b.onclick=async()=>{const a=await dbGet('attachments',b.dataset.attOpen);if(a?.blob)window.open(URL.createObjectURL(a.blob),'_blank')});
   host.querySelectorAll('[data-att-rm]').forEach(b=>b.onclick=()=>confirmAction('Remove Attachment','Permanently remove this attachment?',async()=>{await hardDel('attachments',b.dataset.attRm);await refreshWorkspaceData();renderWorkspace();toast('Attachment removed')},'Remove'));
   host.querySelector('#dt-jump')?.addEventListener('click',()=>jumpToFlowNode(task.projectId,task.diagramId,task.walkthroughNodeId));
+  host.querySelector('#dt-parent')?.addEventListener('click',async()=>{
+    const parent=S.allTasks.find(x=>x.id===task.parentTaskId);
+    if(parent)await jumpToAction(parent);
+    else toast('Parent note not found');
+  });
   host.querySelector('#dt-back')?.addEventListener('click',()=>{
     if(isFs){
       const modal=host.closest('.modal')||document.querySelector('#dt-fs-title-slot')?.closest('.modal');
@@ -6513,8 +6544,9 @@ function renderSettings(){
           </div>
           <button type="button" class="btn btn-p btn-sm" id="set-chk-upd">${ico('refresh',13)} Check for Updates</button>
         </div>
-        <div class="set-inset-row" id="set-upd-status" style="font-size:12.5px;color:var(--text2)">
-          ${S.lastUpdateCheck?`Last checked: ${esc(S.lastUpdateCheck)}`:'Click "Check for Updates" to verify Service Worker &amp; build status.'}
+        <div class="set-inset-row" id="set-upd-status" style="font-size:12.5px;color:var(--text2);flex-direction:column;align-items:flex-start;gap:10px">
+          <div>${S.lastUpdateCheck?`Last checked: ${esc(S.lastUpdateCheck)}`:'Click "Check for Updates" to verify Service Worker & build status.'}</div>
+          ${S.updateAvailable?`<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%"><button type="button" class="btn btn-p btn-sm" id="set-upd-now">${ico('refresh',13)} Update now</button><label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer"><input type="checkbox" id="set-upd-next" ${S.settings.applyUpdateOnNextStart?'checked':''}/> Apply on next restart</label></div><div style="font-size:11.5px;color:var(--text3)">Update now reloads immediately. Apply on next restart will apply the update the next time you close and reopen the app.</div>`:''}
         </div>
       </div>
       <div class="set-inset-group">
@@ -6711,6 +6743,12 @@ function renderSettings(){
         }
       };
     });
+    root.querySelector('#set-upd-now')?.addEventListener('click',()=>applyUpdateNow());
+    root.querySelector('#set-upd-next')?.addEventListener('change',async e=>{
+      S.settings.applyUpdateOnNextStart=e.target.checked;
+      await saveSettings({applyUpdateOnNextStart:e.target.checked});
+      toast(e.target.checked?'Update will apply on next restart':'Next-restart update cancelled');
+    });
     root.querySelector('#set-chk-upd')?.addEventListener('click',async()=>{
       const st=root.querySelector('#set-upd-status');
       if((S.settings.updatePolicy||'prompt')==='stay'){
@@ -6732,9 +6770,29 @@ function renderSettings(){
       }catch(e){msg='Check failed (offline or blocked)';}
       S.lastUpdateCheck=`${now().slice(0,16).replace('T',' ')} · ${msg}`;
       if(st)st.innerHTML=`<span style="color:var(--${hasWaiting?'accent':'green'});font-weight:600">${hasWaiting?'⬆':'✓'} ${esc(S.lastUpdateCheck)}</span>`;
+      S.updateAvailable=hasWaiting;
       if(hasWaiting){
         showUpdateBanner(false);
-        toast('Update available — see banner');
+        toast('Update available');
+        // Refresh the status row so the Update button and checkbox appear
+        const statusEl=root.querySelector('#set-upd-status');
+        if(statusEl){
+          statusEl.innerHTML=`<div><span style="color:var(--accent);font-weight:600">⬆ ${esc(S.lastUpdateCheck)}</span></div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%">
+            <button type="button" class="btn btn-p btn-sm" id="set-upd-now">${ico('refresh',13)} Update now</button>
+            <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer">
+              <input type="checkbox" id="set-upd-next" ${S.settings.applyUpdateOnNextStart?'checked':''}/>
+              Apply on next restart
+            </label>
+          </div>
+          <div style="font-size:11.5px;color:var(--text3)">Update now reloads immediately. Apply on next restart will apply the update the next time you close and reopen the app.</div>`;
+          statusEl.querySelector('#set-upd-now')?.addEventListener('click',()=>applyUpdateNow());
+          statusEl.querySelector('#set-upd-next')?.addEventListener('change',async e=>{
+            S.settings.applyUpdateOnNextStart=e.target.checked;
+            await saveSettings({applyUpdateOnNextStart:e.target.checked});
+            toast(e.target.checked?'Update will apply on next restart':'Next-restart update cancelled');
+          });
+        }
       }else{
         toast(msg);
       }
@@ -7010,7 +7068,22 @@ function dashStatusCounts(tasks){
 }
 function dashProjectHealth(projects,tasks){
   const stages=S.settings.defaultMilestoneStages||['Engagement','Planning','Fieldwork','Reporting'];
-  return projects.filter(p=>p.status==='active'||p.status==='not_started'||!p.status).slice(0,12).map(p=>{
+  const isStarted=p=>{
+    const st=(p.status||'').toLowerCase();
+    if(st==='active'||!st)return true;
+    if(st==='not-started'||st==='not_started'||st==='on-hold')return false;
+    return (p.milestones||[]).some(m=>m.done||m.completed);
+  };
+  const list=projects.filter(p=>{
+    const st=(p.status||'').toLowerCase();
+    return st==='active'||st==='not_started'||st==='not-started'||!st;
+  });
+  list.sort((a,b)=>{
+    const as=isStarted(a)?1:0, bs=isStarted(b)?1:0;
+    if(as!==bs)return bs-as; // started first
+    return projectModTs(b).localeCompare(projectModTs(a)); // then recent
+  });
+  return list.slice(0,12).map(p=>{
     const open=tasks.filter(t=>t.projectId===p.id&&!isTaskDone(t)).length;
     const ms=Array.isArray(p.milestones)?p.milestones:stages.map(n=>({name:n,done:false}));
     let curIdx=0;
@@ -7492,7 +7565,21 @@ async function bootApp(){
   await refreshProjects();await refreshWorkspaceData();await refreshFlow();await refreshSnapshots();
   S._booted=true;S.unlocked=true;
   await render();
-  setTimeout(()=>showReminderPanel(false),600);setTimeout(()=>checkForAppUpdate(true),1800)
+  setTimeout(()=>showReminderPanel(false),600);
+  setTimeout(async()=>{
+    if(S.settings.applyUpdateOnNextStart && 'serviceWorker' in navigator){
+      try{
+        const reg=await navigator.serviceWorker.getRegistration();
+        if(reg?.waiting){
+          S.settings.applyUpdateOnNextStart=false;
+          await saveSettings({applyUpdateOnNextStart:false});
+          applyUpdateNow();
+          return;
+        }
+      }catch{}
+    }
+    checkForAppUpdate(true);
+  },1800);
 }
 async function resumeAfterUnlock(){
   // Mid-session unlock: keep data in memory, restore previous module only
