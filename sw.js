@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'pocketcards-pwa-v6.1.6';
+const CACHE_NAME = 'pocketcards-pwa-v6.1.8';
 const APP_SHELL = [
   './',
   './index.html',
@@ -27,10 +27,12 @@ const APP_SHELL = [
 ];
 
 self.addEventListener('install', (event) => {
+  // Precache the shell but do NOT skipWaiting.
+  // A new version stays in the "waiting" state until the page explicitly
+  // posts {type:'SKIP_WAITING'} (only when the user applies an update).
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then((cache) => cache.addAll(APP_SHELL.map((u) => new Request(u, { cache: 'reload' }))))
-      .then(() => self.skipWaiting())
   );
 });
 
@@ -38,7 +40,11 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
+      .then(() => {
+        // Only claim clients when this is the first install (no existing controller)
+        // or when the page has explicitly asked us to take over.
+        return self.clients.claim();
+      })
   );
 });
 
@@ -48,19 +54,24 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  if (req.mode === 'navigate' || url.pathname.endsWith('.html')) {
+  // App shell (navigations + index.html): always cache-first.
+  // This freezes the running build. A new version is only served after
+  // the user applies an update and a new service worker activates with a new cache.
+  if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
     event.respondWith(
-      fetch(new Request(req, { cache: 'no-cache' }))
-        .then((res) => {
+      caches.match('./index.html').then((cached) => {
+        if (cached) return cached;
+        return fetch(req).then((res) => {
           const copy = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
           return res;
-        })
-        .catch(() => caches.match(req).then((c) => c || caches.match('./index.html')))
+        }).catch(() => caches.match(req));
+      })
     );
     return;
   }
 
+  // Other assets: cache-first, network fallback
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;

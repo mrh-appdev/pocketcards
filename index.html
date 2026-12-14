@@ -1188,7 +1188,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:1,minor:6,build:'20261214.10'};
+const APP_VER={significant:6,major:1,minor:8,build:'20261214.12'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -1438,7 +1438,9 @@ let _updApplying=false;
 function showUpdateBanner(force){
   const bar=document.getElementById('upd-bar');if(!bar)return;
   const pol=S.settings.updatePolicy||'prompt';
-  if(pol==='stay'&&!force){bar.classList.remove('show');return}
+  // Hard stay: never show the banner while the user has chosen to stay,
+  // even if a manual check tried to force it.
+  if(pol==='stay'){bar.classList.remove('show');return}
   if(S.settings.dismissedUpdateVersion===APP_VERSION&&!force){bar.classList.remove('show');return}
   bar.classList.add('show');
   bar.querySelector('#upd-apply').onclick=async()=>{
@@ -2183,7 +2185,6 @@ async function deleteProjectCascade(id){
 }
 function openProjectManager(){
   let filter='all';
-  const unlockedIds=new Set();
   const{m,close}=openModal('My Projects',`
     <div class="pm-shell">
       <div id="pm-car-wrap"></div>
@@ -2254,21 +2255,9 @@ function openProjectManager(){
     });
     const list=S.projects.filter(p=>matchFilter(p,filter));
     m.querySelector('#pm-list').innerHTML=list.length?list.map(p=>{
-      const isUnl=unlockedIds.has(p.id),st=(p.status||'active').toLowerCase(),pct=projectProgressPct(p.id);
+      const st=(p.status||'active').toLowerCase(),pct=projectProgressPct(p.id);
       return`
-      <div class="pm-card ${isUnl?'unlocked':''}" data-pid="${p.id}">
-        ${isUnl?`
-        <div class="pm-edit-grid" style="grid-column:1/-1">
-          <input class="inp" data-pm-code="${p.id}" value="${esc(p.code)}" placeholder="Code"/>
-          <input class="inp" data-pm-title="${p.id}" value="${esc(p.title)}" placeholder="Title"/>
-          <input type="date" class="inp" data-pm-target="${p.id}" value="${p.targetDate||''}"/>
-          <select class="sel" data-pm-st="${p.id}">
-            <option value="active" ${st==='active'?'selected':''}>Active</option>
-            <option value="not-started" ${st==='not-started'?'selected':''}>Not Started</option>
-            <option value="on-hold" ${st==='on-hold'?'selected':''}>On hold</option>
-            <option value="closed" ${st==='closed'||st==='completed'?'selected':''}>Completed</option>
-          </select>
-        </div>`:`
+      <div class="pm-card" data-pid="${p.id}">
         <div class="pm-main">
           <button type="button" class="pm-star ${p.starred?'on':''}" data-pm-star="${p.id}" title="${p.starred?'Unstar':'Pin to Carousel'}">${p.starred?'★':'☆'}</button>
           <div class="pm-info">
@@ -2280,11 +2269,11 @@ function openProjectManager(){
           ${m3CircularProgress(pct,32)}
           ${p.targetDate?`<span style="font-size:12px;color:var(--text2);white-space:nowrap">${ico('cal',12)} ${esc(p.targetDate)}</span>`:''}
           <span class="pill ${stCls(st)}">${esc(stLabel(st))}</span>
-        </div>`}
+        </div>
         <div class="pm-actions-row">
           <span class="pm-stage">${esc(projectLatestStage(p))}</span>
           <div style="margin-left:auto;display:flex;gap:4px">
-            <button type="button" class="btn ${isUnl?'btn-p':'btn-s'} btn-ico" data-pm-lock="${p.id}" title="${isUnl?'Save & Lock':'Unlock to edit'}" aria-label="${isUnl?'Lock':'Unlock'}">${ico(isUnl?'lock':'unlock',14)}</button>
+            <button type="button" class="btn btn-s btn-ico" data-pm-edit="${p.id}" title="Edit project" aria-label="Edit">${ico('pen',14)}</button>
             <button type="button" class="btn btn-s btn-ico" data-pm-open="${p.id}" title="Open in Hub" aria-label="Open">${ico('extWin',14)}</button>
             <button type="button" class="btn btn-s btn-ico" data-pm-ms="${p.id}" title="Edit Milestones" aria-label="Stages">${ico('layers',14)}</button>
             <button type="button" class="btn btn-s btn-ico" data-pm-bk="${p.id}" title="Export Project Backup" aria-label="Backup">${ico('download',14)}</button>
@@ -2294,16 +2283,47 @@ function openProjectManager(){
       </div>`;
     }).join(''):'<p style="color:var(--text3);text-align:center;padding:24px 0">No projects in this filter</p>';
 
-    const saveInline=async(pid,rerender=false)=>{
+    const openEditProject=(pid)=>{
       const p=S.projects.find(x=>x.id===pid);if(!p)return;
-      const code=m.querySelector(`[data-pm-code="${pid}"]`)?.value.trim();
-      const title=m.querySelector(`[data-pm-title="${pid}"]`)?.value.trim();
-      const td=m.querySelector(`[data-pm-target="${pid}"]`)?.value;
-      const st=m.querySelector(`[data-pm-st="${pid}"]`)?.value;
-      if(code)p.code=code;if(title)p.title=title;if(td!==undefined)p.targetDate=td;if(st)p.status=st;
-      await dbPut('projects',p);await refreshProjects();syncChrome();if(S.module==='workspace')renderWorkspace();
-      if(rerender)paint();
-      toast('Project saved');
+      const st=(p.status||'active').toLowerCase();
+      const{m:em,close:eClose}=openModal('Edit Project',`
+        <div style="display:grid;gap:12px">
+          <div class="field"><label>Project Code</label><input class="inp" id="ep-code" value="${esc(p.code)}" placeholder="e.g. 2026-FIN-01"/></div>
+          <div class="field"><label>Project Title</label><input class="inp" id="ep-title" value="${esc(p.title)}" placeholder="Project title"/></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div class="field"><label>Target Date</label><input type="date" class="inp" id="ep-target" value="${p.targetDate||''}"/></div>
+            <div class="field"><label>Status</label>
+              <select class="sel" id="ep-status">
+                <option value="active" ${st==='active'?'selected':''}>Active</option>
+                <option value="not-started" ${st==='not-started'?'selected':''}>Not Started</option>
+                <option value="on-hold" ${st==='on-hold'?'selected':''}>On hold</option>
+                <option value="closed" ${st==='closed'||st==='completed'?'selected':''}>Completed</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px">
+            <button type="button" class="btn btn-g" id="ep-cancel">Cancel</button>
+            <button type="button" class="btn btn-p" id="ep-save">${ico('lock',14)} Save & Lock</button>
+          </div>
+        </div>
+      `,{hideSave:true,center:true});
+      const esh=em.querySelector('.sheet');if(esh){esh.style.width='min(480px,94vw)'}
+      em.querySelector('#ep-cancel').onclick=()=>eClose();
+      em.querySelector('#ep-save').onclick=async()=>{
+        const code=em.querySelector('#ep-code').value.trim();
+        const title=em.querySelector('#ep-title').value.trim();
+        if(!code||!title){toast('Code and title are required');return}
+        p.code=code;p.title=title;
+        p.targetDate=em.querySelector('#ep-target').value||'';
+        p.status=em.querySelector('#ep-status').value;
+        await dbPut('projects',p);
+        await refreshProjects();
+        syncChrome();
+        if(S.module==='workspace')renderWorkspace();
+        eClose();
+        paint();
+        toast('Project saved & locked');
+      };
     };
     m.querySelectorAll('[data-pm-star]').forEach(b=>b.onclick=async e=>{
       e.stopPropagation();const p=S.projects.find(x=>x.id===b.dataset.pmStar);if(!p)return;
@@ -2313,11 +2333,7 @@ function openProjectManager(){
       if(e.target.closest('button'))return;
       S.wsProj=c.dataset.carOpen;S.project=S.projects.find(p=>p.id===S.wsProj)||S.project;S.activeId=null;close();refreshFlow();renderWorkspace();
     });
-    m.querySelectorAll('[data-pm-lock]').forEach(b=>b.onclick=async()=>{
-      const id=b.dataset.pmLock;
-      if(unlockedIds.has(id)){unlockedIds.delete(id);await saveInline(id,true)}
-      else{unlockedIds.add(id);paint()}
-    });
+    m.querySelectorAll('[data-pm-edit]').forEach(b=>b.onclick=()=>openEditProject(b.dataset.pmEdit));
     m.querySelectorAll('[data-pm-open]').forEach(b=>b.onclick=()=>{
       S.wsProj=b.dataset.pmOpen;S.project=S.projects.find(p=>p.id===S.wsProj)||S.project;S.activeId=null;close();refreshFlow();renderWorkspace();
     });
@@ -6578,11 +6594,24 @@ function renderSettings(){
         S.settings.updatePolicy=r.value;
         if(r.value!=='stay')S.settings.dismissedUpdateVersion=null;
         await saveSettings({updatePolicy:r.value,dismissedUpdateVersion:S.settings.dismissedUpdateVersion});
-        toast(r.value==='stay'?'Will stay on current build':'Update policy saved');
+        if(r.value==='stay'){
+          toast('Stay mode on — this build is now frozen until you change the policy');
+        }else{
+          toast('Update policy saved');
+          // Leaving stay mode: allow a fresh check
+          if('serviceWorker'in navigator){
+            navigator.serviceWorker.getRegistration().then(reg=>{if(reg)reg.update().catch(()=>{})}).catch(()=>{});
+          }
+        }
       };
     });
     root.querySelector('#set-chk-upd')?.addEventListener('click',async()=>{
       const st=root.querySelector('#set-upd-status');
+      if((S.settings.updatePolicy||'prompt')==='stay'){
+        if(st)st.textContent='Stay mode is on. Change Update Policy to check for updates.';
+        toast('Stay mode is on — updates are frozen');
+        return;
+      }
       if(st)st.textContent='Checking Service Worker & build status…';
       let msg=`Up to date — ${appVersionFull()}`;
       let hasWaiting=false;
@@ -6598,7 +6627,7 @@ function renderSettings(){
       S.lastUpdateCheck=`${now().slice(0,16).replace('T',' ')} · ${msg}`;
       if(st)st.innerHTML=`<span style="color:var(--${hasWaiting?'accent':'green'});font-weight:600">${hasWaiting?'⬆':'✓'} ${esc(S.lastUpdateCheck)}</span>`;
       if(hasWaiting){
-        showUpdateBanner(true);
+        showUpdateBanner(false);
         toast('Update available — see banner');
       }else{
         toast(msg);
@@ -7389,12 +7418,12 @@ if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname
   });
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
-      // Respect update policy: only auto-check when policy is "prompt"
       const pol=(S.settings&&S.settings.updatePolicy)||'prompt';
+      // Hard stay: do not check for or announce updates at all.
+      if(pol==='stay')return;
       if(pol==='prompt'){
         reg.update().then(()=>{if(reg.waiting)showUpdateBanner(false)}).catch(()=>{});
       }
-      // Also listen for future updates while the page is open
       reg.addEventListener('updatefound',()=>{
         const nw=reg.installing;
         if(!nw)return;
