@@ -836,6 +836,36 @@ body.kb-open .sl-detail{bottom:0!important}
 .m3-carousel{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;scrollbar-width:thin}
 .m3-car-card{flex:0 0 min(260px,78vw);scroll-snap-align:start;border-radius:20px;padding:14px 16px;background:linear-gradient(135deg,var(--md-primary-container),var(--md-surface-low));border:1px solid var(--line);box-shadow:var(--md-elev-1);display:flex;flex-direction:column;gap:8px;cursor:pointer;transition:transform .16s var(--ease),box-shadow .16s var(--ease)}
 .m3-car-card:hover{transform:translateY(-2px);box-shadow:var(--md-elev-2);border-color:var(--accent)}
+
+/* Project Manager redesign */
+.pm-shell{display:flex;flex-direction:column;gap:14px;min-width:0}
+.pm-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pm-toolbar .seg-sw{flex:1;min-width:0}
+.pm-actions{display:flex;gap:6px;flex-shrink:0}
+.pm-list{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-height:56vh;overflow:auto;padding-right:2px}
+.pm-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;transition:border-color .14s,box-shadow .14s}
+.pm-card:hover{border-color:var(--accent);box-shadow:var(--md-elev-1)}
+.pm-card.unlocked{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.pm-main{display:flex;align-items:center;gap:8px;min-width:0}
+.pm-star{flex-shrink:0;width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--text3);background:transparent;border:none;cursor:pointer}
+.pm-star.on{color:var(--orange)}
+.pm-info{min-width:0;flex:1}
+.pm-code{font-size:11.5px;font-weight:800;color:var(--accent);letter-spacing:.02em}
+.pm-title{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.pm-meta{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.pm-meta .pill{font-size:11px}
+.pm-stage{font-size:11.5px;color:var(--text2);font-weight:600}
+.pm-actions-row{grid-column:1 / -1;display:flex;align-items:center;gap:4px;padding-top:6px;border-top:1px solid var(--line)}
+.pm-actions-row .btn{width:30px;height:30px;min-height:30px;padding:0;border-radius:8px;display:inline-flex;align-items:center;justify-content:center}
+.pm-edit-grid{display:grid;grid-template-columns:120px 1fr 130px 110px;gap:6px;align-items:center}
+.pm-edit-grid .inp,.pm-edit-grid .sel{min-height:32px;font-size:13px}
+@media(max-width:720px){
+  .pm-list{grid-template-columns:1fr}
+  .pm-card{grid-template-columns:1fr}
+  .pm-meta{justify-content:flex-start}
+  .pm-edit-grid{grid-template-columns:1fr 1fr}
+  .pm-edit-grid input:nth-child(2){grid-column:1 / -1}
+}
 /* Inline Element Reference Label */
 .note-editor .note-el-ref{display:inline-flex;align-items:center;gap:4px;background:var(--md-secondary-container);color:var(--md-on-secondary-container);border:1px solid rgba(0,106,106,.22);border-radius:9999px;padding:1px 9px;font-size:12px;font-weight:600;margin:0 2px;cursor:pointer;user-select:none;vertical-align:baseline}
 .note-editor .note-el-ref:hover{background:var(--md-primary-container);color:var(--md-on-primary-container)}
@@ -1158,7 +1188,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:1,minor:4,build:'20261214.08'};
+const APP_VER={significant:6,major:1,minor:6,build:'20261214.10'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -2155,36 +2185,37 @@ function openProjectManager(){
   let filter='all';
   const unlockedIds=new Set();
   const{m,close}=openModal('My Projects',`
-    <div id="pm-car-wrap" style="margin-bottom:14px"></div>
-    <div style="height:1px;background:var(--line);margin:8px 0 12px"></div>
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
-      <div class="seg-sw" id="pm-sw" role="tablist">
-        <button type="button" role="tab" data-pmf="all" class="on">All</button>
-        <button type="button" role="tab" data-pmf="active">Active</button>
-        <button type="button" role="tab" data-pmf="not-started">Not Started</button>
-        <button type="button" role="tab" data-pmf="closed">Completed</button>
+    <div class="pm-shell">
+      <div id="pm-car-wrap"></div>
+      <div class="pm-toolbar">
+        <div class="seg-sw" id="pm-sw" role="tablist">
+          <button type="button" role="tab" data-pmf="all" class="on">All</button>
+          <button type="button" role="tab" data-pmf="active">Active</button>
+          <button type="button" role="tab" data-pmf="not-started">Not Started</button>
+          <button type="button" role="tab" data-pmf="closed">Completed</button>
+        </div>
+        <div class="pm-actions">
+          <button type="button" class="btn btn-s btn-sm" id="pm-view-all-hub" title="Filter Hubs to show all projects">Show All in Hubs</button>
+          <button type="button" class="btn btn-p btn-sm" id="pm-new">${ico('plus',13)} New Project</button>
+        </div>
       </div>
-      <div style="display:flex;gap:6px">
-        <button type="button" class="btn btn-s btn-sm" id="pm-view-all-hub" title="Filter Hubs to show all projects">Show All in Hubs</button>
-        <button type="button" class="btn btn-p btn-sm" id="pm-new">${ico('plus',13)} New Project</button>
+      <div id="pm-add-box" class="set-inset-group" hidden style="padding:12px;background:var(--md-surface)">
+        <div style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:8px">Add New Project</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+          <input class="inp" id="pm-add-code" placeholder="Code (e.g. 2026-FIN-01)" style="width:140px;min-height:34px"/>
+          <input class="inp" id="pm-add-title" placeholder="Project Title" style="flex:1;min-width:160px;min-height:34px"/>
+          <input type="date" class="inp" id="pm-add-target" value="${dayOff(30)}" style="width:136px;min-height:34px"/>
+          <select class="sel" id="pm-add-st" style="width:120px;min-height:34px"><option value="active">Active</option><option value="not-started">Not Started</option><option value="on-hold">On hold</option><option value="closed">Completed</option></select>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end">
+          <button type="button" class="btn btn-g btn-sm" id="pm-add-cancel">Cancel</button>
+          <button type="button" class="btn btn-p btn-sm" id="pm-add-save">Create Project</button>
+        </div>
       </div>
+      <div id="pm-list" class="pm-list"></div>
     </div>
-    <div id="pm-add-box" class="set-inset-group" hidden style="padding:12px;margin-bottom:12px;background:var(--md-surface)">
-      <div style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:8px">Add New Project</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-        <input class="inp" id="pm-add-code" placeholder="Code (e.g. 2026-FIN-01)" style="width:140px;min-height:34px"/>
-        <input class="inp" id="pm-add-title" placeholder="Project Title" style="flex:1;min-width:160px;min-height:34px"/>
-        <input type="date" class="inp" id="pm-add-target" value="${dayOff(30)}" style="width:136px;min-height:34px"/>
-        <select class="sel" id="pm-add-st" style="width:120px;min-height:34px"><option value="active">Active</option><option value="not-started">Not Started</option><option value="on-hold">On hold</option><option value="closed">Completed</option></select>
-      </div>
-      <div style="display:flex;gap:8px;justify-content:flex-end">
-        <button type="button" class="btn btn-g btn-sm" id="pm-add-cancel">Cancel</button>
-        <button type="button" class="btn btn-p btn-sm" id="pm-add-save">Create Project</button>
-      </div>
-    </div>
-    <div id="pm-list" style="display:flex;flex-direction:column;gap:10px;max-height:44vh;overflow:auto"></div>
   `,{center:true,hideSave:true});
-  const sh=m.querySelector('.sheet');if(sh){sh.style.width='min(820px,96vw)';sh.style.maxWidth='820px'}
+  const sh=m.querySelector('.sheet');if(sh){sh.style.width='min(860px,96vw)';sh.style.maxWidth='860px'}
 
   const matchFilter=(p,f)=>{
     const st=(p.status||'active').toLowerCase();
@@ -2200,7 +2231,7 @@ function openProjectManager(){
     const starred=S.projects.filter(p=>p.starred);
     const carWrap=m.querySelector('#pm-car-wrap');
     if(carWrap){
-      carWrap.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><span style="font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--text3)">★ Starred &amp; Pinned Projects (${starred.length})</span></div>`
+      carWrap.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><span style="font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--text3)">★ Starred & Pinned Projects (${starred.length})</span></div>`
         +(starred.length?`<div class="m3-carousel">${starred.map(p=>`<div class="m3-car-card" data-car-open="${p.id}">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
             <span class="pill pill-n" style="font-weight:800">${esc(p.code)}</span>
@@ -2225,35 +2256,39 @@ function openProjectManager(){
     m.querySelector('#pm-list').innerHTML=list.length?list.map(p=>{
       const isUnl=unlockedIds.has(p.id),st=(p.status||'active').toLowerCase(),pct=projectProgressPct(p.id);
       return`
-      <div class="set-inset-group" style="margin-bottom:0;padding:12px 14px;${isUnl?'border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)':''}" data-pid="${p.id}">
+      <div class="pm-card ${isUnl?'unlocked':''}" data-pid="${p.id}">
         ${isUnl?`
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
-            <input class="inp" data-pm-code="${p.id}" value="${esc(p.code)}" style="width:116px;font-weight:700;min-height:34px" title="Project Code" placeholder="Code"/>
-            <input class="inp" data-pm-title="${p.id}" value="${esc(p.title)}" style="flex:1;min-width:150px;min-height:34px" title="Project Title" placeholder="Project Title"/>
-            <input type="date" class="inp" data-pm-target="${p.id}" value="${esc(p.targetDate||'')}" style="width:138px;min-height:34px" title="Target Date"/>
-            <select class="sel" data-pm-st="${p.id}" style="width:118px;min-height:34px" title="Status">
-              <option value="active" ${p.status==='active'?'selected':''}>Active</option>
-              <option value="not-started" ${p.status==='not-started'?'selected':''}>Not Started</option>
-              <option value="on-hold" ${p.status==='on-hold'?'selected':''}>On hold</option>
-              <option value="closed" ${p.status==='closed'||p.status==='completed'?'selected':''}>Completed</option>
-            </select>
-          </div>`:`
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
-            <button type="button" class="btn btn-g btn-sm" data-pm-star="${p.id}" title="${p.starred?'Unstar':'Pin to Carousel'}" style="padding:0 5px;min-height:26px;font-size:15px;color:${p.starred?'var(--orange)':'var(--text3)'}">${p.starred?'★':'☆'}</button>
-            <span class="pill pill-n" style="font-weight:800;font-size:12px">${esc(p.code)}</span>
-            <strong style="font-size:14px;flex:1;min-width:140px">${esc(p.title)}</strong>
-            ${m3CircularProgress(pct,30)}
-            ${p.targetDate?`<span style="font-size:12px;color:var(--text2)">${ico('cal',12)} ${esc(p.targetDate)}</span>`:''}
-            <span class="pill ${stCls(st)}">${esc(stLabel(st))}</span>
-          </div>`}
-        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-          <span class="pill pill-b">${esc(projectLatestStage(p))}</span>
-          <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">
-            <button type="button" class="btn ${isUnl?'btn-p':'btn-s'} btn-sm" data-pm-lock="${p.id}" title="${isUnl?'Save & Lock Card':'Unlock Card to Edit'}">${ico(isUnl?'lock':'unlock',12)} ${isUnl?'Lock':'Unlock'}</button>
-            <button type="button" class="btn btn-s btn-sm" data-pm-open="${p.id}" title="Open in Hub">Open ↗</button>
-            <button type="button" class="btn btn-s btn-sm" data-pm-ms="${p.id}" title="Edit Milestones">Stages</button>
-            <button type="button" class="btn btn-s btn-sm" data-pm-bk="${p.id}" title="Export Project Backup">${ico('download',12)} Backup</button>
-            <button type="button" class="btn btn-d btn-sm" data-pm-del="${p.id}" title="Delete Project">${ico('trash',12)} Delete</button>
+        <div class="pm-edit-grid" style="grid-column:1/-1">
+          <input class="inp" data-pm-code="${p.id}" value="${esc(p.code)}" placeholder="Code"/>
+          <input class="inp" data-pm-title="${p.id}" value="${esc(p.title)}" placeholder="Title"/>
+          <input type="date" class="inp" data-pm-target="${p.id}" value="${p.targetDate||''}"/>
+          <select class="sel" data-pm-st="${p.id}">
+            <option value="active" ${st==='active'?'selected':''}>Active</option>
+            <option value="not-started" ${st==='not-started'?'selected':''}>Not Started</option>
+            <option value="on-hold" ${st==='on-hold'?'selected':''}>On hold</option>
+            <option value="closed" ${st==='closed'||st==='completed'?'selected':''}>Completed</option>
+          </select>
+        </div>`:`
+        <div class="pm-main">
+          <button type="button" class="pm-star ${p.starred?'on':''}" data-pm-star="${p.id}" title="${p.starred?'Unstar':'Pin to Carousel'}">${p.starred?'★':'☆'}</button>
+          <div class="pm-info">
+            <div class="pm-code">${esc(p.code)}</div>
+            <div class="pm-title">${esc(p.title)}</div>
+          </div>
+        </div>
+        <div class="pm-meta">
+          ${m3CircularProgress(pct,32)}
+          ${p.targetDate?`<span style="font-size:12px;color:var(--text2);white-space:nowrap">${ico('cal',12)} ${esc(p.targetDate)}</span>`:''}
+          <span class="pill ${stCls(st)}">${esc(stLabel(st))}</span>
+        </div>`}
+        <div class="pm-actions-row">
+          <span class="pm-stage">${esc(projectLatestStage(p))}</span>
+          <div style="margin-left:auto;display:flex;gap:4px">
+            <button type="button" class="btn ${isUnl?'btn-p':'btn-s'} btn-ico" data-pm-lock="${p.id}" title="${isUnl?'Save & Lock':'Unlock to edit'}" aria-label="${isUnl?'Lock':'Unlock'}">${ico(isUnl?'lock':'unlock',14)}</button>
+            <button type="button" class="btn btn-s btn-ico" data-pm-open="${p.id}" title="Open in Hub" aria-label="Open">${ico('extWin',14)}</button>
+            <button type="button" class="btn btn-s btn-ico" data-pm-ms="${p.id}" title="Edit Milestones" aria-label="Stages">${ico('layers',14)}</button>
+            <button type="button" class="btn btn-s btn-ico" data-pm-bk="${p.id}" title="Export Project Backup" aria-label="Backup">${ico('download',14)}</button>
+            <button type="button" class="btn btn-d btn-ico" data-pm-del="${p.id}" title="Delete Project" aria-label="Delete">${ico('trash',14)}</button>
           </div>
         </div>
       </div>`;
@@ -2279,14 +2314,13 @@ function openProjectManager(){
       S.wsProj=c.dataset.carOpen;S.project=S.projects.find(p=>p.id===S.wsProj)||S.project;S.activeId=null;close();refreshFlow();renderWorkspace();
     });
     m.querySelectorAll('[data-pm-lock]').forEach(b=>b.onclick=async()=>{
-      const pid=b.dataset.pmLock;
-      if(unlockedIds.has(pid)){await saveInline(pid,false);unlockedIds.delete(pid);paint()}
-      else{unlockedIds.add(pid);paint()}
+      const id=b.dataset.pmLock;
+      if(unlockedIds.has(id)){unlockedIds.delete(id);await saveInline(id,true)}
+      else{unlockedIds.add(id);paint()}
     });
-    m.querySelectorAll('[data-pm-code],[data-pm-title]').forEach(inp=>{inp.onchange=()=>saveInline(inp.dataset.pmCode||inp.dataset.pmTitle);inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();inp.blur()}}});
-    m.querySelectorAll('[data-pm-target]').forEach(inp=>inp.onchange=()=>saveInline(inp.dataset.pmTarget));
-    m.querySelectorAll('[data-pm-st]').forEach(sel=>sel.onchange=()=>saveInline(sel.dataset.pmSt));
-    m.querySelectorAll('[data-pm-open]').forEach(b=>b.onclick=()=>{S.wsProj=b.dataset.pmOpen;S.project=S.projects.find(p=>p.id===S.wsProj)||S.project;S.activeId=null;close();refreshFlow();renderWorkspace()});
+    m.querySelectorAll('[data-pm-open]').forEach(b=>b.onclick=()=>{
+      S.wsProj=b.dataset.pmOpen;S.project=S.projects.find(p=>p.id===S.wsProj)||S.project;S.activeId=null;close();refreshFlow();renderWorkspace();
+    });
     m.querySelectorAll('[data-pm-ms]').forEach(b=>b.onclick=()=>{const p=S.projects.find(x=>x.id===b.dataset.pmMs);if(p){close();openMilestonesModal(p)}});
     m.querySelectorAll('[data-pm-bk]').forEach(b=>b.onclick=()=>{close();openBackupModal(b.dataset.pmBk)});
     m.querySelectorAll('[data-pm-del]').forEach(b=>b.onclick=()=>{const p=S.projects.find(x=>x.id===b.dataset.pmDel);confirmAction('Delete Project',`Move project <b>${esc(p?.code||'')} ${esc(p?.title||'')}</b> and all its items and flows to Recycle Bin?`,async()=>{await deleteProjectCascade(b.dataset.pmDel);openProjectManager();render();toast('Project moved to Recycle Bin')})});
