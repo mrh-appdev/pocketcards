@@ -419,6 +419,14 @@ html[data-theme="dark"] .dash-metric .m-ico,html[data-theme="dark"] .dash-metric
 .owner-chip button{font-size:10px;opacity:.75;margin-left:2px;color:inherit}
 .sl-meta-group{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 10px;border-radius:14px;background:var(--md-surface);border:1px solid var(--line);margin-bottom:10px}
 .sl-meta-group .pill,.sl-meta-group .owner-chip{min-height:24px;padding:2px 9px;font-size:11px}
+/* Collapsible note meta (mobile defaults closed) */
+.dt-meta-toggle{display:none;align-items:center;gap:6px;width:100%;margin-bottom:8px;padding:6px 10px;border-radius:12px;border:1px solid var(--line);background:var(--md-surface);color:var(--text2);font-size:12px;font-weight:600;text-align:left;cursor:pointer}
+.dt-meta-toggle .dt-meta-sum{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.dt-meta-toggle .dt-meta-chev{margin-left:auto;flex-shrink:0;opacity:.7;transition:transform .16s var(--ease);transform:rotate(-90deg);display:inline-flex}
+.dt-meta-toggle[aria-expanded="true"] .dt-meta-chev{transform:rotate(90deg)}
+.dt-meta-panel{display:block}
+.dt-meta-sum-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:var(--subtle);border:1px solid var(--line);font-size:11px;font-weight:600;color:var(--text2);max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dt-meta-sum-pill.muted{color:var(--text3);font-weight:500}
 .quick-dates{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap}
 .quick-dates button{padding:3px 9px;border-radius:6px;background:var(--subtle);font-size:11px;font-weight:600;color:var(--text2)}.quick-dates button:hover{background:var(--accent-s);color:var(--accent)}
 
@@ -494,9 +502,9 @@ html[data-theme="dark"] .note-toolbar{background:rgba(25,30,30,.92)}
 .sub-row{display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid var(--line);font-size:12px;flex-wrap:wrap}
 .sub-row:last-of-type{border-bottom:none}
 .sub-mini-in{border:1px solid var(--line);border-radius:6px;padding:2px 6px;font-size:11px;background:var(--card);min-height:24px;cursor:pointer}
-.sub-float-btn{position:absolute;right:max(12px, env(safe-area-inset-right,0px));bottom:max(12px, env(safe-area-inset-bottom,0px));z-index:30;display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:9999px;background:var(--md-primary-container);color:var(--md-on-primary-container);border:1px solid var(--accent);box-shadow:var(--md-elev-3);font-size:12px;font-weight:700;cursor:pointer;transition:transform .14s var(--ease);max-width:calc(100% - 24px)}
+.sub-float-btn{position:absolute;right:max(12px, env(safe-area-inset-right,0px));bottom:max(44px, calc(36px + env(safe-area-inset-bottom,0px)));z-index:30;display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:9999px;background:var(--md-primary-container);color:var(--md-on-primary-container);border:1px solid var(--accent);box-shadow:var(--md-elev-3);font-size:12px;font-weight:700;cursor:pointer;transition:transform .14s var(--ease);max-width:calc(100% - 24px)}
 .sub-float-btn:hover{transform:translateY(-2px);background:var(--md-primary);color:var(--md-on-primary)}
-.sub-float-pop{position:absolute;right:max(12px, env(safe-area-inset-right,0px));bottom:calc(56px + env(safe-area-inset-bottom,0px));z-index:31;width:min(340px, calc(100% - 24px));max-height:min(280px, 42vh);overflow:auto;background:var(--md-surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--md-elev-3);padding:12px;-webkit-overflow-scrolling:touch}
+.sub-float-pop{position:absolute;right:max(12px, env(safe-area-inset-right,0px));bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:31;width:min(340px, calc(100% - 24px));max-height:min(280px, 42vh);overflow:auto;background:var(--md-surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--md-elev-3);padding:12px;-webkit-overflow-scrolling:touch}
 /* Reserve space so FAB doesn't cover editor end */
 .sl-det-body{padding-bottom:64px}
 .sl-detail{isolation:isolate}
@@ -565,6 +573,11 @@ body.kb-open .sl-detail{bottom:0!important}
   .sl-chips{gap:5px;margin-bottom:8px}
   .sl-chip{padding:3px 8px;font-size:11.5px}
   .sl-meta-group{padding:5px 8px;gap:5px;margin-bottom:8px}
+  .dt-meta-toggle{display:flex}
+  .dt-meta-panel{display:none}
+  .dt-meta-panel.open{display:block}
+  /* Mode switcher stays inside expanded panel on mobile */
+  .dt-meta-panel .seg-sw{margin-left:0!important}
   .note-toolbar{top:4px;padding:6px 8px;gap:4px;margin-bottom:8px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   .note-toolbar::-webkit-scrollbar{display:none}
   .note-toolbar .tb-btn{min-width:34px;height:34px;flex-shrink:0}
@@ -577,8 +590,9 @@ body.kb-open .sl-detail{bottom:0!important}
   .note-tbl-bar [data-tq]{width:96px;flex:0 0 auto}
   .note-tbl-bar .tbl-sec{display:none!important}
   .note-tbl-bar-more{display:inline-flex}
-  .sub-float-btn{bottom:calc(10px + env(safe-area-inset-bottom,0px));right:10px;padding:9px 12px;font-size:11.5px}
-  .sub-float-pop{bottom:calc(54px + env(safe-area-inset-bottom,0px));right:10px;max-height:min(260px,38vh)}
+  .sub-float-btn{bottom:calc(48px + env(safe-area-inset-bottom,0px));right:10px;padding:9px 12px;font-size:11.5px}
+  .sub-float-pop{bottom:calc(96px + env(safe-area-inset-bottom,0px));right:10px;max-height:min(260px,38vh)}
+  .sl-det-foot{padding-right:120px}
   .note-sel-pop{max-width:calc(100vw - 16px);padding:3px 4px;gap:2px}
   .note-sel-pop button{min-width:34px;min-height:34px}
   .note-cover-wrap{height:110px}
@@ -1336,7 +1350,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:1,minor:20,build:'20261214.60'};
+const APP_VER={significant:6,major:1,minor:21,build:'20261214.70'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -3759,26 +3773,38 @@ async function renderDetailPane(host){
           <input class="sl-det-title" id="dt-title" value="${esc(task.title||'')}" style="${done?'text-decoration:line-through;color:var(--text3)':''}"/>
           ${isFs?'':`<button type="button" class="fn-btn danger" id="dt-del" title="Move to Recycle Bin" aria-label="Delete">${ico('trash',15)}</button>`}
         </div>
-        <div class="sl-chips">
-          <label class="sl-chip">${ico('folder',13)} <select id="dt-proj"><option value="" ${!task.projectId?'selected':''}>N/A</option>${[['active','Active'],['not-started','Not Started'],['on-hold','On Hold'],['closed','Closed']].map(([st,lbl])=>{const grp=S.projects.filter(p=>(p.status||'active')===st||(st==='closed'&&p.status==='completed'));return grp.length?`<optgroup label="${lbl}">${grp.map(p=>`<option value="${p.id}" ${p.id===task.projectId?'selected':''}>${esc(p.code)}</option>`).join('')}</optgroup>`:''}).join('')}</select></label>
-          <span class="m3-split" id="dt-date-split" style="margin:0;min-height:28px;border-radius:9999px">
-            <button type="button" class="m3-split-main ${od?'on':''}" id="dt-due-btn" style="padding:3px 10px;font-size:12px" title="Set due date">${ico('cal',13)} <span>${esc(task.fields?.dueDate||'Due date')}</span></button>
-            <span class="m3-split-sep"></span>
-            <button type="button" class="m3-split-more" id="dt-rec-btn" style="padding:3px 9px;font-size:11.5px" title="Recurrence (${esc(task.fields?.recurrence||'None')})">↻${task.fields?.recurrence?' '+esc(task.fields.recurrence):''} ▾</button>
+        <button type="button" class="dt-meta-toggle" id="dt-meta-toggle" aria-expanded="false" title="Show details">
+          <span class="dt-meta-sum">
+            <span class="dt-meta-sum-pill">${ico('flag',11)} ${esc((task.fields?.status||'01. Todo').replace(/^\d+\.\s*/,''))}</span>
+            <span class="dt-meta-sum-pill">${ico('folder',11)} ${esc((S.projects.find(x=>x.id===task.projectId)||{}).code||'N/A')}</span>
+            ${task.fields?.dueDate?`<span class="dt-meta-sum-pill ${od?'od':''}">${ico('cal',11)} ${esc(task.fields.dueDate)}</span>`:`<span class="dt-meta-sum-pill muted">No due</span>`}
+            ${owners.length?`<span class="dt-meta-sum-pill">${ico('user',11)} ${esc(owners[0])}${owners.length>1?' +'+(owners.length-1):''}</span>`:''}
+            ${tags.length?`<span class="dt-meta-sum-pill">#${esc(tags[0])}${tags.length>1?' +'+(tags.length-1):''}</span>`:''}
           </span>
-          <div class="seg-sw" id="dt-mode-sw" style="margin-left:auto" title="Switch Note Format (Rich Text / Markdown)">
-            <button type="button" data-nmode="rich" class="${(task.noteMode||'rich')==='rich'?'on':''}" title="Rich Text Mode" aria-label="Rich Text Mode" style="padding:4px 9px">${ico('note',14)}</button>
-            <button type="button" data-nmode="md" class="${task.noteMode==='md'?'on':''}" title="Markdown Mode" aria-label="Markdown Mode" style="padding:4px 9px">${ico('code',14)}</button>
+          <span class="dt-meta-chev">${ico('chevL',14)}</span>
+        </button>
+        <div class="dt-meta-panel" id="dt-meta-panel">
+          <div class="sl-chips">
+            <label class="sl-chip">${ico('folder',13)} <select id="dt-proj"><option value="" ${!task.projectId?'selected':''}>N/A</option>${[['active','Active'],['not-started','Not Started'],['on-hold','On Hold'],['closed','Closed']].map(([st,lbl])=>{const grp=S.projects.filter(p=>(p.status||'active')===st||(st==='closed'&&p.status==='completed'));return grp.length?`<optgroup label="${lbl}">${grp.map(p=>`<option value="${p.id}" ${p.id===task.projectId?'selected':''}>${esc(p.code)}</option>`).join('')}</optgroup>`:''}).join('')}</select></label>
+            <span class="m3-split" id="dt-date-split" style="margin:0;min-height:28px;border-radius:9999px">
+              <button type="button" class="m3-split-main ${od?'on':''}" id="dt-due-btn" style="padding:3px 10px;font-size:12px" title="Set due date">${ico('cal',13)} <span>${esc(task.fields?.dueDate||'Due date')}</span></button>
+              <span class="m3-split-sep"></span>
+              <button type="button" class="m3-split-more" id="dt-rec-btn" style="padding:3px 9px;font-size:11.5px" title="Recurrence (${esc(task.fields?.recurrence||'None')})">↻${task.fields?.recurrence?' '+esc(task.fields.recurrence):''} ▾</button>
+            </span>
+            <div class="seg-sw" id="dt-mode-sw" style="margin-left:auto" title="Switch Note Format (Rich Text / Markdown)">
+              <button type="button" data-nmode="rich" class="${(task.noteMode||'rich')==='rich'?'on':''}" title="Rich Text Mode" aria-label="Rich Text Mode" style="padding:4px 9px">${ico('note',14)}</button>
+              <button type="button" data-nmode="md" class="${task.noteMode==='md'?'on':''}" title="Markdown Mode" aria-label="Markdown Mode" style="padding:4px 9px">${ico('code',14)}</button>
+            </div>
           </div>
-        </div>
-        <div class="sl-meta-group" id="dt-people-tags">
-          <label class="sl-chip" style="padding:2px 8px;min-height:24px;font-size:11px">● <select id="dt-status" style="font-size:11px">${getNoteStatuses().map(s=>`<option value="${esc(s.v)}" ${(task.fields?.status||'01. Todo')===s.v?'selected':''}>${esc(s.v)}</option>`).join('')}</select></label>
-          <span style="width:1px;height:16px;background:var(--line)"></span>
-          ${owners.map((o,i)=>`<span class="owner-chip">${ico('user',10)} ${esc(o)}<button type="button" data-rm-own="${i}" title="Remove">✕</button></span>`).join('')}
-          <input class="sl-chip" id="dt-own-in" placeholder="+ owner (A; B)" style="width:106px;min-height:24px;padding:2px 8px;font-size:11px;outline:none" title="Separate multiple owners with ;"/>
-          <span style="width:1px;height:16px;background:var(--line)"></span>
-          ${tags.map((tg,i)=>{const c=getTagColor(tg);return`<span class="pill" style="background:${c}22;color:${c}">#${esc(tg)} <button type="button" data-rm-tg="${i}" style="font-size:10px;opacity:.75;color:inherit">✕</button></span>`}).join('')}
-          <input class="sl-chip" id="dt-tag-in" placeholder="+ tag" style="width:68px;min-height:24px;padding:2px 8px;font-size:11px;outline:none"/>
+          <div class="sl-meta-group" id="dt-people-tags">
+            <label class="sl-chip" style="padding:2px 8px;min-height:24px;font-size:11px">● <select id="dt-status" style="font-size:11px">${getNoteStatuses().map(s=>`<option value="${esc(s.v)}" ${(task.fields?.status||'01. Todo')===s.v?'selected':''}>${esc(s.v)}</option>`).join('')}</select></label>
+            <span style="width:1px;height:16px;background:var(--line)"></span>
+            ${owners.map((o,i)=>`<span class="owner-chip">${ico('user',10)} ${esc(o)}<button type="button" data-rm-own="${i}" title="Remove">✕</button></span>`).join('')}
+            <input class="sl-chip" id="dt-own-in" placeholder="+ owner (A; B)" style="width:106px;min-height:24px;padding:2px 8px;font-size:11px;outline:none" title="Separate multiple owners with ;"/>
+            <span style="width:1px;height:16px;background:var(--line)"></span>
+            ${tags.map((tg,i)=>{const c=getTagColor(tg);return`<span class="pill" style="background:${c}22;color:${c}">#${esc(tg)} <button type="button" data-rm-tg="${i}" style="font-size:10px;opacity:.75;color:inherit">✕</button></span>`}).join('')}
+            <input class="sl-chip" id="dt-tag-in" placeholder="+ tag" style="width:68px;min-height:24px;padding:2px 8px;font-size:11px;outline:none"/>
+          </div>
         </div>
         ${task.noteMode==='md'?'':noteToolbarHtml()}
         ${atts.length?`<div class="att-bar">${atts.map(a=>`<div class="att-chip">${ico('clip',12)} <span>${esc(a.name)}</span><button type="button" data-att-open="${a.id}">↗</button><button type="button" data-att-rm="${a.id}">✕</button></div>`).join('')}</div>`:''}
@@ -4097,6 +4123,19 @@ async function renderDetailPane(host){
     pop.hidden=false;paintCands('');
     const inp=pop.querySelector('#slk-in');inp.focus();inp.onclick=ev=>ev.stopPropagation();inp.oninput=()=>paintCands(inp.value);
   });
+  const metaToggle=host.querySelector('#dt-meta-toggle'),metaPanel=host.querySelector('#dt-meta-panel');
+  if(metaToggle&&metaPanel){
+    const applyMeta=()=>{
+      const open=!!S._noteMetaOpen;
+      metaPanel.classList.toggle('open',open);
+      metaToggle.setAttribute('aria-expanded',open?'true':'false');
+      metaToggle.title=open?'Hide details':'Show details';
+    };
+    // Desktop always shows panel; mobile respects S._noteMetaOpen (default closed)
+    if(!isMobile()){S._noteMetaOpen=true}
+    applyMeta();
+    metaToggle.onclick=()=>{S._noteMetaOpen=!S._noteMetaOpen;applyMeta()};
+  }
   const subFloatBtn=host.querySelector('#dt-sub-float-btn'),subFloatPop=host.querySelector('#dt-sub-float-pop');
   if(subFloatBtn){
     subFloatBtn.onclick=()=>{S._subPopOpen=!S._subPopOpen;if(subFloatPop)subFloatPop.hidden=!S._subPopOpen};
