@@ -1200,7 +1200,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:1,minor:16,build:'20261214.20'};
+const APP_VER={significant:6,major:1,minor:17,build:'20261214.30'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -1659,11 +1659,11 @@ async function seedDemoData(profile={}){
   await dbPut('edges',{id:'e1',diagramId:did,projectId:pid,layerId:'layer_main',fromId:'n1',toId:'n2',label:'Validated',routing:'curve'});
   await dbPut('edges',{id:'e2',diagramId:did,projectId:pid,layerId:'layer_main',fromId:'n2',toId:'n3',label:'Signed off',routing:'curve'});
   await dbPut('tasks',{id:'task_1',projectId:pid,title:'Request Q4 approval log',author:'Demo User',walkthroughNodeId:'n2',diagramId:did,walkthroughTodoId:'td_demo',richHtml:'<p>Need signed export from ERP admin for Q4 sample population.</p>',comments:[],fields:{owner:'IT Ops; Security',priority:'high',status:'02. In progress',dueDate:now().slice(0,10),tags:'evidence',category:'Flow Action',notes:'Need signed export from ERP admin for Q4 sample population.',modified:now().replace('T',' ').slice(0,16)}});
-  await dbPut('tasks',{id:'task_2',projectId:pid,title:'Walkthrough Kickoff Notes',author:'Demo User',isNote:true,versions:[{id:'ver_demo1',label:'Initial Scope v1',savedAt:now(),html:'<p>Initial walkthrough scope draft prior to EMEA confirmation.</p>'}],richHtml:'<p>Reviewed <mark class="note-cmt-ref" data-cid="cmt_demo1">initial process scope</mark> with stakeholders. Linked plan: <span class="note-link-ref" contenteditable="false" data-note-id="task_4" title="Open note">📝 Finalize Q2 test plan</span>&nbsp;</p><div class="note-task" data-tid="nt_1" contenteditable="false"><input type="checkbox"/><span class="nt-text" contenteditable="true">Confirm system owner list</span></div><table data-sticky-hd="1"><thead><tr><th>Control Area</th><th>Owner</th><th>Status</th></tr></thead><tbody><tr style="background-color:#E6F4EC"><td>User Access Review</td><td>IT Ops</td><td>Completed</td></tr><tr><td>Change Management</td><td>DevOps</td><td>In Progress</td></tr><tr><td style="background-color:#FDF6D8">Backup &amp; Recovery</td><td>Infra</td><td>Pending</td></tr></tbody></table>',comments:[{id:'cmt_demo1',quote:'initial process scope',text:'Verify if EMEA entities are included in Q4 scope.',author:'Demo User',createdAt:now().slice(0,16),replies:[{id:'rep_1',text:'Confirmed with Finance controller — EMEA is in scope.',author:'Demo User',createdAt:now().slice(0,16)}]}],fields:{owner:'SM(IA)',priority:'med',status:'01. Todo',dueDate:dayOff(3),recurrence:'weekly',tags:'audit',category:'Note',notes:'Reviewed initial process scope with stakeholders. Linked plan: Finalize Q2 test plan.',modified:now().replace('T',' ').slice(0,16)}});
+  await dbPut('tasks',{id:'task_2',projectId:pid,title:'Walkthrough Kickoff Notes',author:'Demo User',isNote:true,versions:[{id:'ver_demo1',label:'Initial Scope v1',savedAt:now(),html:'<p>Initial walkthrough scope draft prior to EMEA confirmation.</p>'}],richHtml:'<p>Reviewed <mark class="note-cmt-ref" data-cid="cmt_demo1">initial process scope</mark> with stakeholders. Linked plan: <span class="note-link-ref" contenteditable="false" data-note-id="task_4" title="Open note">📝 Finalize Q2 test plan</span>&nbsp;</p><div class="note-task" data-tid="nt_1" contenteditable="false"><input type="checkbox"/><span class="nt-text" contenteditable="true">Confirm system owner list</span></div><table data-sticky-hd="1"><thead><tr><th>Control Area</th><th>Owner</th><th>Status</th></tr></thead><tbody><tr style="background-color:#E6F4EC"><td>User Access Review</td><td>IT Ops</td><td>Completed</td></tr><tr><td>Change Management</td><td>DevOps</td><td>In Progress</td></tr><tr><td style="background-color:#FDF6D8">Backup &amp; Recovery</td><td>Infra</td><td>Pending</td></tr></tbody></table><div class="note-db-block" contenteditable="false" data-db-block="1" data-db-id="ndb_demo1" data-db-json="{\"title\":\"Control Testing Tracker\",\"view\":\"table\",\"sortCol\":\"\",\"sortDir\":1,\"cols\":[{\"id\":\"c_item\",\"name\":\"Control\",\"type\":\"text\"},{\"id\":\"c_owner\",\"name\":\"Owner\",\"type\":\"person\"},{\"id\":\"c_status\",\"name\":\"Status\",\"type\":\"select\",\"options\":[\"Todo\",\"In Progress\",\"Done\"]},{\"id\":\"c_due\",\"name\":\"Due Date\",\"type\":\"date\"},{\"id\":\"c_done\",\"name\":\"Done\",\"type\":\"checkbox\"}],\"rows\":[{\"id\":\"r1\",\"c_item\":\"UAR sample\",\"c_owner\":\"IT Ops\",\"c_status\":\"In Progress\",\"c_due\":\"\",\"c_done\":false},{\"id\":\"r2\",\"c_item\":\"Change tickets\",\"c_owner\":\"DevOps\",\"c_status\":\"Todo\",\"c_due\":\"\",\"c_done\":false},{\"id\":\"r3\",\"c_item\":\"Backup restore test\",\"c_owner\":\"Infra\",\"c_status\":\"Done\",\"c_due\":\"\",\"c_done\":true}]}"></div>',comments:[{id:'cmt_demo1',quote:'initial process scope',text:'Verify if EMEA entities are included in Q4 scope.',author:'Demo User',createdAt:now().slice(0,16),replies:[{id:'rep_1',text:'Confirmed with Finance controller — EMEA is in scope.',author:'Demo User',createdAt:now().slice(0,16)}]}],fields:{owner:'SM(IA)',priority:'med',status:'01. Todo',dueDate:dayOff(3),recurrence:'weekly',tags:'audit',category:'Note',notes:'Reviewed initial process scope with stakeholders. Linked plan: Finalize Q2 test plan.',modified:now().replace('T',' ').slice(0,16)}});
   await dbPut('tasks',{id:'task_3',projectId:pid2,title:'Review privileged access list',author:'Demo User',richHtml:'<p>Verify quarterly admin access recertification.</p>',comments:[],fields:{owner:'IAM Team',priority:'high',status:'03. Review',dueDate:dayOff(-2),tags:'access,itgc',category:'Manual',notes:'Verify quarterly admin access recertification.',modified:now().replace('T',' ').slice(0,16)}});
   await dbPut('tasks',{id:'task_4',projectId:pid2,title:'Finalize Q2 test plan',author:'Demo User',isNote:true,richHtml:'<p>Draft sampling methodology for change management.</p>',comments:[],fields:{owner:'Audit Lead',priority:'low',status:'01. Todo',dueDate:dayOff(14),recurrence:'monthly',tags:'planning',category:'Note',notes:'Draft sampling methodology for change management.',modified:now().replace('T',' ').slice(0,16)}});
   await dbPut('tasks',{id:'task_5',projectId:pid,parentTaskId:'task_2',title:'Verify EMEA entity list',author:'Demo User',isNote:true,richHtml:'<p>Confirm which EMEA entities fall into the H2 sample. Linked from kickoff notes.</p>',comments:[],fields:{status:'01. Todo',dueDate:dayOff(2),tags:'scope',category:'Sub-task',notes:'',modified:now().replace('T',' ').slice(0,16)}});
-  // Standalone notes (no project) — shown in the Notes folder
+  // Standalone notes (no project) — visible under All Actions; new notes default to unassigned
   await dbPut('tasks',{id:'task_standalone1',projectId:null,title:'Personal audit checklist',author:'Demo User',isNote:true,richHtml:'<p>General reminders not tied to a project.</p><div class="note-task" data-tid="nt_sa1" contenteditable="false"><input type="checkbox"/><span class="nt-text" contenteditable="true">Review last quarter findings</span></div>',comments:[],fields:{status:'01. Todo',dueDate:dayOff(7),tags:'personal',category:'Note',notes:'',modified:now().replace('T',' ').slice(0,16)}});
   await dbPut('tasks',{id:'task_standalone2',projectId:null,title:'Meeting notes — team sync',author:'Demo User',isNote:true,richHtml:'<p>Quick notes from the weekly team sync. No project assigned.</p>',comments:[],fields:{status:'01. Todo',dueDate:'',tags:'meeting',category:'Note',notes:'',modified:now().replace('T',' ').slice(0,16)}});
   await dbPut('kv',{id:'settings',name:profile.name||'Demo User',avatar:'a1',avatarEmoji:profile.avatarEmoji||'🧭',avatarBg:profile.avatarBg||'#2E8B8B',pinHash:'',pinSalt:'',version:APP_VERSION,backupEveryDays:7,onboarded:true,demoMode:true,shortcuts:['task_2']});
@@ -1701,7 +1701,7 @@ async function refreshProjects(){
   S.projects=projs;
   const ui=await dbGet('kv','ui');
   S.project=S.projects.find(p=>p.id===ui?.activeProjectId)||S.projects[0]||null;
-  if(S.wsProj!=='all'&&!S.projects.some(p=>p.id===S.wsProj))S.wsProj='all';
+  if(S.wsProj&&S.wsProj!=='all'&&S.wsProj!=='projects'&&S.wsProj!=='none'&&!S.projects.some(p=>p.id===S.wsProj))S.wsProj='all';
 }
 async function refreshWorkspaceData(){
   S.allTasks=await dbAll('tasks');S.allNodes=await dbAll('nodes');
@@ -2458,7 +2458,7 @@ function getFilteredHubItems(){
     if(ps==='closed')return st==='closed'||st==='completed';
     return true;
   };
-  const baseTasks=S.wsProj==='all'?S.allTasks.filter(t=>matchProjStatus(t.projectId)):S.wsProj==='none'?S.allTasks.filter(t=>!t.projectId):S.allTasks.filter(t=>t.projectId===S.wsProj);
+  const baseTasks=S.wsProj==='all'?S.allTasks.filter(t=>!t.projectId||matchProjStatus(t.projectId)):S.wsProj==='projects'?S.allTasks.filter(t=>t.projectId&&matchProjStatus(t.projectId)):S.allTasks.filter(t=>t.projectId===S.wsProj);
   const q=S.wsSearch.trim().toLowerCase();
 
   const raw=baseTasks.filter(t=>{
@@ -2573,7 +2573,7 @@ function paintHubListRows(listHost){
   const{items}=getFilteredHubItems();
   _wsRenderedIds=items.map(x=>x.t.id);
   if(!items.length){
-    const hasFilter=!!(S.wsTag||S.wsProj!=='all'||(S.wsProjStatus&&S.wsProjStatus!=='all'));
+    const hasFilter=!!(S.wsTag||(S.wsProj!=='all'&&S.wsProj!=='projects')||(S.wsProjStatus&&S.wsProjStatus!=='all'));
     listHost.innerHTML=`<div class="sl-empty-state">
       <div style="width:42px;height:42px;border-radius:14px;background:var(--md-primary-container);color:var(--md-on-primary-container);display:flex;align-items:center;justify-content:center">${ico('note',20)}</div>
       <div style="font-size:14px;font-weight:700;color:var(--text)">${hasFilter?'No matching items':'Nothing here yet'}</div>
@@ -2643,9 +2643,10 @@ function paintHubListRows(listHost){
 
 async function quickCreateNote(opts={}){
   const openEditor=opts.open!==false;
-  const standalone=opts.standalone===true||S.wsProj==='none';
-  let pid=standalone?null:(opts.projectId||(S.wsProj!=='all'&&S.wsProj!=='none'?S.wsProj:null)||S.project?.id||null);
-  if(!standalone&&!pid&&S.projects.length){pid=S.projects[0].id}
+  // Default: unassigned (standalone) unless user is viewing a specific project
+  const underProject=opts.projectId||(S.wsProj&&S.wsProj!=='all'&&S.wsProj!=='projects'&&S.wsProj!=='none'?S.wsProj:null);
+  const standalone=opts.standalone===true||!underProject;
+  let pid=standalone?null:underProject;
   const t={id:uid('task'),projectId:pid,title:(opts.title!=null?opts.title:'Untitled note'),author:S.settings.name||'User',isNote:true,richHtml:opts.html||'',comments:[],fields:{status:'01. Todo',priority:'',dueDate:opts.due||'',owner:'',tags:'',category:'Note',modified:now().replace('T',' ').slice(0,16)}};
   await dbPut('tasks',t);
   await refreshWorkspaceData();
@@ -2680,7 +2681,7 @@ async function renderWorkspace(){
   const todayLabel=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'});
   const detStyle=S.detailWidth?`style="width:${S.detailWidth}px"`:'';
 
-  const activeProj=S.wsProj!=='all'?S.projects.find(p=>p.id===S.wsProj):null;
+  const activeProj=(S.wsProj&&S.wsProj!=='all'&&S.wsProj!=='projects'&&S.wsProj!=='none')?S.projects.find(p=>p.id===S.wsProj):null;
   const scList=(S.settings.shortcuts||[]).slice(0,15);
   const scItems=scList.map((sc,idx)=>{
     if(typeof sc==='string'){
@@ -2742,9 +2743,10 @@ async function renderWorkspace(){
       <div class="sl-nav-item ${S.wsView==='flows'?'on':''}" data-wsv="flows" title="From Flows">${ico('flow',15)}<span class="sl-nav-txt">From Flows</span><span class="cnt">${flowCount}</span></div>
       <div class="sl-nav-item ${S.wsView==='memos'?'on':''}" data-wsv="memos" title="Notes">${ico('note',15)}<span class="sl-nav-txt">Notes</span><span class="cnt">${memoCount}</span></div>
       <div class="sl-sec sl-rail-hide"><span>Projects</span></div>
-      <button type="button" class="btn ${S.wsProj==='all'?'btn-p':'btn-s'} btn-sm sl-rail-hide" id="sl-my-projs" data-wsp="all" title="My Projects" style="width:100%;justify-content:flex-start">${ico('layers',15)}<span>My Projects</span></button>
-      <div class="sl-nav-item sl-rail-hide ${S.wsProj==='none'?'on':''}" data-wsp="none" title="Standalone notes (no project)">
-        ${ico('note',14)}<span style="flex:1">Notes</span><span class="cnt">${S.allTasks.filter(t=>!t.projectId).length}</span>
+      <div class="m3-split sl-rail-hide" id="sl-my-projs-split" style="width:100%;margin-bottom:4px">
+        <button type="button" class="m3-split-main ${S.wsProj==='projects'?'on':''}" id="sl-my-projs" data-wsp="projects" title="Show all project notes (excluding unassigned)">${ico('layers',15)}<span class="sl-nav-txt">My Projects</span><span class="cnt" style="margin-left:auto">${S.allTasks.filter(t=>t.projectId&&!isTaskDone(t)).length}</span></button>
+        <span class="m3-split-sep"></span>
+        <button type="button" class="m3-split-more" id="sl-pm-open" title="Open Project Manager" aria-label="Open Project Manager" style="padding:6px 10px">${ico('settings',14)}</button>
       </div>
       ${recentActiveProjs.map(p=>`<div class="proj-card sl-rail-hide ${S.wsProj===p.id?'on':''}" data-wsp="${p.id}" data-short="${esc((p.code||'PRJ').slice(0,4))}" title="${esc(p.code)}">
         <div class="proj-card-t">${esc(p.code)}</div>
@@ -2765,10 +2767,10 @@ async function renderWorkspace(){
           <h2>${esc(viewTitles[S.wsView]||'Hubs')}</h2>
           ${S.wsView==='today'?`<span class="sub">${esc(todayLabel)}</span>`:''}
           <div class="seg-sw" id="sl-ps-sw" style="margin-left:auto" title="Filter by Project Status">
-            <button type="button" data-ps="all" class="${S.wsProj==='all'&&ps==='all'?'on':''}" title="All Projects" aria-label="All Projects" style="padding:6px 10px">${ico('layers',14)}</button>
-            <button type="button" data-ps="active" class="${S.wsProj==='all'&&ps==='active'?'on':''}" title="Active Projects" aria-label="Active Projects" style="padding:6px 10px">${ico('flag',14)}</button>
-            <button type="button" data-ps="not-started" class="${S.wsProj==='all'&&ps==='not-started'?'on':''}" title="Not Started Projects" aria-label="Not Started Projects" style="padding:6px 10px">${ico('clock',14)}</button>
-            <button type="button" data-ps="closed" class="${S.wsProj==='all'&&ps==='closed'?'on':''}" title="Completed Projects" aria-label="Completed Projects" style="padding:6px 10px">${ico('checkSq',14)}</button>
+            <button type="button" data-ps="all" class="${(S.wsProj==='all'||S.wsProj==='projects')&&ps==='all'?'on':''}" title="All Projects" aria-label="All Projects" style="padding:6px 10px">${ico('layers',14)}</button>
+            <button type="button" data-ps="active" class="${(S.wsProj==='all'||S.wsProj==='projects')&&ps==='active'?'on':''}" title="Active Projects" aria-label="Active Projects" style="padding:6px 10px">${ico('flag',14)}</button>
+            <button type="button" data-ps="not-started" class="${(S.wsProj==='all'||S.wsProj==='projects')&&ps==='not-started'?'on':''}" title="Not Started Projects" aria-label="Not Started Projects" style="padding:6px 10px">${ico('clock',14)}</button>
+            <button type="button" data-ps="closed" class="${(S.wsProj==='all'||S.wsProj==='projects')&&ps==='closed'?'on':''}" title="Completed Projects" aria-label="Completed Projects" style="padding:6px 10px">${ico('checkSq',14)}</button>
           </div>
         </div>
         <div class="sl-list-tools">
@@ -2800,11 +2802,11 @@ async function renderWorkspace(){
               <button type="button" data-oc="done" class="${S.wsStatus==='done'?'on':''}" title="Completed" aria-label="Completed" style="width:34px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center">${ico('checkSq',14)}</button>
             </div>`:''}
         </div>
-        ${(S.wsTag||S.wsProj!=='all'||(ps&&ps!=='all'))?`<div class="sl-active-filters" id="sl-active-filters">
+        ${(S.wsTag||(S.wsProj!=='all'&&S.wsProj!=='projects')||(ps&&ps!=='all'))?`<div class="sl-active-filters" id="sl-active-filters">
           <span style="font-size:11px;font-weight:700;color:var(--text3)">Filters:</span>
           ${S.wsTag?`<button type="button" class="sl-af-chip" data-af-clr="tag">#${esc(S.wsTag)} ✕</button>`:''}
           ${S.wsProj!=='all'&&activeProj?`<button type="button" class="sl-af-chip" data-af-clr="proj">${ico('folder',11)} ${esc(activeProj.code)} ✕</button>`:''}
-          ${S.wsProj==='all'&&ps&&ps!=='all'?`<button type="button" class="sl-af-chip" data-af-clr="ps">Status: ${esc(ps)} ✕</button>`:''}
+          ${(S.wsProj==='all'||S.wsProj==='projects')&&ps&&ps!=='all'?`<button type="button" class="sl-af-chip" data-af-clr="ps">Status: ${esc(ps)} ✕</button>`:''}
           <button type="button" class="btn btn-g btn-xs" id="sl-af-clr-all" style="margin-left:auto;font-size:11px">Clear all</button>
         </div>`:''}
         <div id="sl-rows-host"></div>
@@ -2834,7 +2836,6 @@ async function renderWorkspace(){
       <div style="display:grid;gap:4px;min-width:160px">
         <button type="button" class="user-menu-item" id="sa-new-proj">${ico('folder',14)} New Project</button>
         <button type="button" class="user-menu-item" id="sa-new-note">${ico('note',14)} New Note</button>
-        <button type="button" class="user-menu-item" id="sa-new-standalone">${ico('note',14)} Standalone Note</button>
       </div>`;
     const r=e.currentTarget.getBoundingClientRect();
     pop.hidden=false;
@@ -2842,7 +2843,6 @@ async function renderWorkspace(){
     pop.style.top=Math.min(window.innerHeight-130,r.bottom+6)+'px';
     pop.querySelector('#sa-new-proj').onclick=()=>{pop.hidden=true;S.drawerOpen=false;openNewProjectCenterModal()};
     pop.querySelector('#sa-new-note').onclick=async()=>{pop.hidden=true;S.drawerOpen=false;await createNewNote()};
-    pop.querySelector('#sa-new-standalone').onclick=async()=>{pop.hidden=true;S.drawerOpen=false;S.wsProj='none';await quickCreateNote({title:'',standalone:true})};
   };
   root.querySelector('#sl-sc-toggle').onclick=async()=>{S.scCollapsed=!S.scCollapsed;await saveUI();renderWorkspace()};
   root.querySelector('#sl-tags-toggle').onclick=async()=>{S.tagsCollapsed=!S.tagsCollapsed;await saveUI();renderWorkspace()};
@@ -2850,14 +2850,18 @@ async function renderWorkspace(){
   root.querySelector('#sl-side-close').onclick=()=>{S.drawerOpen=false;renderWorkspace()};
   root.querySelector('#cc-bd').onclick=()=>{S.commentsOpen=false;renderWorkspace()};
   root.querySelectorAll('[data-ws-tag]').forEach(el=>el.onclick=()=>{const tg=el.dataset.wsTag;S.wsTag=(S.wsTag===tg?'':tg);S.drawerOpen=false;renderWorkspace()});
-  root.querySelectorAll('[data-wsv]').forEach(el=>el.onclick=async()=>{S.wsView=el.dataset.wsv;S.activeId=null;S.drawerOpen=false;await saveUI();renderWorkspace()});
+  root.querySelectorAll('[data-wsv]').forEach(el=>el.onclick=async()=>{
+    S.wsView=el.dataset.wsv;S.activeId=null;S.drawerOpen=false;
+    if(el.dataset.wsv==='all')S.wsProj='all'; // All Actions includes standalone notes
+    await saveUI();renderWorkspace();
+  });
   root.querySelectorAll('[data-wsp]').forEach(el=>el.onclick=()=>{
     const w=el.dataset.wsp;S.drawerOpen=false;
-    if(w==='all'){openProjectManager();return}
-    if(w==='none'){S.wsProj='none';S.activeId=null;renderWorkspace();return}
+    if(w==='projects'){S.wsProj='projects';S.activeId=null;renderWorkspace();return}
     S.wsProj=w;S.project=S.projects.find(p=>p.id===S.wsProj)||S.project;refreshFlow();S.activeId=null;renderWorkspace();
   });
-  root.querySelectorAll('#sl-ps-sw [data-ps]').forEach(b=>b.onclick=()=>{S.wsProj='all';S.wsProjStatus=b.dataset.ps;S.activeId=null;renderWorkspace()});
+  root.querySelector('#sl-pm-open')?.addEventListener('click',e=>{e.stopPropagation();S.drawerOpen=false;openProjectManager()});
+  root.querySelectorAll('#sl-ps-sw [data-ps]').forEach(b=>b.onclick=()=>{if(S.wsProj!=='projects')S.wsProj='all';S.wsProjStatus=b.dataset.ps;S.activeId=null;renderWorkspace()});
   root.querySelectorAll('[data-sc-idx]').forEach(el=>el.onclick=e=>{if(e.target.closest('[data-sc-rm]'))return;const sc=scList[+el.dataset.scIdx];if(sc){S.drawerOpen=false;jumpToShortcut(sc)}});
   root.querySelectorAll('[data-sc-rm]').forEach(b=>b.onclick=e=>{e.stopPropagation();confirmAction('Remove Shortcut','Remove this pinned item from Shortcuts?',async()=>{S.settings.shortcuts=(S.settings.shortcuts||[]).filter(sc=>shortcutKey(sc)!==b.dataset.scRm);await saveSettings();renderWorkspace();toast('Shortcut removed')},'Remove')});
   if(activeProj){
@@ -5051,7 +5055,7 @@ function openMilestonesModal(proj){
 
 function wirePaste(ed,sched){ed.addEventListener('paste',e=>{e.preventDefault();const html=e.clipboardData?.getData('text/html');if(html){const doc=new DOMParser().parseFromString(html,'text/html');doc.querySelectorAll('script,style,meta,link').forEach(x=>x.remove());doc.querySelectorAll('*').forEach(x=>{x.removeAttribute('style');x.removeAttribute('class')});edInsertHtml(ed,doc.body.innerHTML)}else edInsertText(ed,e.clipboardData?.getData('text/plain')||'');sched()})}
 function wireFlowRefClicks(ed){ed.querySelectorAll('.note-flow-ref').forEach(el=>{if(el._w)return;el._w=true;el.onclick=()=>jumpToFlowNode(S.project?.id,el.dataset.diagramId,el.dataset.nodeId)})}
-function wireNoteRefClicks(ed){ed.querySelectorAll('.note-link-ref').forEach(el=>{if(el._w)return;el._w=true;el.onclick=e=>{e.preventDefault();e.stopPropagation();const t=S.allTasks.find(x=>x.id===el.dataset.noteId);if(!t){toast('Linked note not found');return}if(S.wsProj!=='all'&&S.wsProj!==t.projectId){S.wsProj=t.projectId;S.project=S.projects.find(p=>p.id===t.projectId)||S.project}S.wsView='all';S.wsTag='';S.activeId=t.id;renderWorkspace()}})}
+function wireNoteRefClicks(ed){ed.querySelectorAll('.note-link-ref').forEach(el=>{if(el._w)return;el._w=true;el.onclick=e=>{e.preventDefault();e.stopPropagation();const t=S.allTasks.find(x=>x.id===el.dataset.noteId);if(!t){toast('Linked note not found');return}if(S.wsProj!=='all'&&S.wsProj!=='projects'&&S.wsProj!==t.projectId){S.wsProj=t.projectId||'all';S.project=S.projects.find(p=>p.id===t.projectId)||S.project}S.wsView='all';S.wsTag='';S.activeId=t.id;renderWorkspace()}})}
 async function pickFlowStepForEditor(ed,sched){const allNodes=await dbAll('nodes');const opts=allNodes.filter(n=>n.label).map(n=>`<button type="button" class="btn btn-s" data-pick-node="${n.id}" style="width:100%;margin-bottom:6px;justify-content:flex-start">◈ ${esc(n.label)} <span class="pill pill-n" style="margin-left:auto">${esc(n.kind)}</span></button>`).join('')||'<p style="color:var(--text3)">No flow nodes yet</p>';const{m,close}=openModal('Link Flow Step',opts,{hideSave:true});m.querySelectorAll('[data-pick-node]').forEach(b=>b.onclick=()=>{const nd=allNodes.find(x=>x.id===b.dataset.pickNode);if(!nd)return;close();ed.focus();edInsertHtml(ed,`<span class="note-flow-ref" contenteditable="false" data-diagram-id="${esc(nd.diagramId)}" data-node-id="${esc(nd.id)}">◈ ${esc(nd.label)}</span>&nbsp;`);wireFlowRefClicks(ed);sched()})}
 
 /* ==================== FLOWS MODULE ==================== */
@@ -6916,8 +6920,8 @@ function openTutorialModal(){
         <div>The dashboard shows active projects ordered by started status, then most recently modified. Use the <b>Manage</b> button to open Project Manager and create or edit projects.</div>
       </div>
       <div class="set-card" style="padding:12px 14px">
-        <div style="font-weight:800;color:var(--text);margin-bottom:4px">2. Hubs — Projects, Notes & Standalone Notes</div>
-        <div>Create projects from the <b>All Actions | +</b> button or <b>Manage Projects</b>. Filter with the <b>All / Active / Not Started / Completed</b> switcher. The <b>Notes</b> folder in the sidebar groups notes that have no project assigned. Create one with <b>+ → Standalone Note</b>, or select the Notes folder and add a note. Unassigned notes show <b>N/A</b> in the project dropdown. Sub-tasks show a <b>Parent Note ↗</b> link that jumps to the parent. Pin key items to <b>Shortcuts</b> with ★.</div>
+        <div style="font-weight:800;color:var(--text);margin-bottom:4px">2. Hubs — Projects & Notes</div>
+        <div>Create projects from the <b>All Actions | +</b> button or the <b>Project Manager</b> (split button next to My Projects). <b>All Actions</b> shows every item including unassigned notes. <b>My Projects</b> shows only items assigned to a project. New notes are unassigned by default unless you create them while a project is selected. Unassigned notes show <b>N/A</b> in the project dropdown. Sub-tasks show a <b>Parent Note ↗</b> link that jumps to the parent. Pin key items to <b>Shortcuts</b> with ★.</div>
       </div>
       <div class="set-card" style="padding:12px 14px">
         <div style="font-weight:800;color:var(--text);margin-bottom:4px">3. Rich Notes & Slash Commands (<code>/</code>)</div>
