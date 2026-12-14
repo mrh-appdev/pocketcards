@@ -408,7 +408,12 @@ html[data-theme="dark"] .dash-metric .m-ico,html[data-theme="dark"] .dash-metric
 #dt-popout-host .sl-det-top #dt-del{display:inline-flex!important}
 .sl-det-body{flex:1;overflow:auto;padding:0;position:relative}
 .sl-det-inner{padding:18px 22px}
-.sl-det-foot{padding:8px 22px;border-top:1px solid var(--line);font-size:11px;color:var(--text3);display:flex;justify-content:space-between;flex-shrink:0;background:var(--card2)}
+.sl-det-foot{padding:6px 14px;border-top:1px solid var(--line);font-size:11px;color:var(--text3);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0;background:var(--card2);flex-wrap:wrap}
+.sl-det-foot-left{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.sl-det-foot-right{flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:48%}
+.sl-det-foot-meta{display:inline-flex;align-items:center;gap:6px;min-width:0}
+.dt-mode-sw{padding:1px!important;gap:1px!important}
+.dt-mode-sw button{padding:3px 7px!important;min-height:26px!important;min-width:28px!important}
 .sl-det-title-row{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}
 .sl-det-title{flex:1;border:none;outline:none;font-size:20px;font-weight:700;line-height:1.25;background:transparent;width:100%}
 .sl-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center}
@@ -421,12 +426,11 @@ html[data-theme="dark"] .dash-metric .m-ico,html[data-theme="dark"] .dash-metric
 .sl-meta-group .pill,.sl-meta-group .owner-chip{min-height:24px;padding:2px 9px;font-size:11px}
 /* Note meta: primary row always visible; secondary panel expands */
 .dt-meta-primary{align-items:center}
-.dt-meta-more-btn{display:none;align-items:center;gap:4px;margin-left:auto;padding:4px 10px;min-height:28px;border-radius:9999px;border:1px solid var(--line);background:var(--subtle);color:var(--text2);font-size:11.5px;font-weight:600;cursor:pointer;flex-shrink:0;max-width:42%}
-.dt-meta-more-btn .dt-meta-more-lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:9.5em}
-.dt-meta-more-btn .dt-meta-chev{display:inline-flex;opacity:.7;transition:transform .16s var(--ease);transform:rotate(-90deg);flex-shrink:0}
-.dt-meta-more-btn[aria-expanded="true"] .dt-meta-chev{transform:rotate(90deg)}
+.dt-meta-more-btn{display:none;align-items:center;justify-content:center;margin-left:auto;width:36px;height:36px;padding:0;border-radius:9999px;border:1px solid var(--line);background:var(--subtle);color:var(--text2);cursor:pointer;flex-shrink:0;transition:background .14s,color .14s,border-color .14s,box-shadow .14s}
+.dt-meta-more-btn:hover{background:var(--hover);color:var(--text)}
+.dt-meta-more-btn[aria-expanded="true"]{background:var(--md-secondary-container);color:var(--md-on-secondary-container);border-color:var(--accent);box-shadow:var(--md-elev-1)}
 .dt-meta-panel{display:block}
-.dt-meta-extra{display:flex;align-items:center;gap:8px;margin:0 0 10px;flex-wrap:wrap}
+/* mode switcher lives in footer */
 .quick-dates{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap}
 .quick-dates button{padding:3px 9px;border-radius:6px;background:var(--subtle);font-size:11px;font-weight:600;color:var(--text2)}.quick-dates button:hover{background:var(--accent-s);color:var(--accent)}
 
@@ -569,7 +573,11 @@ body.kb-open .sl-detail{bottom:0!important}
   .sl-det-inner{padding:12px 14px 80px}
   .sl-det-title{font-size:17px;line-height:1.3}
   .sl-det-title-row{gap:8px;margin-bottom:8px;align-items:center}
-  .sl-det-foot{padding:6px 12px;font-size:10.5px;gap:8px;flex-wrap:wrap}
+  .sl-det-foot{padding:5px 10px;font-size:10px;gap:6px;flex-wrap:nowrap}
+  .sl-det-foot-right{max-width:40%;font-size:9.5px}
+  .dt-mode-sw{padding:0!important}
+  .dt-mode-sw button{padding:2px 6px!important;min-height:24px!important;min-width:26px!important}
+  .dt-mode-sw button svg{width:12px;height:12px}
   .sl-chips{gap:5px;margin-bottom:8px}
   .sl-chip{padding:3px 8px;font-size:11.5px}
   .sl-meta-group{padding:5px 8px;gap:5px;margin-bottom:8px}
@@ -577,7 +585,6 @@ body.kb-open .sl-detail{bottom:0!important}
   .dt-meta-panel{display:none;margin-bottom:8px}
   .dt-meta-panel.open{display:block}
   .dt-meta-primary{margin-bottom:6px}
-  .dt-meta-extra{margin-top:6px}
   /* Compact Flow Step / Parent in top bar on mobile */
   .sl-det-top #dt-jump,.sl-det-top #dt-parent{font-size:0;padding:0 8px;gap:0;min-height:32px}
   .sl-det-top #dt-jump svg,.sl-det-top #dt-parent svg{margin:0}
@@ -595,7 +602,8 @@ body.kb-open .sl-detail{bottom:0!important}
   .note-tbl-bar-more{display:inline-flex}
   .sub-float-btn{bottom:calc(48px + env(safe-area-inset-bottom,0px));right:10px;padding:9px 12px;font-size:11.5px}
   .sub-float-pop{bottom:calc(96px + env(safe-area-inset-bottom,0px));right:10px;max-height:min(260px,38vh)}
-  .sl-det-foot{padding-right:120px}
+  .sl-det-foot{padding-right:110px}
+  .sl-det-foot-left{gap:8px}
   .note-sel-pop{max-width:calc(100vw - 16px);padding:3px 4px;gap:2px}
   .note-sel-pop button{min-width:34px;min-height:34px}
   .note-cover-wrap{height:110px}
@@ -1222,7 +1230,8 @@ const ICONS={
   exportDoc:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="M9 15l3-3 3 3"/>',
   share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>',
   globe:'<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
-  unlock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>'
+  unlock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>',
+  more:'<circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/>',
 };
 const ico=(name,sz=15)=>`<svg class="ico" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONS[name]||''}</svg>`;
 
@@ -1353,7 +1362,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:1,minor:22,build:'20261214.80'};
+const APP_VER={significant:6,major:1,minor:24,build:'20261214.95'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -1628,12 +1637,32 @@ function showUpdateBanner(force){
 }
 async function applyUpdateNow(){
   _updApplying=true;
+  toast('Updating…');
   try{
-    const reg=await navigator.serviceWorker.getRegistration();
-    if(reg?.waiting){
-      reg.waiting.postMessage({type:'SKIP_WAITING'});
+    // Tell any waiting worker to activate, then clear ALL caches so the next
+    // load cannot serve a stale shell. Finally hard-reload.
+    if('serviceWorker' in navigator){
+      const reg=await navigator.serviceWorker.getRegistration();
+      if(reg?.waiting){
+        reg.waiting.postMessage({type:'SKIP_WAITING'});
+        // Give skipWaiting a moment to claim
+        await new Promise(r=>setTimeout(r,200));
+      }
+      // Also nudge installing workers
+      if(reg?.installing)reg.installing.postMessage({type:'SKIP_WAITING'});
+      // Ask active SW to clear caches if it understands the message
+      if(reg?.active)reg.active.postMessage({type:'CLEAR_CACHES'});
     }
-    setTimeout(()=>location.reload(),350);
+    if(window.caches?.keys){
+      const keys=await caches.keys();
+      await Promise.all(keys.map(k=>caches.delete(k)));
+    }
+  }catch(err){console.warn('applyUpdateNow cache clear',err)}
+  try{
+    // Bust any residual HTTP cache on the document itself
+    const url=new URL(location.href);
+    url.searchParams.set('_upd',String(Date.now()));
+    location.replace(url.toString());
   }catch{location.reload()}
 }
 async function checkForAppUpdate(quiet){
@@ -3783,9 +3812,8 @@ async function renderDetailPane(host){
             <span class="m3-split-sep"></span>
             <button type="button" class="m3-split-more" id="dt-rec-btn" style="padding:3px 9px;font-size:11.5px" title="Recurrence (${esc(task.fields?.recurrence||'None')})">↻${task.fields?.recurrence?' '+esc(task.fields.recurrence):''} ▾</button>
           </span>
-          <button type="button" class="dt-meta-more-btn" id="dt-meta-toggle" aria-expanded="false" title="More details (status, owners, tags, format)">
-            <span class="dt-meta-more-lbl">${(()=>{const bits=[];const st=(task.fields?.status||'').replace(/^\d+\.\s*/,'');if(st)bits.push(st);if(owners.length)bits.push(owners.length===1?owners[0]:owners.length+' owners');if(tags.length)bits.push(tags.length===1?'#'+tags[0]:tags.length+' tags');return bits.slice(0,2).map(b=>esc(b)).join(' · ')||'Details'})()}</span>
-            <span class="dt-meta-chev">${ico('chevL',14)}</span>
+          <button type="button" class="dt-meta-more-btn" id="dt-meta-toggle" aria-expanded="false" title="More details (status, owners, tags, format)" aria-label="More details">
+            ${ico('more',16)}
           </button>
         </div>
         <div class="dt-meta-panel" id="dt-meta-panel">
@@ -3797,12 +3825,6 @@ async function renderDetailPane(host){
             <span style="width:1px;height:16px;background:var(--line)"></span>
             ${tags.map((tg,i)=>{const c=getTagColor(tg);return`<span class="pill" style="background:${c}22;color:${c}">#${esc(tg)} <button type="button" data-rm-tg="${i}" style="font-size:10px;opacity:.75;color:inherit">✕</button></span>`}).join('')}
             <input class="sl-chip" id="dt-tag-in" placeholder="+ tag" style="width:68px;min-height:24px;padding:2px 8px;font-size:11px;outline:none"/>
-          </div>
-          <div class="dt-meta-extra">
-            <div class="seg-sw" id="dt-mode-sw" title="Switch Note Format (Rich Text / Markdown)">
-              <button type="button" data-nmode="rich" class="${(task.noteMode||'rich')==='rich'?'on':''}" title="Rich Text Mode" aria-label="Rich Text Mode" style="padding:4px 9px">${ico('note',14)}</button>
-              <button type="button" data-nmode="md" class="${task.noteMode==='md'?'on':''}" title="Markdown Mode" aria-label="Markdown Mode" style="padding:4px 9px">${ico('code',14)}</button>
-            </div>
           </div>
         </div>
         ${task.noteMode==='md'?'':noteToolbarHtml()}
@@ -3821,7 +3843,16 @@ async function renderDetailPane(host){
         <button type="button" class="btn btn-s btn-sm" id="dt-sub-link-btn" title="Add existing note as sub-task" aria-label="Add existing note as sub-task" style="min-height:30px;padding:0 8px;flex-shrink:0">${ico('link',13)}</button>
       </div>
     </div>
-    <div class="sl-det-foot"><span><span id="dt-wc">0 words</span><span id="dt-save-st" class="save-st saved">✓ Saved</span></span><span>By ${esc(task.author||S.settings.name||'User')} · ${(task.updatedAt||now()).slice(0,16).replace('T',' ')}</span></div>`;
+    <div class="sl-det-foot">
+      <div class="sl-det-foot-left">
+        <div class="seg-sw dt-mode-sw" id="dt-mode-sw" title="Rich Text / Markdown">
+          <button type="button" data-nmode="rich" class="${(task.noteMode||'rich')==='rich'?'on':''}" title="Rich Text" aria-label="Rich Text Mode">${ico('note',13)}</button>
+          <button type="button" data-nmode="md" class="${task.noteMode==='md'?'on':''}" title="Markdown" aria-label="Markdown Mode">${ico('code',13)}</button>
+        </div>
+        <span class="sl-det-foot-meta"><span id="dt-wc">0 words</span><span id="dt-save-st" class="save-st saved">✓ Saved</span></span>
+      </div>
+      <span class="sl-det-foot-right">By ${esc(task.author||S.settings.name||'User')} · ${(task.updatedAt||now()).slice(0,16).replace('T',' ')}</span>
+    </div>`;
 
   const fsSlot=isFs?document.getElementById('dt-fs-title-slot'):null;
   if(fsSlot){
