@@ -11,11 +11,15 @@
 <meta charset="UTF-8" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; worker-src 'self';" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#007A72" />
+<meta name="theme-color" content="#006A6A" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0F1212" media="(prefers-color-scheme: dark)" />
+<meta name="color-scheme" content="light dark" />
+<meta name="format-detection" content="telephone=no" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
-<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
 <link rel="manifest" href="./manifest.webmanifest" />
 <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
@@ -125,14 +129,38 @@ html[data-theme="dark"]{
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html,body{margin:0;height:100%;font:14px/1.45 var(--font);color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overflow-x:hidden;overscroll-behavior:none;touch-action:manipulation}
+html{color-scheme:light;height:100%;height:100dvh;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html[data-theme="dark"]{color-scheme:dark}
+html,body{margin:0;height:100%;height:100dvh;font:14px/1.45 var(--font);color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;-webkit-tap-highlight-color:transparent;overflow-x:hidden;overscroll-behavior:none;touch-action:manipulation}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:none;background:none;padding:0}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-svg.ico{display:inline-block;vertical-align:middle;flex-shrink:0}
+a{color:var(--accent)}
+::selection{background:var(--md-primary-container);color:var(--md-on-primary-container)}
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+svg.ico{display:inline-block;vertical-align:middle;flex-shrink:0;vector-effect:non-scaling-stroke}
+img,svg{max-width:100%;height:auto}
+/* Scrollbars (Firefox + WebKit) */
+*{scrollbar-width:thin;scrollbar-color:var(--md-outline-variant) transparent}
+*::-webkit-scrollbar{width:8px;height:8px}
+*::-webkit-scrollbar-thumb{background:var(--md-outline-variant);border-radius:999px;border:2px solid transparent;background-clip:content-box}
+*::-webkit-scrollbar-thumb:hover{background:var(--md-outline);background-clip:content-box}
+*::-webkit-scrollbar-track{background:transparent}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+/* Shared layout tokens */
+:root{
+  --topbar-h:56px;
+  --bnav-h:64px;
+  --radius-sm:8px;
+  --radius-md:12px;
+  --radius-lg:16px;
+  --radius-xl:24px;
+}
 
-.app{display:flex;flex-direction:column;height:100%;height:100dvh;overflow:hidden;position:relative}
-.topbar{height:calc(56px + env(safe-area-inset-top,0px));min-height:calc(56px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 14px 0;display:flex;align-items:center;gap:10px;background:var(--md-surface);border-bottom:1px solid var(--line);z-index:30;position:relative;box-sizing:border-box}
+.app{display:flex;flex-direction:column;height:100%;height:100dvh;max-height:100dvh;overflow:hidden;position:relative}
+.topbar{height:calc(var(--topbar-h) + env(safe-area-inset-top,0px));min-height:calc(var(--topbar-h) + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) max(14px, env(safe-area-inset-right,0px)) 0 max(14px, env(safe-area-inset-left,0px));display:flex;align-items:center;gap:10px;background:var(--md-surface);border-bottom:1px solid var(--line);z-index:30;position:relative;box-sizing:border-box}
 .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15.5px;letter-spacing:-.01em;flex-shrink:0;color:var(--md-on-primary-container)}
 .brand-mark{width:26px;height:26px;border-radius:8px;background:transparent;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow);overflow:hidden;flex-shrink:0}
 .top-act{display:flex;gap:6px;align-items:center;margin-left:auto;flex-shrink:0}
@@ -147,9 +175,9 @@ svg.ico{display:inline-block;vertical-align:middle;flex-shrink:0}
 
 .workspace{flex:1;min-height:0;overflow:hidden;position:relative}
 .pane{display:none;height:100%;min-height:0;overflow:hidden;flex-direction:column}.pane.on{display:flex}
-.bnav{display:none;height:calc(64px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);border-top:1px solid var(--line);background:var(--md-surface);z-index:35}
-.bnav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;color:var(--text3);position:relative;transition:color .14s var(--ease)}
-.bnav button svg{padding:4px 16px;width:50px;height:28px;border-radius:9999px;transition:background .16s var(--ease)}
+.bnav{display:none;height:calc(var(--bnav-h) + env(safe-area-inset-bottom,0px));min-height:calc(var(--bnav-h) + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);border-top:1px solid var(--line);background:var(--md-surface);z-index:35;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.bnav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;color:var(--text3);position:relative;transition:color .14s var(--ease);min-height:48px;-webkit-user-select:none;user-select:none}
+.bnav button svg{padding:4px 14px;width:48px;height:28px;border-radius:9999px;transition:background .16s var(--ease)}
 .bnav button.on{color:var(--md-on-secondary-container);font-weight:700}
 .bnav button.on svg{background:var(--md-secondary-container);color:var(--md-on-secondary-container)}
 .mob-menu-btn{display:inline-flex}
@@ -297,7 +325,7 @@ html[data-theme="dark"] .dash-metric .m-ico,html[data-theme="dark"] .dash-metric
 .toast-h{position:fixed;bottom:128px;left:50%;transform:translateX(-50%);z-index:400;display:flex;flex-direction:column;gap:8px;pointer-events:none}
 .toast{background:var(--md-inverse-surface);color:var(--md-inverse-on-surface);padding:11px 18px;border-radius:12px;font-size:13px;font-weight:500;box-shadow:var(--md-elev-3);transition:opacity .2s var(--ease)}
 .backdrop{position:fixed;inset:0;background:rgba(34,37,42,.28);backdrop-filter:blur(4px);z-index:360;display:flex;align-items:stretch;justify-content:flex-end}.backdrop[hidden]{display:none!important}
-.sheet{width:min(440px,100vw);height:100%;background:var(--card);box-shadow:var(--shadow2);display:flex;flex-direction:column;overflow:hidden}
+.sheet{width:min(440px,100vw);height:100%;max-height:100dvh;background:var(--card);box-shadow:var(--shadow2);display:flex;flex-direction:column;overflow:hidden}
 .sheet-h{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}.sheet-h h3{margin:0;font-size:16px;font-weight:700}
 .sheet-b{flex:1;overflow:auto;padding:16px}.sheet-f{display:flex;gap:8px;justify-content:flex-end;padding:12px 16px;border-top:1px solid var(--line)}
 
@@ -419,7 +447,7 @@ html[data-theme="dark"] .dash-metric .m-ico,html[data-theme="dark"] .dash-metric
 .mini-tl-dot.done{background:var(--accent)}
 
 /* Floating Note Toolbar */
-.note-toolbar{position:sticky;top:8px;z-index:15;display:flex;gap:5px;padding:8px 10px;border:1px solid var(--line);border-radius:14px;flex-wrap:wrap;align-items:center;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);box-shadow:var(--md-elev-2);margin-bottom:12px}
+.note-toolbar{position:sticky;top:8px;z-index:15;display:flex;gap:5px;padding:8px 10px;border:1px solid var(--line);border-radius:14px;flex-wrap:wrap;align-items:center;background:color-mix(in srgb, var(--card) 94%, transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:var(--md-elev-2);margin-bottom:12px}
 html[data-theme="dark"] .note-toolbar{background:rgba(25,30,30,.92)}
 .note-toolbar .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
 .note-toolbar .tb-btn{min-width:35px;height:35px;padding:0 8px;border-radius:8px;font-size:13.5px;font-weight:600;color:var(--text2);display:inline-flex;align-items:center;justify-content:center;transition:background .1s}
@@ -502,16 +530,58 @@ body.kb-open .sl-detail{bottom:0!important}
   .fn-btn{padding:0 6px;font-size:11.5px}
 }
 @media(max-width:760px){
-  .sl-side{position:fixed;top:52px;bottom:54px;left:0;width:272px;z-index:65;transform:translateX(-105%);border-radius:0 24px 24px 0;box-shadow:var(--md-elev-3);align-items:stretch;padding:12px 12px 84px;transition:transform .22s var(--ease)}
+  .sl-side{position:fixed;top:calc(var(--topbar-h) + env(safe-area-inset-top,0px));bottom:calc(var(--bnav-h) + env(safe-area-inset-bottom,0px));left:0;width:min(300px,86vw);z-index:65;transform:translateX(-105%);border-radius:0 24px 24px 0;box-shadow:var(--md-elev-3);align-items:stretch;padding:12px 12px max(84px, calc(24px + env(safe-area-inset-bottom,0px)));transition:transform .22s var(--ease);-webkit-overflow-scrolling:touch}
   .sl-side.open{transform:translateX(0)}
   #sl-side-close{display:inline-flex!important}
-  .sl-side-backdrop.show{display:block;position:fixed;inset:52px 0 54px 0;background:rgba(19,28,28,.32);backdrop-filter:blur(2px);z-index:64}
+  .sl-side-backdrop.show{display:block;position:fixed;top:calc(var(--topbar-h) + env(safe-area-inset-top,0px));bottom:calc(var(--bnav-h) + env(safe-area-inset-bottom,0px));left:0;right:0;background:rgba(19,28,28,.36);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:64}
   .sl-resizer{display:none}
-  .sl-detail{position:fixed;inset:52px 0 54px 0;width:100%!important;max-width:100%!important;z-index:45}
+  .sl-detail{position:fixed;top:calc(var(--topbar-h) + env(safe-area-inset-top,0px));bottom:calc(var(--bnav-h) + env(safe-area-inset-bottom,0px));left:0;right:0;width:100%!important;max-width:100%!important;z-index:45}
   .sl-detail.empty{display:none}
   .sl-det-back{display:inline-flex}
   .sl-list-tools>div:first-child{flex:1 1 100%!important}
+  .dash-side{display:none}
+  .dash-main{padding:14px 14px max(28px, env(safe-area-inset-bottom,0px))}
+  .dash-hero{grid-template-columns:repeat(2,1fr);gap:10px}
+  .float-nav{display:none}
+  .top-act{gap:4px}
+  .cmd-back{padding:max(8vh, env(safe-area-inset-top,0px)) 12px 12px}
+  .cmd-box{max-height:min(78dvh, 78vh);border-radius:16px}
+  .sheet{max-height:min(92dvh, 92vh);border-radius:20px 20px 0 0}
+  .modal-back .sheet{width:min(100%, 520px)}
+  /* Keep interactive targets comfortable */
+  .btn-sm{min-height:32px;padding:0 12px}
+  .sl-nav-item{min-height:40px}
 }
+@media(max-width:760px){
+  .inp,.sel,.ta,input.inp,select.sel,textarea.ta,.ndb-title,.ndb-cell-in,.cmd-in{font-size:16px!important}
+}
+@media(max-width:520px){
+  .dash-hero{grid-template-columns:1fr 1fr;gap:8px}
+  .dash-metric{padding:14px 12px 12px;border-radius:18px}
+  .dash-metric .m-val{font-size:22px}
+  .brand span:not(.brand-mark){display:none}
+  .topbar{gap:6px}
+  .sl-list-title h2{font-size:17px}
+  .ndb-board{padding:8px}
+  .ndb-col{flex:0 0 180px}
+  .note-toolbar{overflow-x:auto;-webkit-overflow-scrolling:touch;flex-wrap:nowrap}
+}
+@media(min-width:761px) and (max-width:1080px){
+  .dash-hero{grid-template-columns:repeat(2,1fr)}
+  .dash-side{width:200px}
+}
+@media(pointer:coarse){
+  .btn{min-height:max(var(--touch), 40px)}
+  .bnav button{min-height:52px}
+  .sl-nav-item,.dash-nav-item{min-height:44px}
+  .fn-btn,.tb-btn{min-height:36px;min-width:36px}
+}
+@media(max-width:760px){
+  .fl-dock{bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+  .fl-zoom{bottom:calc(72px + env(safe-area-inset-bottom,0px))!important}
+  .fl-sub-float-btn{bottom:calc(72px + env(safe-area-inset-bottom,0px))!important}
+}
+
 
 .cmd-back{position:fixed;inset:0;background:rgba(34,37,42,.32);backdrop-filter:blur(4px);z-index:200;display:flex;align-items:flex-start;justify-content:center;padding:10vh 16px 16px}.cmd-back[hidden]{display:none!important}
 .cmd-box{width:min(560px,100%);background:var(--card);border-radius:14px;box-shadow:0 20px 60px rgba(34,37,42,.25);border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column;max-height:70vh}
@@ -524,9 +594,9 @@ body.kb-open .sl-detail{bottom:0!important}
 .fl-main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;position:relative}
 .fl-host{flex:1;min-height:0;position:relative;overflow:hidden;background:var(--bg);touch-action:none}
 .fl-svg{width:100%;height:100%;display:block;cursor:grab;user-select:none}.fl-svg.pan{cursor:grabbing}.fl-svg.selmode{cursor:crosshair}
-.fl-tl{position:absolute;top:12px;left:12px;z-index:25;display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:999px;padding:4px 10px;box-shadow:var(--shadow);max-width:calc(100vw - 24px);flex-wrap:wrap}
+.fl-tl{position:absolute;top:12px;left:max(12px,env(safe-area-inset-left,0px));z-index:25;display:flex;gap:6px;align-items:center;background:color-mix(in srgb, var(--card) 94%, transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:999px;padding:4px 10px;box-shadow:var(--shadow);max-width:calc(100vw - 24px);flex-wrap:wrap}
 .fl-tl select{height:28px;border:1px solid var(--border);border-radius:999px;padding:0 10px;font-size:12px;font-weight:600;background:var(--card);max-width:165px}
-.fl-dock{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:25;display:flex;align-items:center;gap:3px;background:rgba(255,255,255,.96);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:999px;padding:5px 8px;box-shadow:var(--shadow2);max-width:94vw;overflow-x:auto;scrollbar-width:none}
+.fl-dock{position:absolute;bottom:max(14px, env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:25;display:flex;align-items:center;gap:3px;background:color-mix(in srgb, var(--card) 96%, transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:999px;padding:5px 8px;box-shadow:var(--shadow2);max-width:min(94vw, calc(100% - 16px));overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .fl-dock .btn{min-height:32px;padding:0 9px;border-radius:999px;font-size:12px;white-space:nowrap;flex-shrink:0}
 .fl-dock .btn-ico{width:32px;padding:0;flex-shrink:0}
 .fl-dock .sep{width:1px;height:18px;background:var(--line);margin:0 2px;flex-shrink:0}
@@ -555,10 +625,10 @@ body.kb-open .sl-detail{bottom:0!important}
   .fl-tr .btn svg{font-size:13px}
 }
 
-.fl-align{position:absolute;top:56px;left:50%;transform:translateX(-50%);z-index:26;display:none;gap:4px;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:999px;padding:4px 10px;box-shadow:var(--shadow2);align-items:center}.fl-align.show{display:flex}
-.fl-tr{position:absolute;top:12px;right:12px;z-index:25;display:inline-flex;align-items:center;flex-wrap:nowrap;gap:2px;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:999px;padding:4px 6px;box-shadow:var(--shadow);max-width:calc(100vw - 24px);overflow-x:auto;scrollbar-width:none}.fl-tr::-webkit-scrollbar{display:none}.fl-tr .btn{min-height:28px;border-radius:999px;flex-shrink:0;white-space:nowrap}.fl-tr .m3-split{margin:0!important;min-height:28px;flex-shrink:0}.fl-tr .m3-split-main,.fl-tr .m3-split-more{padding:4px 10px;font-size:12px;white-space:nowrap}
-.fl-zoom{position:absolute;left:14px;bottom:14px;z-index:25;display:flex;gap:3px;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:999px;padding:4px;box-shadow:var(--shadow)}.fl-zoom .btn{min-width:30px;min-height:30px;padding:0 7px;border-radius:999px;font-weight:700;font-size:12px}
-.fl-minimap{position:absolute;left:14px;bottom:58px;width:156px;height:96px;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);z-index:20;overflow:hidden;cursor:crosshair}
+.fl-align{position:absolute;top:56px;left:50%;transform:translateX(-50%);z-index:26;display:none;gap:4px;background:color-mix(in srgb, var(--card) 96%, transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:999px;padding:4px 10px;box-shadow:var(--shadow2);align-items:center}.fl-align.show{display:flex}
+.fl-tr{position:absolute;top:12px;right:max(12px,env(safe-area-inset-right,0px));z-index:25;display:inline-flex;align-items:center;flex-wrap:nowrap;gap:2px;background:color-mix(in srgb, var(--card) 94%, transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:999px;padding:4px 6px;box-shadow:var(--shadow);max-width:calc(100vw - 24px);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.fl-tr::-webkit-scrollbar{display:none}.fl-tr .btn{min-height:28px;border-radius:999px;flex-shrink:0;white-space:nowrap}.fl-tr .m3-split{margin:0!important;min-height:28px;flex-shrink:0}.fl-tr .m3-split-main,.fl-tr .m3-split-more{padding:4px 10px;font-size:12px;white-space:nowrap}
+.fl-zoom{position:absolute;left:max(14px,env(safe-area-inset-left,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:25;display:flex;gap:3px;background:color-mix(in srgb, var(--card) 94%, transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:999px;padding:4px;box-shadow:var(--shadow)}.fl-zoom .btn{min-width:32px;min-height:32px;padding:0 7px;border-radius:999px;font-weight:700;font-size:12px}
+.fl-minimap{position:absolute;left:max(14px,env(safe-area-inset-left,0px));bottom:58px;width:156px;height:96px;background:color-mix(in srgb, var(--card) 94%, transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);z-index:20;overflow:hidden;cursor:crosshair}
 .fl-minimap svg{width:100%;height:100%;display:block}.fl-minimap .mm-view{fill:rgba(46,139,139,.15);stroke:var(--accent);stroke-width:1}
 .fl-side{width:0;min-width:0;overflow:hidden;background:var(--md-surface);border-left:0 solid var(--line);border-radius:24px 0 0 24px;display:flex;flex-direction:column;flex-shrink:0;transition:width .22s var(--ease),box-shadow .22s var(--ease)}.fl-side.open{width:min(380px,92vw);border-left-width:1px;box-shadow:var(--md-elev-2)}
 .fl-side .drawer-h{padding:14px 16px;background:var(--md-surface-low);border-bottom:1px solid var(--line);gap:8px}
@@ -631,7 +701,7 @@ body.kb-open .sl-detail{bottom:0!important}
 .ncard .t{font-weight:700;font-size:13px;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.ncard .f{font-size:11px;color:var(--text3);display:flex;justify-content:space-between;align-items:center;gap:4px}
 .sticky{pointer-events:none;padding:8px;border-radius:6px;font-size:12px;line-height:1.35;box-shadow:var(--shadow)}
 .fl-port{opacity:.7;transition:opacity .12s}.fl-node-g:hover .fl-port,.fl-node-g.is-sel .fl-port{opacity:1}
-.dock-stack{position:absolute;z-index:40;display:none;flex-direction:column;gap:6px;padding:10px;background:rgba(255,255,255,.97);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 40px rgba(34,37,42,.18);min-width:230px;max-height:min(70vh,420px);overflow:auto}.dock-stack.open{display:flex}
+.dock-stack{position:absolute;z-index:40;display:none;flex-direction:column;gap:6px;padding:10px;background:color-mix(in srgb, var(--card) 97%, transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:14px;box-shadow:var(--md-elev-3);min-width:230px;max-height:min(70vh,420px);overflow:auto;-webkit-overflow-scrolling:touch}.dock-stack.open{display:flex}
 .fl-fab-menu{position:fixed;z-index:85;display:none;flex-direction:column;gap:6px;padding:10px;background:var(--md-surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--md-elev-3);min-width:220px;max-width:min(320px,92vw);max-height:min(65vh,420px);overflow:auto}.fl-fab-menu.open{display:flex}
 .fl-fab-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .fl-fab-opt{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:12px;font-weight:600;text-align:left;cursor:pointer;transition:all .14s var(--ease)}.fl-fab-opt:hover{background:var(--md-secondary-container);border-color:var(--accent)}
@@ -884,26 +954,51 @@ body.kb-open .sl-detail{bottom:0!important}
 .note-editor .note-web-ref{display:inline-flex;align-items:center;gap:4px;background:var(--green-bg);color:var(--green-t);border:1px solid rgba(42,123,86,.24);border-radius:9999px;padding:1px 9px;font-size:12px;font-weight:600;margin:0 2px;text-decoration:none;cursor:pointer;user-select:none;vertical-align:baseline}
 .note-editor .note-web-ref:hover{filter:brightness(.96);text-decoration:underline}
 /* Notion/Loop Database Block */
-.note-db-block{margin:12px 0;border:1px solid var(--line);border-radius:16px;background:var(--md-surface);box-shadow:var(--md-elev-1);overflow:hidden;user-select:text}
+.note-db-block{margin:12px 0;border:1px solid var(--line);border-radius:16px;background:var(--md-surface);box-shadow:var(--md-elev-1);overflow:hidden;user-select:text;isolation:isolate}
+.note-db-block *{box-sizing:border-box}
 .ndb-head{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--md-surface-low);border-bottom:1px solid var(--line);flex-wrap:wrap}
-.ndb-title{font-size:13.5px;font-weight:800;border:none;background:transparent;color:var(--text);min-width:110px;flex:1;outline:none;padding:2px 4px;border-radius:6px}
+.ndb-ico{font-size:14px;line-height:1;opacity:.85}
+.ndb-title{font-size:13.5px;font-weight:800;border:none;background:transparent;color:var(--text);min-width:100px;flex:1;outline:none;padding:2px 6px;border-radius:6px}
 .ndb-title:focus{background:var(--card);box-shadow:0 0 0 2px var(--accent-s)}
 .ndb-views{display:inline-flex;padding:2px;border-radius:9999px;background:var(--md-surface-med);border:1px solid var(--line);gap:2px}
-.ndb-views button{padding:3px 9px;border-radius:9999px;font-size:11px;font-weight:700;color:var(--text2)}
+.ndb-views button{padding:3px 10px;border-radius:9999px;font-size:11px;font-weight:700;color:var(--text2);border:none;background:transparent;cursor:pointer}
 .ndb-views button.on{background:var(--md-secondary-container);color:var(--md-on-secondary-container)}
+.ndb-rowcount{font-size:11px;color:var(--text3);font-weight:600;margin-left:auto;white-space:nowrap}
 .ndb-bar{display:flex;align-items:center;gap:6px;padding:7px 12px;border-bottom:1px solid var(--line);background:var(--card);flex-wrap:wrap}
-.ndb-scroll{overflow-x:auto;max-height:380px}
-.ndb-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
-.ndb-tbl th{position:sticky;top:0;z-index:2;background:var(--md-surface-med);border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:6px 9px;text-align:left;font-weight:700;font-size:11.5px;color:var(--text2);white-space:nowrap}
-.ndb-tbl td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:5px 8px;vertical-align:middle;min-width:95px}
+.ndb-filter{min-height:26px!important;font-size:11.5px!important;padding:2px 8px!important;width:140px}
+.ndb-export{margin-left:0}
+.ndb-bar .ndb-export:first-of-type{margin-left:auto}
+.ndb-scroll{overflow:auto;max-height:min(420px,55vh)}
+.ndb-tbl{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:auto}
+.ndb-tbl th{position:sticky;top:0;z-index:2;background:var(--md-surface-med);border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:6px 8px;text-align:left;font-weight:700;font-size:11.5px;color:var(--text2);white-space:nowrap}
+.ndb-tbl td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:4px 6px;vertical-align:middle;min-width:88px}
 .ndb-tbl tr:hover td{background:var(--hover)}
-.ndb-cell-in{width:100%;border:none;background:transparent;font-size:12.5px;color:var(--text);outline:none;padding:2px 4px;border-radius:6px}
+.ndb-th{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.ndb-sort{border:none;background:transparent;font:inherit;font-weight:700;color:inherit;cursor:pointer;padding:0;text-align:left}
+.ndb-sort:hover{color:var(--accent)}
+.ndb-sort-ind{font-weight:800;color:var(--accent)}
+.ndb-th-meta{display:inline-flex;align-items:center;gap:2px}
+.ndb-type{font-size:9.5px;color:var(--text3);font-weight:500;text-transform:uppercase;letter-spacing:.02em}
+.ndb-th-actions,.ndb-td-actions{width:36px;text-align:center;border-right:none!important}
+.ndb-cell-in{width:100%;border:none;background:transparent;font-size:12.5px;color:var(--text);outline:none;padding:3px 5px;border-radius:6px;min-width:0}
 .ndb-cell-in:focus{background:var(--md-surface-low);box-shadow:0 0 0 2px var(--accent-s)}
+.ndb-sel{border:1px solid var(--line);cursor:pointer;font-size:11px;padding:2px 6px;border-radius:9999px;max-width:100%;background:var(--card)}
+.ndb-chk-wrap{display:inline-flex;align-items:center;justify-content:center;width:100%;padding:2px}
+.ndb-del{color:var(--red)!important;padding:0 4px!important;min-height:22px!important;opacity:.55}
+.ndb-del:hover{opacity:1}
 .ndb-board{display:flex;gap:10px;padding:12px;overflow-x:auto;align-items:flex-start}
-.ndb-col{flex:0 0 210px;background:var(--md-surface-low);border:1px solid var(--line);border-radius:14px;padding:8px;display:grid;gap:6px}
+.ndb-col{flex:0 0 220px;background:var(--md-surface-low);border:1px solid var(--line);border-radius:14px;padding:8px;display:grid;gap:6px;align-content:start}
 .ndb-col-hd{font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:space-between;padding:2px 4px}
-.ndb-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;padding:12px}
-.ndb-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:5px;box-shadow:var(--md-elev-1)}
+.ndb-count{font-size:11px;color:var(--text3);font-weight:600}
+.ndb-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;padding:12px}
+.ndb-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:6px;box-shadow:var(--md-elev-1)}
+.ndb-card-top{display:flex;align-items:center;gap:6px}
+.ndb-card-title{font-weight:700;font-size:13px}
+.ndb-card-field{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px}
+.ndb-field-lbl{color:var(--text3);flex:0 0 auto;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ndb-add-in-col{justify-self:stretch;margin-top:2px}
+.ndb-empty,.ndb-empty-block,.ndb-empty-cell{font-size:12px;color:var(--text3);padding:10px 8px;text-align:center}
+.ndb-empty-cell{border:none!important}
 @media(max-width:760px){
   .toast-h{bottom:164px}
   .fl-ink-bar{bottom:112px}
@@ -1071,7 +1166,7 @@ const ICONS={
   globe:'<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
   unlock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>'
 };
-const ico=(name,sz=15)=>`<svg class="ico" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]||''}</svg>`;
+const ico=(name,sz=15)=>`<svg class="ico" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONS[name]||''}</svg>`;
 
 const uid=(p='id')=>p+'_'+Math.random().toString(36).slice(2,10);
 const now=()=>new Date().toISOString();
@@ -1079,7 +1174,7 @@ const dayOff=d=>new Date(Date.now()+d*864e5).toISOString().slice(0,10);
 const esc=(s='')=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 function toast(m,ms=2000){const h=document.getElementById('toasts');const el=document.createElement('div');el.className='toast';el.textContent=m;h.appendChild(el);setTimeout(()=>{el.style.opacity='0';setTimeout(()=>el.remove(),200)},ms)}
 const initials=n=>{const p=String(n||'').trim().split(/\s+/);if(!p[0])return'?';return p.length>1?(p[0][0]+p[1][0]).toUpperCase():p[0].slice(0,2).toUpperCase()};
-const isMobile=()=>window.innerWidth<=760;
+const isMobile=()=>window.innerWidth<=760||(window.matchMedia&&window.matchMedia('(max-width:760px)').matches);
 const isTabletUp=()=>window.innerWidth>760;
 // Dual-screen / foldable continuity: re-layout when crossing phone↔tablet width (e.g. open Duo outer→inner)
 let _layoutBp=window.innerWidth<=760?'mobile':'desktop';
@@ -1200,7 +1295,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:1,minor:17,build:'20261214.30'};
+const APP_VER={significant:6,major:1,minor:19,build:'20261214.50'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -1217,8 +1312,12 @@ const S={
 function applyTheme(t){
   const th=t==='dark'?'dark':'light';
   document.documentElement.dataset.theme=th;
-  const meta=document.querySelector('meta[name="theme-color"]');
-  if(meta)meta.content=th==='dark'?'#141818':'#006A6A';
+  document.documentElement.style.colorScheme=th;
+  const color=th==='dark'?'#0F1212':'#006A6A';
+  document.querySelectorAll('meta[name="theme-color"]').forEach(meta=>{meta.content=color});
+  // iOS status bar: translucent works better with dark surfaces
+  let sb=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+  if(sb)sb.content=th==='dark'?'black-translucent':'default';
 }
 const flow={panX:40,panY:40,zoom:1,mode:'pan',connect:null,drag:null,dragMulti:null,dragOff:null,resize:null,marquee:null,pan:false,pan0:null,snapTo:null,spacePan:false,fromSide:null,inkTool:'pen',inkColor:'#22252A',inkWidth:3,pencilOnly:false,drawing:null};
 
@@ -1659,7 +1758,7 @@ async function seedDemoData(profile={}){
   await dbPut('edges',{id:'e1',diagramId:did,projectId:pid,layerId:'layer_main',fromId:'n1',toId:'n2',label:'Validated',routing:'curve'});
   await dbPut('edges',{id:'e2',diagramId:did,projectId:pid,layerId:'layer_main',fromId:'n2',toId:'n3',label:'Signed off',routing:'curve'});
   await dbPut('tasks',{id:'task_1',projectId:pid,title:'Request Q4 approval log',author:'Demo User',walkthroughNodeId:'n2',diagramId:did,walkthroughTodoId:'td_demo',richHtml:'<p>Need signed export from ERP admin for Q4 sample population.</p>',comments:[],fields:{owner:'IT Ops; Security',priority:'high',status:'02. In progress',dueDate:now().slice(0,10),tags:'evidence',category:'Flow Action',notes:'Need signed export from ERP admin for Q4 sample population.',modified:now().replace('T',' ').slice(0,16)}});
-  await dbPut('tasks',{id:'task_2',projectId:pid,title:'Walkthrough Kickoff Notes',author:'Demo User',isNote:true,versions:[{id:'ver_demo1',label:'Initial Scope v1',savedAt:now(),html:'<p>Initial walkthrough scope draft prior to EMEA confirmation.</p>'}],richHtml:'<p>Reviewed <mark class="note-cmt-ref" data-cid="cmt_demo1">initial process scope</mark> with stakeholders. Linked plan: <span class="note-link-ref" contenteditable="false" data-note-id="task_4" title="Open note">📝 Finalize Q2 test plan</span>&nbsp;</p><div class="note-task" data-tid="nt_1" contenteditable="false"><input type="checkbox"/><span class="nt-text" contenteditable="true">Confirm system owner list</span></div><table data-sticky-hd="1"><thead><tr><th>Control Area</th><th>Owner</th><th>Status</th></tr></thead><tbody><tr style="background-color:#E6F4EC"><td>User Access Review</td><td>IT Ops</td><td>Completed</td></tr><tr><td>Change Management</td><td>DevOps</td><td>In Progress</td></tr><tr><td style="background-color:#FDF6D8">Backup &amp; Recovery</td><td>Infra</td><td>Pending</td></tr></tbody></table><div class="note-db-block" contenteditable="false" data-db-block="1" data-db-id="ndb_demo1" data-db-json="{\"title\":\"Control Testing Tracker\",\"view\":\"table\",\"sortCol\":\"\",\"sortDir\":1,\"cols\":[{\"id\":\"c_item\",\"name\":\"Control\",\"type\":\"text\"},{\"id\":\"c_owner\",\"name\":\"Owner\",\"type\":\"person\"},{\"id\":\"c_status\",\"name\":\"Status\",\"type\":\"select\",\"options\":[\"Todo\",\"In Progress\",\"Done\"]},{\"id\":\"c_due\",\"name\":\"Due Date\",\"type\":\"date\"},{\"id\":\"c_done\",\"name\":\"Done\",\"type\":\"checkbox\"}],\"rows\":[{\"id\":\"r1\",\"c_item\":\"UAR sample\",\"c_owner\":\"IT Ops\",\"c_status\":\"In Progress\",\"c_due\":\"\",\"c_done\":false},{\"id\":\"r2\",\"c_item\":\"Change tickets\",\"c_owner\":\"DevOps\",\"c_status\":\"Todo\",\"c_due\":\"\",\"c_done\":false},{\"id\":\"r3\",\"c_item\":\"Backup restore test\",\"c_owner\":\"Infra\",\"c_status\":\"Done\",\"c_due\":\"\",\"c_done\":true}]}"></div>',comments:[{id:'cmt_demo1',quote:'initial process scope',text:'Verify if EMEA entities are included in Q4 scope.',author:'Demo User',createdAt:now().slice(0,16),replies:[{id:'rep_1',text:'Confirmed with Finance controller — EMEA is in scope.',author:'Demo User',createdAt:now().slice(0,16)}]}],fields:{owner:'SM(IA)',priority:'med',status:'01. Todo',dueDate:dayOff(3),recurrence:'weekly',tags:'audit',category:'Note',notes:'Reviewed initial process scope with stakeholders. Linked plan: Finalize Q2 test plan.',modified:now().replace('T',' ').slice(0,16)}});
+  await dbPut('tasks',{id:'task_2',projectId:pid,title:'Walkthrough Kickoff Notes',author:'Demo User',isNote:true,versions:[{id:'ver_demo1',label:'Initial Scope v1',savedAt:now(),html:'<p>Initial walkthrough scope draft prior to EMEA confirmation.</p>'}],richHtml:'<p>Reviewed <mark class="note-cmt-ref" data-cid="cmt_demo1">initial process scope</mark> with stakeholders. Linked plan: <span class="note-link-ref" contenteditable="false" data-note-id="task_4" title="Open note">📝 Finalize Q2 test plan</span>&nbsp;</p><div class="note-task" data-tid="nt_1" contenteditable="false"><input type="checkbox"/><span class="nt-text" contenteditable="true">Confirm system owner list</span></div><table data-sticky-hd="1"><thead><tr><th>Control Area</th><th>Owner</th><th>Status</th></tr></thead><tbody><tr style="background-color:#E6F4EC"><td>User Access Review</td><td>IT Ops</td><td>Completed</td></tr><tr><td>Change Management</td><td>DevOps</td><td>In Progress</td></tr><tr><td style="background-color:#FDF6D8">Backup &amp; Recovery</td><td>Infra</td><td>Pending</td></tr></tbody></table><div class="note-db-block" contenteditable="false" data-db-block="1" data-db-id="ndb_demo1" data-db-json="{&quot;title&quot;:&quot;Control Testing Tracker&quot;,&quot;view&quot;:&quot;table&quot;,&quot;sortCol&quot;:&quot;&quot;,&quot;sortDir&quot;:1,&quot;cols&quot;:[{&quot;id&quot;:&quot;c_item&quot;,&quot;name&quot;:&quot;Control&quot;,&quot;type&quot;:&quot;text&quot;},{&quot;id&quot;:&quot;c_owner&quot;,&quot;name&quot;:&quot;Owner&quot;,&quot;type&quot;:&quot;person&quot;},{&quot;id&quot;:&quot;c_status&quot;,&quot;name&quot;:&quot;Status&quot;,&quot;type&quot;:&quot;select&quot;,&quot;options&quot;:[&quot;Todo&quot;,&quot;In Progress&quot;,&quot;Done&quot;]},{&quot;id&quot;:&quot;c_due&quot;,&quot;name&quot;:&quot;Due Date&quot;,&quot;type&quot;:&quot;date&quot;},{&quot;id&quot;:&quot;c_done&quot;,&quot;name&quot;:&quot;Done&quot;,&quot;type&quot;:&quot;checkbox&quot;}],&quot;rows&quot;:[{&quot;id&quot;:&quot;r1&quot;,&quot;c_item&quot;:&quot;UAR sample&quot;,&quot;c_owner&quot;:&quot;IT Ops&quot;,&quot;c_status&quot;:&quot;In Progress&quot;,&quot;c_due&quot;:&quot;&quot;,&quot;c_done&quot;:false},{&quot;id&quot;:&quot;r2&quot;,&quot;c_item&quot;:&quot;Change tickets&quot;,&quot;c_owner&quot;:&quot;DevOps&quot;,&quot;c_status&quot;:&quot;Todo&quot;,&quot;c_due&quot;:&quot;&quot;,&quot;c_done&quot;:false},{&quot;id&quot;:&quot;r3&quot;,&quot;c_item&quot;:&quot;Backup restore test&quot;,&quot;c_owner&quot;:&quot;Infra&quot;,&quot;c_status&quot;:&quot;Done&quot;,&quot;c_due&quot;:&quot;&quot;,&quot;c_done&quot;:true}]}"></div>',comments:[{id:'cmt_demo1',quote:'initial process scope',text:'Verify if EMEA entities are included in Q4 scope.',author:'Demo User',createdAt:now().slice(0,16),replies:[{id:'rep_1',text:'Confirmed with Finance controller — EMEA is in scope.',author:'Demo User',createdAt:now().slice(0,16)}]}],fields:{owner:'SM(IA)',priority:'med',status:'01. Todo',dueDate:dayOff(3),recurrence:'weekly',tags:'audit',category:'Note',notes:'Reviewed initial process scope with stakeholders. Linked plan: Finalize Q2 test plan.',modified:now().replace('T',' ').slice(0,16)}});
   await dbPut('tasks',{id:'task_3',projectId:pid2,title:'Review privileged access list',author:'Demo User',richHtml:'<p>Verify quarterly admin access recertification.</p>',comments:[],fields:{owner:'IAM Team',priority:'high',status:'03. Review',dueDate:dayOff(-2),tags:'access,itgc',category:'Manual',notes:'Verify quarterly admin access recertification.',modified:now().replace('T',' ').slice(0,16)}});
   await dbPut('tasks',{id:'task_4',projectId:pid2,title:'Finalize Q2 test plan',author:'Demo User',isNote:true,richHtml:'<p>Draft sampling methodology for change management.</p>',comments:[],fields:{owner:'Audit Lead',priority:'low',status:'01. Todo',dueDate:dayOff(14),recurrence:'monthly',tags:'planning',category:'Note',notes:'Draft sampling methodology for change management.',modified:now().replace('T',' ').slice(0,16)}});
   await dbPut('tasks',{id:'task_5',projectId:pid,parentTaskId:'task_2',title:'Verify EMEA entity list',author:'Demo User',isNote:true,richHtml:'<p>Confirm which EMEA entities fall into the H2 sample. Linked from kickoff notes.</p>',comments:[],fields:{status:'01. Todo',dueDate:dayOff(2),tags:'scope',category:'Sub-task',notes:'',modified:now().replace('T',' ').slice(0,16)}});
@@ -4174,9 +4273,14 @@ function serializeNoteEditor(ed){
   clone.querySelectorAll('.note-db-block').forEach(db=>{
     const json=db.getAttribute('data-db-json')||'';
     const id=db.getAttribute('data-db-id')||'';
-    db.innerHTML='';
-    if(id)db.setAttribute('data-db-id',id);
-    if(json)db.setAttribute('data-db-json',json);
+    // Rebuild a clean shell so rendered UI chrome is never persisted
+    const clean=document.createElement('div');
+    clean.className='note-db-block';
+    clean.contentEditable='false';
+    clean.setAttribute('data-db-block','1');
+    if(id)clean.setAttribute('data-db-id',id);
+    if(json)clean.setAttribute('data-db-json',json);
+    db.replaceWith(clean);
   });
   return clone.innerHTML;
 }
@@ -4205,98 +4309,95 @@ function buildNoteDatabaseHtml(init){
     rows:[]
   };
   const dbId=uid('ndb');
+  // HTML-escape JSON so attribute quoting is safe when injected via innerHTML
   return`<div class="note-db-block" contenteditable="false" data-db-block="1" data-db-id="${dbId}" data-db-json="${esc(JSON.stringify(db))}"></div>`;
 }
 function enhanceNoteDatabaseBlocks(ed,sched){
   ed.querySelectorAll('.note-db-block').forEach(block=>{
+    // Always re-wire after HTML restore (undo/redo / re-open). Clear prior flag on fresh nodes only.
     if(block._ndbWired)return;block._ndbWired=true;
+    // Stop editor-level handlers from treating DB interactions as typing
+    if(!block._ndbStop){
+      block._ndbStop=true;
+      ['mousedown','click','keydown','keyup','keypress','input','paste','drop'].forEach(ev=>{
+        block.addEventListener(ev,e=>{e.stopPropagation()},true);
+      });
+    }
     let state;
     try{state=JSON.parse(block.getAttribute('data-db-json')||'{}')}catch{state={}}
-    if(!Array.isArray(state.cols))state.cols=[{id:'c_item',name:'Item',type:'text'},{id:'c_status',name:'Status',type:'select',options:['Todo','In Progress','Done']}];
+    if(!Array.isArray(state.cols)||!state.cols.length){
+      state.cols=[
+        {id:'c_item',name:'Item',type:'text'},
+        {id:'c_status',name:'Status',type:'select',options:['Todo','In Progress','Done']}
+      ];
+    }
     if(!Array.isArray(state.rows))state.rows=[];
+    // Ensure every row has an id and keys for all columns
+    state.rows.forEach(r=>{
+      if(!r.id)r.id=uid('r');
+      state.cols.forEach(c=>{if(!(c.id in r))r[c.id]=c.type==='checkbox'?false:(c.type==='select'?(c.options?.[0]||''):'');});
+    });
     if(!state.title)state.title='Database';
-    if(!state.view)state.view='table';
+    if(!['table','board','cards'].includes(state.view))state.view='table';
     let filterQ='';
+    let focusTarget=null; // {sel, caret} to restore after render
+
     const saveState=(doSched=true)=>{
-      block.setAttribute('data-db-json',JSON.stringify(state));
+      try{
+        block.setAttribute('data-db-json',JSON.stringify(state));
+        block.setAttribute('data-db-id',block.getAttribute('data-db-id')||uid('ndb'));
+      }catch(err){console.warn('ndb save',err)}
       if(doSched&&sched)sched();
     };
-    const statusPillCls=v=>/\b(done|complete|closed|ok|pass)\b/i.test(v)?'pill-g':(/\b(progress|doing|active|review)\b/i.test(v)?'pill-o':(/\b(block|fail|high)\b/i.test(v)?'pill-r':'pill-n'));
-    const render=()=>{
+    const statusPillCls=v=>/\b(done|complete|closed|ok|pass)\b/i.test(String(v||''))?'pill-g':(/\b(progress|doing|active|review)\b/i.test(String(v||''))?'pill-o':(/\b(block|fail|high|todo)\b/i.test(String(v||''))?'pill-n':'pill-n'));
+
+    const filteredRows=()=>{
       const q=filterQ.trim().toLowerCase();
       let rows=[...state.rows];
       if(q)rows=rows.filter(r=>state.cols.some(c=>String(r[c.id]??'').toLowerCase().includes(q)));
       if(state.sortCol){
         const sc=state.sortCol,dir=state.sortDir||1;
-        rows.sort((a,b)=>String(a[sc]??'').localeCompare(String(b[sc]??''),undefined,{numeric:true})*dir);
+        rows.sort((a,b)=>{
+          const av=a[sc],bv=b[sc];
+          if(typeof av==='boolean'||typeof bv==='boolean')return ((av?1:0)-(bv?1:0))*dir;
+          return String(av??'').localeCompare(String(bv??''),undefined,{numeric:true,sensitivity:'base'})*dir;
+        });
       }
-      const selCol=state.cols.find(c=>c.type==='select');
-      const cellEditor=(r,c)=>{
-        const v=r[c.id];
-        if(c.type==='checkbox')return`<input type="checkbox" data-ndb-chk="${r.id}:${c.id}" ${v?'checked':''}/>`;
-        if(c.type==='select'){
-          const opts=c.options?.length?c.options:['Todo','In Progress','Done'];
-          return`<select class="pill ${statusPillCls(v)}" data-ndb-sel="${r.id}:${c.id}" style="border:1px solid var(--line);cursor:pointer;font-size:11px;padding:2px 6px">${opts.map(o=>`<option value="${esc(o)}" ${v===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
-        }
-        if(c.type==='date')return`<input type="date" class="ndb-cell-in" data-ndb-in="${r.id}:${c.id}" value="${esc(v||'')}" style="font-size:11.5px"/>`;
-        return`<input class="ndb-cell-in" type="${c.type==='number'?'number':'text'}" data-ndb-in="${r.id}:${c.id}" value="${esc(v??'')}" placeholder="—"/>`;
-      };
-      let viewHtml='';
-      if(state.view==='board'&&selCol){
-        const colsOpts=selCol.options?.length?selCol.options:['Todo','In Progress','Done'];
-        const titleCol=state.cols[0];
-        viewHtml=`<div class="ndb-board">${colsOpts.map(opt=>{
-          const grp=rows.filter(r=>(r[selCol.id]||colsOpts[0])===opt);
-          return`<div class="ndb-col">
-            <div class="ndb-col-hd"><span class="pill ${statusPillCls(opt)}">${esc(opt)}</span><span style="font-size:11px;color:var(--text3)">${grp.length}</span></div>
-            ${grp.map(r=>`<div class="ndb-card">
-              <div style="font-weight:700;font-size:12.5px">${esc(r[titleCol?.id]||'Untitled')}</div>
-              ${state.cols.filter(c=>c.id!==titleCol?.id).map(c=>`<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px"><span style="color:var(--text3)">${esc(c.name)}</span>${cellEditor(r,c)}</div>`).join('')}
-            </div>`).join('')||'<div style="font-size:11px;color:var(--text3);padding:6px">Empty</div>'}
-          </div>`;
-        }).join('')}</div>`;
-      }else if(state.view==='cards'){
-        const titleCol=state.cols[0];
-        viewHtml=`<div class="ndb-cards">${rows.map(r=>`<div class="ndb-card">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
-            <strong style="font-size:13px">${esc(r[titleCol?.id]||'Untitled')}</strong>
-            <button type="button" class="btn btn-g btn-sm" data-ndb-delrow="${r.id}" style="color:var(--red);padding:0 4px;min-height:22px">✕</button>
-          </div>
-          ${state.cols.filter(c=>c.id!==titleCol?.id).map(c=>`<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11.5px"><span style="color:var(--text3)">${esc(c.name)}</span>${cellEditor(r,c)}</div>`).join('')}
-        </div>`).join('')}</div>`;
-      }else{
-        viewHtml=`<div class="ndb-scroll"><table class="ndb-tbl">
-          <thead><tr>${state.cols.map(c=>`<th><div style="display:flex;align-items:center;justify-content:space-between;gap:4px"><span data-ndb-sort="${c.id}" style="cursor:pointer" title="Sort by ${esc(c.name)}">${esc(c.name)} ${state.sortCol===c.id?(state.sortDir>0?'↑':'↓'):''}</span><span style="display:inline-flex;align-items:center;gap:2px"><span style="font-size:9.5px;color:var(--text3);font-weight:500">${esc(c.type)}</span><button type="button" class="btn btn-g btn-xs" data-ndb-editcol="${c.id}" title="Edit column" style="padding:0 3px;min-height:18px;font-size:10.5px;line-height:1">✎</button></span></div></th>`).join('')}<th style="width:32px"></th></tr></thead>
-          <tbody>${rows.map(r=>`<tr>${state.cols.map(c=>`<td>${cellEditor(r,c)}</td>`).join('')}<td><button type="button" class="btn btn-g btn-sm" data-ndb-delrow="${r.id}" style="color:var(--red);padding:0 4px;min-height:22px" title="Delete row">✕</button></td></tr>`).join('')}</tbody>
-        </table></div>`;
-      }
-      block.innerHTML=`
-        <div class="ndb-head">
-          <span style="font-size:14px">⊞</span>
-          <input class="ndb-title" value="${esc(state.title)}" title="Database Title"/>
-          <div class="ndb-views">
-            <button type="button" data-ndb-v="table" class="${state.view==='table'?'on':''}">Table</button>
-            ${selCol?`<button type="button" data-ndb-v="board" class="${state.view==='board'?'on':''}">Board</button>`:''}
-            <button type="button" data-ndb-v="cards" class="${state.view==='cards'?'on':''}">Cards</button>
-          </div>
-        </div>
-        <div class="ndb-bar">
-          <input class="inp" data-ndb-q placeholder="Filter rows…" value="${esc(filterQ)}" style="min-height:26px;font-size:11.5px;padding:2px 8px;width:130px"/>
-          <button type="button" class="btn btn-s btn-xs" data-ndb-addrow>+ Row</button>
-          <button type="button" class="btn btn-s btn-xs" data-ndb-addcol>+ Col</button>
-          <button type="button" class="btn btn-g btn-xs" data-ndb-csv style="margin-left:auto">CSV</button>
-          <button type="button" class="btn btn-g btn-xs" data-ndb-ods>ODS/Excel</button>
-        </div>
-        ${viewHtml}`;
+      return rows;
+    };
 
-      block.querySelector('.ndb-title').oninput=e=>{state.title=e.target.value;saveState(true)};
-      block.querySelectorAll('[data-ndb-v]').forEach(b=>b.onclick=()=>{state.view=b.dataset.ndbV;saveState(true);render()});
-      const qEl=block.querySelector('[data-ndb-q]');
-      if(qEl)qEl.oninput=()=>{filterQ=qEl.value;render();const nq=block.querySelector('[data-ndb-q]');if(nq){nq.focus();nq.setSelectionRange(nq.value.length,nq.value.length)}};
-      block.querySelectorAll('[data-ndb-sort]').forEach(s=>s.onclick=()=>{const cid=s.dataset.ndbSort;state.sortDir=(state.sortCol===cid?-(state.sortDir||1):1);state.sortCol=cid;saveState(true);render()});
+    const cellEditor=(r,c)=>{
+      const v=r[c.id];
+      if(c.type==='checkbox')return`<label class="ndb-chk-wrap"><input type="checkbox" data-ndb-chk="${r.id}:${c.id}" ${v?'checked':''}/></label>`;
+      if(c.type==='select'){
+        const opts=c.options?.length?c.options:['Todo','In Progress','Done'];
+        const val=opts.includes(v)?v:(opts[0]||'');
+        return`<select class="ndb-sel pill ${statusPillCls(val)}" data-ndb-sel="${r.id}:${c.id}">${opts.map(o=>`<option value="${esc(o)}" ${val===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+      }
+      if(c.type==='date')return`<input type="date" class="ndb-cell-in" data-ndb-in="${r.id}:${c.id}" value="${esc(v||'')}"/>`;
+      if(c.type==='number')return`<input class="ndb-cell-in" type="number" data-ndb-in="${r.id}:${c.id}" value="${esc(v??'')}" placeholder="0"/>`;
+      return`<input class="ndb-cell-in" type="text" data-ndb-in="${r.id}:${c.id}" value="${esc(v??'')}" placeholder="—"/>`;
+    };
+
+    const wireCellHandlers=()=>{
       block.querySelectorAll('[data-ndb-in]').forEach(inp=>{
         const[rid,cid]=inp.dataset.ndbIn.split(':');
-        inp.oninput=()=>{const r=state.rows.find(x=>x.id===rid);if(r){r[cid]=inp.value;saveState(true)}};
+        inp.oninput=()=>{
+          const r=state.rows.find(x=>x.id===rid);if(!r)return;
+          r[cid]=inp.type==='number'?(inp.value===''?'':Number(inp.value)):inp.value;
+          saveState(true);
+        };
+        inp.onkeydown=e=>{
+          if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();inp.blur()}
+          // Tab across cells within table
+          if(e.key==='Tab'){
+            const cells=[...block.querySelectorAll('[data-ndb-in],[data-ndb-sel],[data-ndb-chk]')];
+            const i=cells.indexOf(inp);if(i<0)return;
+            e.preventDefault();
+            const next=cells[e.shiftKey?i-1:i+1];
+            if(next){next.focus();if(next.select)next.select()}
+          }
+        };
       });
       block.querySelectorAll('[data-ndb-chk]').forEach(chk=>{
         const[rid,cid]=chk.dataset.ndbChk.split(':');
@@ -4304,83 +4405,240 @@ function enhanceNoteDatabaseBlocks(ed,sched){
       });
       block.querySelectorAll('[data-ndb-sel]').forEach(sel=>{
         const[rid,cid]=sel.dataset.ndbSel.split(':');
-        sel.onchange=()=>{const r=state.rows.find(x=>x.id===rid);if(r){r[cid]=sel.value;saveState(true);render()}};
+        sel.onchange=()=>{
+          const r=state.rows.find(x=>x.id===rid);if(!r)return;
+          r[cid]=sel.value;saveState(true);
+          // Only re-render board/cards so status moves columns; table keeps DOM
+          if(state.view!=='table')render();
+          else{sel.className=`ndb-sel pill ${statusPillCls(sel.value)}`}
+        };
       });
-      block.querySelectorAll('[data-ndb-delrow]').forEach(b=>b.onclick=()=>{
-        state.rows=state.rows.filter(r=>r.id!==b.dataset.ndbDelrow);saveState(true);render();
+      block.querySelectorAll('[data-ndb-delrow]').forEach(b=>{
+        b.onclick=e=>{e.preventDefault();e.stopPropagation();state.rows=state.rows.filter(r=>r.id!==b.dataset.ndbDelrow);saveState(true);render()};
       });
-      block.querySelector('[data-ndb-addrow]').onclick=()=>{
-        const nr={id:uid('r')};
-        state.cols.forEach(c=>{nr[c.id]=c.type==='checkbox'?false:(c.type==='select'?(c.options?.[0]||'Todo'):'')});
-        state.rows.push(nr);saveState(true);render();
-      };
-      block.querySelector('[data-ndb-addcol]').onclick=e=>{
-        e.stopPropagation();
-        const pop=document.getElementById('inapp-pop');if(!pop)return;
-        pop.innerHTML=`<div style="width:220px;display:grid;gap:6px">
-          <div style="font-size:11.5px;font-weight:700;color:var(--text2)">Add Database Column</div>
-          <input class="ch-field" id="ndb-cn" placeholder="Column name…"/>
-          <select class="ch-field" id="ndb-ct"><option value="text">Text</option><option value="number">Number</option><option value="select">Status / Select</option><option value="date">Date</option><option value="checkbox">Checkbox</option><option value="person">Person</option></select>
-          <button type="button" class="btn btn-p btn-sm" id="ndb-cadd">Add Column</button>
-        </div>`;
-        const r=e.currentTarget.getBoundingClientRect();
-        pop.hidden=false;positionInlinePop(pop,r,236,155);
-        const cn=pop.querySelector('#ndb-cn');cn.focus();
-        pop.querySelector('#ndb-cadd').onclick=()=>{
-          const nm=cn.value.trim();if(!nm){toast('Enter column name');return}
-          const tp=pop.querySelector('#ndb-ct').value;
-          const col={id:uid('c'),name:nm,type:tp};
-          if(tp==='select')col.options=['Todo','In Progress','Done'];
+    };
+
+    const openColEditor=(col,anchorEl,isNew=false)=>{
+      const pop=document.getElementById('inapp-pop');if(!pop)return;
+      const optsStr=(col.options||[]).join(', ');
+      pop.innerHTML=`<div style="width:250px;display:grid;gap:7px">
+        <div style="font-size:11.5px;font-weight:700;color:var(--text2)">${isNew?'Add Column':'Edit Column'}</div>
+        <label style="font-size:11px;color:var(--text3)">Name</label>
+        <input class="ch-field" id="ndb-ecn" value="${esc(col.name||'')}" placeholder="Column name…"/>
+        <label style="font-size:11px;color:var(--text3)">Type</label>
+        <select class="ch-field" id="ndb-ect">
+          ${[['text','Text'],['number','Number'],['select','Select / Status'],['date','Date'],['checkbox','Checkbox'],['person','Person']].map(([v,l])=>`<option value="${v}" ${col.type===v?'selected':''}>${l}</option>`).join('')}
+        </select>
+        <div id="ndb-eopts-wrap" style="${col.type==='select'?'':'display:none'}">
+          <label style="font-size:11px;color:var(--text3)">Options (comma-separated)</label>
+          <input class="ch-field" id="ndb-eopts" value="${esc(optsStr)}" placeholder="Todo, In Progress, Done"/>
+        </div>
+        <div style="display:flex;gap:6px;justify-content:space-between;margin-top:2px">
+          ${(!isNew&&state.cols.length>1)?`<button type="button" class="btn btn-d btn-xs" id="ndb-edel">Delete</button>`:'<span></span>'}
+          <button type="button" class="btn btn-p btn-xs" id="ndb-esave">${isNew?'Add':'Save'}</button>
+        </div>
+      </div>`;
+      const r=anchorEl.getBoundingClientRect();
+      pop.hidden=false;positionInlinePop(pop,r,260,isNew?200:220);
+      const ect=pop.querySelector('#ndb-ect');
+      const eoptsWrap=pop.querySelector('#ndb-eopts-wrap');
+      ect.onchange=()=>{eoptsWrap.style.display=ect.value==='select'?'':'none'};
+      const ecn=pop.querySelector('#ndb-ecn');ecn.focus();ecn.select();
+      const apply=()=>{
+        const nm=ecn.value.trim();if(!nm){toast('Enter column name');return}
+        const tp=ect.value;
+        col.name=nm;col.type=tp;
+        if(tp==='select'){
+          const raw=(pop.querySelector('#ndb-eopts')?.value||'').split(',').map(s=>s.trim()).filter(Boolean);
+          col.options=raw.length?raw:['Todo','In Progress','Done'];
+        }else{delete col.options}
+        if(isNew){
           state.cols.push(col);
-          state.rows.forEach(rw=>{rw[col.id]=tp==='checkbox'?false:(tp==='select'?'Todo':'')});
-          pop.hidden=true;saveState(true);render();
-        };
+          state.rows.forEach(rw=>{rw[col.id]=tp==='checkbox'?false:(tp==='select'?(col.options[0]||''):'')});
+        }else{
+          // Normalize values after type change
+          state.rows.forEach(rw=>{
+            if(tp==='checkbox')rw[col.id]=!!rw[col.id]&&rw[col.id]!=='false'&&rw[col.id]!=='0';
+            else if(tp==='select'){if(!col.options.includes(rw[col.id]))rw[col.id]=col.options[0]||''}
+            else if(tp==='number'){const n=Number(rw[col.id]);rw[col.id]=(rw[col.id]===''||rw[col.id]==null||Number.isNaN(n))?'':n}
+            else rw[col.id]=rw[col.id]==null?'':String(rw[col.id]);
+          });
+        }
+        pop.hidden=true;saveState(true);render();
       };
-      block.querySelectorAll('[data-ndb-editcol]').forEach(btn=>btn.onclick=e=>{
-        e.stopPropagation();
-        const col=state.cols.find(c=>c.id===btn.dataset.ndbEditcol);if(!col)return;
-        const pop=document.getElementById('inapp-pop');if(!pop)return;
-        pop.innerHTML=`<div style="width:230px;display:grid;gap:6px">
-          <div style="font-size:11.5px;font-weight:700;color:var(--text2)">Edit Column</div>
-          <input class="ch-field" id="ndb-ecn" value="${esc(col.name)}" placeholder="Column name…"/>
-          <select class="ch-field" id="ndb-ect">
-            ${[['text','Text'],['number','Number'],['select','Status / Select'],['date','Date'],['checkbox','Checkbox'],['person','Person']].map(([v,l])=>`<option value="${v}" ${col.type===v?'selected':''}>${l}</option>`).join('')}
-          </select>
-          <div style="display:flex;gap:6px;justify-content:space-between;margin-top:2px">
-            ${state.cols.length>1?`<button type="button" class="btn btn-d btn-xs" id="ndb-edel">Delete</button>`:'<span></span>'}
-            <button type="button" class="btn btn-p btn-xs" id="ndb-esave">Save</button>
+      pop.querySelector('#ndb-esave').onclick=apply;
+      ecn.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();apply()}};
+      const delBtn=pop.querySelector('#ndb-edel');
+      if(delBtn)delBtn.onclick=()=>{
+        pop.hidden=true;
+        confirmAction('Delete Column',`Delete column “${esc(col.name)}”?`,()=>{
+          state.cols=state.cols.filter(c=>c.id!==col.id);
+          if(state.sortCol===col.id){state.sortCol='';state.sortDir=1}
+          state.rows.forEach(rw=>{delete rw[col.id]});
+          saveState(true);render();
+        },'Delete');
+      };
+    };
+
+    const render=()=>{
+      const rows=filteredRows();
+      const selCol=state.cols.find(c=>c.type==='select');
+      if(state.view==='board'&&!selCol)state.view='table';
+      let viewHtml='';
+
+      if(state.view==='board'&&selCol){
+        const colsOpts=selCol.options?.length?selCol.options:['Todo','In Progress','Done'];
+        const titleCol=state.cols[0];
+        viewHtml=`<div class="ndb-board">${colsOpts.map(opt=>{
+          const grp=rows.filter(r=>(r[selCol.id]||colsOpts[0])===opt);
+          return`<div class="ndb-col" data-ndb-boardcol="${esc(opt)}">
+            <div class="ndb-col-hd"><span class="pill ${statusPillCls(opt)}">${esc(opt)}</span><span class="ndb-count">${grp.length}</span></div>
+            ${grp.map(r=>`<div class="ndb-card">
+              <div class="ndb-card-top">
+                <input class="ndb-cell-in ndb-card-title" data-ndb-in="${r.id}:${titleCol?.id||''}" value="${esc(r[titleCol?.id]||'')}" placeholder="Untitled"/>
+                <button type="button" class="btn btn-g btn-sm ndb-del" data-ndb-delrow="${r.id}" title="Delete row">✕</button>
+              </div>
+              ${state.cols.filter(c=>c.id!==titleCol?.id).map(c=>`<div class="ndb-card-field"><span class="ndb-field-lbl">${esc(c.name)}</span>${cellEditor(r,c)}</div>`).join('')}
+            </div>`).join('')||'<div class="ndb-empty">Empty</div>'}
+            <button type="button" class="btn btn-g btn-xs ndb-add-in-col" data-ndb-addrow-status="${esc(opt)}">+ Add</button>
+          </div>`;
+        }).join('')}</div>`;
+      }else if(state.view==='cards'){
+        const titleCol=state.cols[0];
+        viewHtml=rows.length?`<div class="ndb-cards">${rows.map(r=>`<div class="ndb-card">
+          <div class="ndb-card-top">
+            <input class="ndb-cell-in ndb-card-title" data-ndb-in="${r.id}:${titleCol?.id||''}" value="${esc(r[titleCol?.id]||'')}" placeholder="Untitled"/>
+            <button type="button" class="btn btn-g btn-sm ndb-del" data-ndb-delrow="${r.id}" title="Delete row">✕</button>
           </div>
-        </div>`;
-        const r=btn.getBoundingClientRect();
-        pop.hidden=false;positionInlinePop(pop,r,246,170);
-        const ecn=pop.querySelector('#ndb-ecn');ecn.focus();ecn.select();
-        pop.querySelector('#ndb-esave').onclick=()=>{
-          const nm=ecn.value.trim();if(!nm){toast('Enter column name');return}
-          const tp=pop.querySelector('#ndb-ect').value;
-          col.name=nm;col.type=tp;
-          if(tp==='select'&&(!col.options||!col.options.length))col.options=['Todo','In Progress','Done'];
-          pop.hidden=true;saveState(true);render();
+          ${state.cols.filter(c=>c.id!==titleCol?.id).map(c=>`<div class="ndb-card-field"><span class="ndb-field-lbl">${esc(c.name)}</span>${cellEditor(r,c)}</div>`).join('')}
+        </div>`).join('')}</div>`:`<div class="ndb-empty-block">No rows yet — click <b>+ Row</b></div>`;
+      }else{
+        viewHtml=`<div class="ndb-scroll"><table class="ndb-tbl">
+          <thead><tr>${state.cols.map(c=>`<th>
+            <div class="ndb-th">
+              <button type="button" class="ndb-sort" data-ndb-sort="${c.id}" title="Sort by ${esc(c.name)}">${esc(c.name)}${state.sortCol===c.id?` <span class="ndb-sort-ind">${state.sortDir>0?'↑':'↓'}</span>`:''}</button>
+              <span class="ndb-th-meta"><span class="ndb-type">${esc(c.type)}</span>
+              <button type="button" class="btn btn-g btn-xs" data-ndb-editcol="${c.id}" title="Edit column">✎</button></span>
+            </div>
+          </th>`).join('')}<th class="ndb-th-actions"></th></tr></thead>
+          <tbody>${rows.length?rows.map(r=>`<tr>
+            ${state.cols.map(c=>`<td>${cellEditor(r,c)}</td>`).join('')}
+            <td class="ndb-td-actions"><button type="button" class="btn btn-g btn-sm ndb-del" data-ndb-delrow="${r.id}" title="Delete row">✕</button></td>
+          </tr>`).join(''):`<tr><td colspan="${state.cols.length+1}" class="ndb-empty-cell">No rows yet — click <b>+ Row</b></td></tr>`}</tbody>
+        </table></div>`;
+      }
+
+      block.innerHTML=`
+        <div class="ndb-head">
+          <span class="ndb-ico" aria-hidden="true">⊞</span>
+          <input class="ndb-title" value="${esc(state.title)}" title="Database title" aria-label="Database title"/>
+          <div class="ndb-views" role="tablist">
+            <button type="button" data-ndb-v="table" class="${state.view==='table'?'on':''}" role="tab" aria-selected="${state.view==='table'}">Table</button>
+            ${selCol?`<button type="button" data-ndb-v="board" class="${state.view==='board'?'on':''}" role="tab" aria-selected="${state.view==='board'}">Board</button>`:''}
+            <button type="button" data-ndb-v="cards" class="${state.view==='cards'?'on':''}" role="tab" aria-selected="${state.view==='cards'}">Cards</button>
+          </div>
+          <span class="ndb-rowcount">${state.rows.length} row${state.rows.length===1?'':'s'}${filterQ?` · ${rows.length} shown`:''}</span>
+        </div>
+        <div class="ndb-bar">
+          <input class="inp ndb-filter" data-ndb-q placeholder="Filter…" value="${esc(filterQ)}" aria-label="Filter rows"/>
+          <button type="button" class="btn btn-s btn-xs" data-ndb-addrow>+ Row</button>
+          <button type="button" class="btn btn-s btn-xs" data-ndb-addcol>+ Col</button>
+          <button type="button" class="btn btn-g btn-xs ndb-export" data-ndb-csv title="Export CSV">CSV</button>
+          <button type="button" class="btn btn-g btn-xs ndb-export" data-ndb-ods title="Export ODS / Excel">ODS</button>
+        </div>
+        ${viewHtml}`;
+
+      // Title
+      const titleEl=block.querySelector('.ndb-title');
+      titleEl.oninput=e=>{state.title=e.target.value;saveState(true)};
+      titleEl.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();titleEl.blur()}};
+
+      // Views
+      block.querySelectorAll('[data-ndb-v]').forEach(b=>b.onclick=()=>{state.view=b.dataset.ndbV;saveState(true);render()});
+
+      // Filter — debounce re-render so typing stays smooth
+      const qEl=block.querySelector('[data-ndb-q]');
+      let filterTm=null;
+      if(qEl){
+        qEl.oninput=()=>{
+          filterQ=qEl.value;
+          clearTimeout(filterTm);
+          filterTm=setTimeout(()=>{
+            const caret=qEl.selectionStart;
+            render();
+            const nq=block.querySelector('[data-ndb-q]');
+            if(nq){nq.focus();try{nq.setSelectionRange(caret,caret)}catch{}}
+          },120);
         };
-        const delBtn=pop.querySelector('#ndb-edel');
-        if(delBtn)delBtn.onclick=()=>{
-          pop.hidden=true;
-          confirmAction('Delete Column',`Delete column "${col.name}"?`,()=>{
-            state.cols=state.cols.filter(c=>c.id!==col.id);
-            if(state.sortCol===col.id)state.sortCol='';
-            state.rows.forEach(rw=>{delete rw[col.id]});
-            saveState(true);render();
-          },'Delete');
+        qEl.onkeydown=e=>{if(e.key==='Escape'){filterQ='';qEl.value='';render()}};
+      }
+
+      // Sort
+      block.querySelectorAll('[data-ndb-sort]').forEach(s=>s.onclick=e=>{
+        e.preventDefault();e.stopPropagation();
+        const cid=s.dataset.ndbSort;
+        state.sortDir=(state.sortCol===cid?-(state.sortDir||1):1);
+        state.sortCol=cid;saveState(true);render();
+      });
+
+      wireCellHandlers();
+
+      // Add row
+      const addRow=(preset={})=>{
+        const nr={id:uid('r')};
+        state.cols.forEach(c=>{
+          if(preset[c.id]!==undefined)nr[c.id]=preset[c.id];
+          else nr[c.id]=c.type==='checkbox'?false:(c.type==='select'?(c.options?.[0]||'Todo'):'');
+        });
+        state.rows.push(nr);saveState(true);render();
+        // Focus first text cell of new row
+        requestAnimationFrame(()=>{
+          const first=block.querySelector(`[data-ndb-in="${nr.id}:${state.cols[0]?.id}"]`);
+          if(first){first.focus();first.select?.()}
+        });
+      };
+      block.querySelector('[data-ndb-addrow]').onclick=()=>addRow();
+      block.querySelectorAll('[data-ndb-addrow-status]').forEach(b=>{
+        b.onclick=()=>{
+          const preset={};
+          if(selCol)preset[selCol.id]=b.dataset.ndbAddrowStatus;
+          addRow(preset);
         };
       });
+
+      // Add / edit column
+      block.querySelector('[data-ndb-addcol]').onclick=e=>{
+        e.preventDefault();e.stopPropagation();
+        openColEditor({id:uid('c'),name:'',type:'text'},e.currentTarget,true);
+      };
+      block.querySelectorAll('[data-ndb-editcol]').forEach(btn=>{
+        btn.onclick=e=>{
+          e.preventDefault();e.stopPropagation();
+          const col=state.cols.find(c=>c.id===btn.dataset.ndbEditcol);if(!col)return;
+          openColEditor(col,btn,false);
+        };
+      });
+
+      // Export CSV
       block.querySelector('[data-ndb-csv]').onclick=()=>{
-        const csv=[state.cols.map(c=>`"${String(c.name).replace(/"/g,'""')}"`).join(','),...rows.map(r=>state.cols.map(c=>`"${String(r[c.id]??'').replace(/"/g,'""')}"`).join(','))].join('\n');
-        const u=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+        const all=filteredRows();
+        const csv=[state.cols.map(c=>`"${String(c.name).replace(/"/g,'""')}"`).join(','),
+          ...all.map(r=>state.cols.map(c=>{
+            let v=r[c.id];if(typeof v==='boolean')v=v?'TRUE':'FALSE';
+            return`"${String(v??'').replace(/"/g,'""')}"`;
+          }).join(','))].join('\n');
+        const u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
         const a=document.createElement('a');a.href=u;a.download=(state.title||'database').replace(/[^\w\-]+/g,'_')+'.csv';a.click();
-        setTimeout(()=>URL.revokeObjectURL(u),1000);toast('CSV exported');
+        setTimeout(()=>URL.revokeObjectURL(u),1200);toast('CSV exported');
       };
       block.querySelector('[data-ndb-ods]').onclick=()=>{
+        const all=filteredRows();
         const tbl=document.createElement('table');
-        tbl.innerHTML=`<thead><tr>${state.cols.map(c=>`<th>${esc(c.name)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${state.cols.map(c=>`<td>${esc(String(r[c.id]??''))}</td>`).join('')}</tr>`).join('')}</tbody>`;
+        tbl.innerHTML=`<thead><tr>${state.cols.map(c=>`<th>${esc(c.name)}</th>`).join('')}</tr></thead>
+          <tbody>${all.map(r=>`<tr>${state.cols.map(c=>{
+            let v=r[c.id];if(typeof v==='boolean')v=v?'TRUE':'FALSE';
+            return`<td>${esc(String(v??''))}</td>`;
+          }).join('')}</tr>`).join('')}</tbody>`;
         exportTableToOds(tbl,state.title||'database');
       };
     };
@@ -4427,6 +4685,7 @@ function enhanceNoteTables(ed,sched){
   enhanceNoteDatabaseBlocks(ed,sched);
   wireTableKeyNav(ed,sched);
   ed.querySelectorAll('table').forEach(tbl=>{
+    if(tbl.closest('.note-db-block'))return;
     if(tbl.dataset.normal==='1'){
       if(!tbl.closest('.note-ntbl-wrap')){
         const wrap=document.createElement('div');wrap.className='note-ntbl-wrap';

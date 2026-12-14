@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'pocketcards-pwa-v6.1.17';
+const CACHE_NAME = 'pocketcards-pwa-v6.1.19';
 const APP_SHELL = [
   './',
   './index.html',
