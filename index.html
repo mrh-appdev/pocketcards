@@ -700,7 +700,7 @@ body.kb-open .sl-detail{bottom:0!important}
 .fl-m3-card-title{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--text3);margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:6px}
 .fl-m3-card .field:last-child{margin-bottom:0}
 .global-side-sheet{position:fixed;top:0;right:0;bottom:0;width:min(380px,92vw);z-index:250;background:var(--md-surface);border-left:1px solid var(--line);border-radius:24px 0 0 24px;box-shadow:var(--md-elev-3);display:flex;flex-direction:column;transform:translateX(105%);transition:transform .22s var(--ease)}.global-side-sheet.open{transform:translateX(0)}
-.fl-sub-float-btn{position:absolute;right:12px;bottom:14px;z-index:25;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:9999px;background:var(--md-primary-container);color:var(--md-on-primary-container);border:1px solid var(--accent);box-shadow:var(--md-elev-2);font-size:12px;font-weight:700;cursor:pointer;transition:transform .14s var(--ease)}.fl-sub-float-btn:hover{transform:translateY(-2px);background:var(--md-primary);color:var(--md-on-primary)}
+.fl-sub-float-btn{position:absolute;right:12px;bottom:14px;z-index:25;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:3px 7px;min-height:26px;min-width:28px;box-sizing:border-box;border-radius:9999px;background:var(--md-primary-container);color:var(--md-on-primary-container);border:1px solid var(--accent);box-shadow:var(--md-elev-2);font-size:12px;font-weight:600;cursor:pointer;transition:background .14s var(--ease),color .14s var(--ease)}.fl-sub-float-btn:hover{background:var(--md-primary);color:var(--md-on-primary)}.fl-sub-float-btn svg{width:13px;height:13px;flex-shrink:0}.fl-sub-float-btn .dt-sub-cnt{font-variant-numeric:tabular-nums}
 .fl-sub-float-pop{position:absolute;right:12px;bottom:58px;z-index:26;width:min(340px,88vw);max-height:300px;overflow:auto;background:var(--md-surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--md-elev-3);padding:12px}
 .fl-chrome-hidden .fl-tl,.fl-chrome-hidden .fl-tr,.fl-chrome-hidden .fl-dock,.fl-chrome-hidden .fl-zoom,.fl-chrome-hidden .fl-align,.fl-chrome-hidden .fl-minimap,.fl-chrome-hidden .fl-sub-float-btn,.fl-chrome-hidden .fl-sub-float-pop,.fl-chrome-hidden .fl-fab-menu{display:none!important}
 .fl-show-ui{position:absolute;top:12px;right:12px;z-index:28;box-shadow:var(--shadow2)}
@@ -926,7 +926,7 @@ body.kb-open .sl-detail{bottom:0!important}
 .set-map-back{display:none;margin-bottom:12px}
 
 .set-status-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;padding:8px 10px;background:var(--md-surface-low);border:1px solid var(--line);border-radius:12px}
-.set-status-item{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--text2);padding:4px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);min-height:26px}
+.set-status-item{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--text2);padding:4px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);min-height:26px;cursor:pointer;font-family:inherit;transition:background .12s,border-color .12s}.set-status-item:hover{background:var(--hover);border-color:var(--accent);color:var(--text)}
 .sw{position:relative;display:inline-block;width:42px;height:24px;flex-shrink:0}
 .sw input{opacity:0;width:0;height:0}
 .sw-track{position:absolute;cursor:pointer;inset:0;background:var(--line);border-radius:999px;transition:.2s}
@@ -1365,7 +1365,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:1,minor:26,build:'20261214.98'};
+const APP_VER={significant:6,major:1,minor:27,build:'20261214.99'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -1684,10 +1684,10 @@ async function checkForAppUpdate(quiet){
     }else{
       S.updateAvailable=false;
     }
-  }catch{}
+  }catch(err){console.warn('checkForAppUpdate',err)}
 }
 
-}
+
 async function blobToDataUrl(blob){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(blob)})}
 function dataUrlToBlob(dataUrl){const[head,b64str]=dataUrl.split(',');const mime=(head.match(/:(.*?);/)||[])[1]||'application/octet-stream';const bin=atob(b64str);const arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);return new Blob([arr],{type:mime})}
 async function buildBackupPayload(scope='all',targetId=null){
@@ -2450,7 +2450,6 @@ function openProjectManager(){
           <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
             <span class="pill pill-n" style="font-weight:800">${esc(p.code)}</span>
             <div style="display:flex;align-items:center;gap:6px">
-              ${m3CircularProgress(projectProgressPct(p.id),30)}
               <button type="button" class="btn btn-g btn-sm" data-pm-star="${p.id}" title="Unstar" style="padding:0 4px;min-height:24px;color:var(--orange)">★</button>
             </div>
           </div>
@@ -2468,7 +2467,7 @@ function openProjectManager(){
     });
     const list=S.projects.filter(p=>matchFilter(p,filter));
     m.querySelector('#pm-list').innerHTML=list.length?list.map(p=>{
-      const st=(p.status||'active').toLowerCase(),pct=projectProgressPct(p.id);
+      const st=(p.status||'active').toLowerCase();
       return`
       <div class="pm-card" data-pid="${p.id}">
         <div class="pm-main">
@@ -2479,7 +2478,6 @@ function openProjectManager(){
           </div>
         </div>
         <div class="pm-meta">
-          ${m3CircularProgress(pct,32)}
           ${p.targetDate?`<span style="font-size:12px;color:var(--text2);white-space:nowrap">${ico('cal',12)} ${esc(p.targetDate)}</span>`:''}
           <span class="pill ${stCls(st)}">${esc(stLabel(st))}</span>
         </div>
@@ -2925,7 +2923,7 @@ async function renderWorkspace(){
       <div class="m3-split" id="sl-all-split" style="width:100%;margin-bottom:4px">
         <button type="button" class="m3-split-main ${S.wsView==='all'?'on':''}" data-wsv="all" title="All Actions">${ico('checkSq',15)}<span class="sl-nav-txt">All Actions</span><span class="cnt sl-rail-hide" style="margin-left:auto">${openCount}</span></button>
         <span class="m3-split-sep"></span>
-        <button type="button" class="m3-split-more" id="sl-all-add" title="New Project or New Note" aria-label="New Project or New Note" style="padding:6px 10px">${ico('plus',14)}</button>
+        <button type="button" class="m3-split-more" id="sl-all-add" title="Add Flow, Note, or Project" aria-label="Add Flow, Note, or Project" style="padding:6px 10px">${ico('plus',14)}</button>
       </div>
       <div class="sl-nav-item ${S.wsView==='today'?'on':''}" data-wsv="today" title="Today">${ico('cal',15)}<span class="sl-nav-txt">Today</span><span class="cnt ${overCount?'hot':''}">${todayCount}</span></div>
       <div class="sl-nav-item ${S.wsView==='overdue'?'on':''}" data-wsv="overdue" title="Overdue">${ico('clock',15)}<span class="sl-nav-txt">Overdue</span><span class="cnt ${overCount?'hot':''}">${overCount}</span></div>
@@ -3020,18 +3018,18 @@ async function renderWorkspace(){
   root.querySelector('#sl-all-add').onclick=e=>{
     e.stopPropagation();
     const pop=document.getElementById('inapp-pop');
-    pop.innerHTML=`
-      <div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:4px">Create</div>
-      <div style="display:grid;gap:4px;min-width:160px">
-        <button type="button" class="user-menu-item" id="sa-new-proj">${ico('folder',14)} New Project</button>
-        <button type="button" class="user-menu-item" id="sa-new-note">${ico('note',14)} New Note</button>
-      </div>`;
+    pop.innerHTML=`<div style="display:grid;gap:2px;min-width:176px">
+      <button type="button" class="user-menu-item" id="sa-new-flow">${ico('flow',14)} Add Flow</button>
+      <button type="button" class="user-menu-item" id="sa-new-note">${ico('note',14)} Add Note</button>
+      <button type="button" class="user-menu-item" id="sa-new-proj">${ico('folder',14)} Add Project</button>
+    </div>`;
     const r=e.currentTarget.getBoundingClientRect();
     pop.hidden=false;
-    pop.style.left=Math.min(window.innerWidth-190,Math.max(8,r.left))+'px';
-    pop.style.top=Math.min(window.innerHeight-130,r.bottom+6)+'px';
-    pop.querySelector('#sa-new-proj').onclick=()=>{pop.hidden=true;S.drawerOpen=false;openNewProjectCenterModal()};
+    pop.style.left=Math.min(window.innerWidth-196,Math.max(8,r.left))+'px';
+    pop.style.top=Math.min(window.innerHeight-160,r.bottom+6)+'px';
+    pop.querySelector('#sa-new-flow').onclick=async()=>{pop.hidden=true;S.drawerOpen=false;S.module='flows';await saveUI();render()};
     pop.querySelector('#sa-new-note').onclick=async()=>{pop.hidden=true;S.drawerOpen=false;await createNewNote()};
+    pop.querySelector('#sa-new-proj').onclick=()=>{pop.hidden=true;S.drawerOpen=false;openNewProjectCenterModal()};
   };
   root.querySelector('#sl-sc-toggle').onclick=async()=>{S.scCollapsed=!S.scCollapsed;await saveUI();renderWorkspace()};
   root.querySelector('#sl-tags-toggle').onclick=async()=>{S.tagsCollapsed=!S.tagsCollapsed;await saveUI();renderWorkspace()};
@@ -5840,7 +5838,7 @@ function renderFlows(){
   root.querySelector('#fl-all-add')?.addEventListener('click',e=>{
     e.stopPropagation();
     const pop=document.getElementById('inapp-pop');if(!pop)return;
-    pop.innerHTML=`<div style="display:grid;gap:4px;min-width:170px">
+    pop.innerHTML=`<div style="display:grid;gap:2px;min-width:176px">
       <button type="button" class="user-menu-item" id="fa-new-flow">${ico('flow',14)} Add Flow</button>
       <button type="button" class="user-menu-item" id="fa-new-note">${ico('note',14)} Add Note</button>
       <button type="button" class="user-menu-item" id="fa-new-proj">${ico('folder',14)} Add Project</button>
@@ -5948,7 +5946,7 @@ function renderFlows(){
       (n.todos||[]).forEach((td,ti)=>rows.push({node:n,td,ti}));
     }
     const openCnt=rows.filter(r=>!r.td.done).length;
-    subBtn.innerHTML=`${ico('checkSq',13)} Sub-tasks (${openCnt}/${rows.length})`;
+    subBtn.innerHTML=`${ico('checkSq',13)}<span class="dt-sub-cnt">${rows.length}</span>`;subBtn.title=`Sub-tasks (${openCnt} open / ${rows.length})`;subBtn.setAttribute('aria-label',`Sub-tasks (${rows.length})`);
     const selNd=(S.selected?S.nodes.find(x=>x.id===S.selected):null)||visibleNodes().find(n=>n.kind!=='stroke');
     subPop.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><strong style="font-size:12.5px">Flow Sub-tasks (${rows.length})</strong><button type="button" class="btn btn-g btn-sm" id="fl-sub-close">✕</button></div>${rows.length?rows.map((r,i)=>`<div class="sub-row" style="gap:5px"><input type="checkbox" data-fl-td="${i}" ${r.td.done?'checked':''}/><span data-fl-td-txt="${i}" title="Double-click to rename" style="flex:1;min-width:70px;font-size:12px;cursor:text;overflow-wrap:anywhere;${r.td.done?'text-decoration:line-through;color:var(--text3)':''}">${esc(r.td.text||'Sub-task')}</span><button type="button" class="sub-mini-in" data-fl-td-due="${i}" title="Set due date &amp; time">${esc(r.td.due||'Due')}</button><button type="button" class="btn btn-g btn-sm" data-fl-td-edit="${i}" title="Edit sub-task" style="padding:0 4px;min-height:24px">✎</button><button type="button" class="pill pill-n" data-fl-td-jmp="${esc(r.node.id)}" style="font-size:10px;max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer" title="Jump to ${esc((r.node.label||r.node.kind||'element').split('\n')[0])}">${esc((r.node.label||r.node.kind||'El').split('\n')[0])}</button><button type="button" class="btn btn-g btn-sm" data-fl-td-del="${i}" title="Delete sub-task" style="color:var(--red);padding:0 4px;min-height:24px">✕</button></div>`).join(''):'<div style="font-size:12px;color:var(--text3);padding:8px 0">No sub-tasks in this flow yet.</div>'}${selNd?`<div style="display:flex;gap:6px;align-items:center;margin-top:8px"><input class="inp" id="fl-sub-add" placeholder="+ Sub-task on ${esc((selNd.label||selNd.kind||'element').split('\n')[0])} (Enter)…" style="min-height:30px;font-size:12px;flex:1"/></div>`:''}`;
     subPop.querySelector('#fl-sub-close').onclick=()=>{subPop.hidden=true};
@@ -7023,10 +7021,10 @@ function renderSettings(){
       <span class="pill pill-n">${esc(appVersionLabel())}</span>
     </div>
     <div class="set-status-bar">
-      <span class="set-status-item" title="Notifications">${ico('bell',13)} ${S.settings.notificationsEnabled!==false?'On':'Off'}</span>
-      <span class="set-status-item" title="PIN lock">${ico('lock',13)} ${S.settings.pinHash?'On':'Off'}</span>
-      <span class="set-status-item" title="Backup reminder">${ico('download',13)} ${+(S.settings.backupEveryDays??7)===0?'Off':`Every ${S.settings.backupEveryDays??7}d`}</span>
-      <span class="set-status-item" title="Update policy">${ico('refresh',13)} ${({prompt:'Prompt',manual:'Manual',stay:'Stay'}[S.settings.updatePolicy||'prompt'])||'Prompt'}</span>
+      <button type="button" class="set-status-item" data-jump-sec="profile" title="Open Profile / Notifications">${ico('bell',13)} ${S.settings.notificationsEnabled!==false?'On':'Off'}</button>
+      <button type="button" class="set-status-item" data-jump-sec="security" title="Open Security & PIN">${ico('lock',13)} ${S.settings.pinHash?'On':'Off'}</button>
+      <button type="button" class="set-status-item" data-jump-sec="backup" title="Open Backup & Restore">${ico('download',13)} ${+(S.settings.backupEveryDays??7)===0?'Off':`Every ${S.settings.backupEveryDays??7}d`}</button>
+      <button type="button" class="set-status-item" data-jump-sec="updates" title="Open Version & Updates">${ico('refresh',13)} ${({prompt:'Prompt',manual:'Manual',stay:'Stay'}[S.settings.updatePolicy||'prompt'])||'Prompt'}${S.updateAvailable?' · Update':''}</button>
     </div>
     <div class="set-map ${S.setMobileDetail?'has-detail':''}">
       <nav class="set-map-nav" aria-label="Settings sections">
@@ -7058,6 +7056,7 @@ function renderSettings(){
   </div></div>`;
 
   root.querySelectorAll('[data-set-sec]').forEach(b=>b.onclick=()=>{S.setSection=b.dataset.setSec;S.setMobileDetail=true;renderSettings()});
+  root.querySelectorAll('[data-jump-sec]').forEach(b=>b.onclick=()=>{S.setSection=b.dataset.jumpSec;S.setMobileDetail=true;renderSettings()});
   root.querySelector('#set-map-back')?.addEventListener('click',()=>{S.setMobileDetail=false;renderSettings()});
 
   if(!locked){
@@ -7578,7 +7577,7 @@ async function renderDashboard(){
   const DOW=['Su','Mo','Tu','We','Th','Fr','Sa'];
 
   // Left nav
-  let sideHtml=`<div class="dash-side-title">Dashboard</div>
+  let sideHtml=`<div class="dash-side-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px">Dashboard <button type="button" class="btn btn-g btn-sm" id="dash-add-btn" title="Add Flow, Note, or Project" aria-label="Add Flow, Note, or Project" style="min-height:26px;padding:0 8px;margin-left:auto">${ico('plus',14)}</button></div>
     <button type="button" class="dash-nav-item ${S.dashSection==='focus'?'on':''}" data-ds="focus">${ico('bell',15)} Focus Today <span class="cnt">${focus.length}</span></button>
     <button type="button" class="dash-nav-item ${S.dashSection==='calendar'?'on':''}" data-ds="calendar">${ico('cal',15)} Calendar</button>
     <button type="button" class="dash-nav-item ${S.dashSection==='projects'?'on':''}" data-ds="projects">${ico('hub',15)} Projects <span class="cnt">${projH.length}</span></button>
@@ -7807,6 +7806,27 @@ async function renderDashboard(){
   </div>`;
 
   // Events
+    root.querySelector('#dash-add-btn')?.addEventListener('click',e=>{
+    e.stopPropagation();
+    const pop=document.getElementById('inapp-pop');if(!pop)return;
+    pop.innerHTML=`<div style="display:grid;gap:2px;min-width:176px">
+      <button type="button" class="user-menu-item" id="da-new-flow">${ico('flow',14)} Add Flow</button>
+      <button type="button" class="user-menu-item" id="da-new-note">${ico('note',14)} Add Note</button>
+      <button type="button" class="user-menu-item" id="da-new-proj">${ico('folder',14)} Add Project</button>
+    </div>`;
+    const r=e.currentTarget.getBoundingClientRect();
+    pop.hidden=false;
+    pop.style.left=Math.min(window.innerWidth-196,Math.max(8,r.left))+'px';
+    pop.style.top=Math.min(window.innerHeight-160,r.bottom+6)+'px';
+    pop.querySelector('#da-new-flow').onclick=async()=>{pop.hidden=true;S.module='flows';await saveUI();render()};
+    pop.querySelector('#da-new-note').onclick=async()=>{
+      pop.hidden=true;
+      const t={id:uid('task'),projectId:null,title:'Untitled Note',author:S.settings.name||'User',isNote:true,richHtml:'',comments:[],fields:{status:'01. Todo',dueDate:'',tags:'',owner:'',priority:'',recurrence:'',notes:'',modified:now().replace('T',' ').slice(0,16)},createdAt:now(),updatedAt:now()};
+      await dbPut('tasks',t);await refreshWorkspaceData();
+      S.module='workspace';S.activeId=t.id;S.wsView='all';await saveUI();render();toast('Note created');
+    };
+    pop.querySelector('#da-new-proj').onclick=()=>{pop.hidden=true;openNewProjectCenterModal()};
+  });
   root.querySelectorAll('[data-ds]').forEach(b=>b.onclick=()=>{
     S.dashSection=b.dataset.ds;
     root.querySelectorAll('[data-ds]').forEach(x=>x.classList.toggle('on',x.dataset.ds===S.dashSection));
