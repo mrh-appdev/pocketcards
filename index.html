@@ -1365,7 +1365,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:1,minor:27,build:'20261214.99'};
+const APP_VER={significant:6,major:1,minor:28,build:'20261214.100'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -1687,7 +1687,7 @@ async function checkForAppUpdate(quiet){
   }catch(err){console.warn('checkForAppUpdate',err)}
 }
 
-
+}
 async function blobToDataUrl(blob){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(blob)})}
 function dataUrlToBlob(dataUrl){const[head,b64str]=dataUrl.split(',');const mime=(head.match(/:(.*?);/)||[])[1]||'application/octet-stream';const bin=atob(b64str);const arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);return new Blob([arr],{type:mime})}
 async function buildBackupPayload(scope='all',targetId=null){
