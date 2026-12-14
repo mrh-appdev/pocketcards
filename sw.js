@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'pocketcards-pwa-v6.1.28';
+const CACHE_NAME = 'pocketcards-pwa-v6.1.34';
 const APP_SHELL = [
   './',
   './index.html',
@@ -27,12 +27,12 @@ const APP_SHELL = [
 ];
 
 self.addEventListener('install', (event) => {
-  // Precache the shell but do NOT skipWaiting.
-  // A new version stays in the "waiting" state until the page explicitly
-  // posts {type:'SKIP_WAITING'} (only when the user applies an update).
+  // Take over as soon as possible so fixes are not stuck behind a waiting worker.
+  self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then((cache) => cache.addAll(APP_SHELL.map((u) => new Request(u, { cache: 'reload' }))))
+      .catch(() => {})
   );
 });
 
@@ -40,11 +40,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
-      .then(() => {
-        // Only claim clients when this is the first install (no existing controller)
-        // or when the page has explicitly asked us to take over.
-        return self.clients.claim();
-      })
+      .then(() => self.clients.claim())
   );
 });
 
@@ -54,19 +50,19 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // App shell (navigations + index.html): always cache-first.
-  // This freezes the running build. A new version is only served after
-  // the user applies an update and a new service worker activates with a new cache.
-  if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
+  const isShell = req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/') || url.pathname.endsWith('/sw.js');
+
+  // HTML / navigation / SW script: network-first so new deploys are not trapped in cache.
+  if (isShell) {
     event.respondWith(
-      caches.match('./index.html').then((cached) => {
-        if (cached) return cached;
-        return fetch(req).then((res) => {
+      fetch(req).then((res) => {
+        if (res && res.ok) {
           const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
-          return res;
-        }).catch(() => caches.match(req));
-      })
+          const key = (req.mode === 'navigate' || url.pathname.endsWith('/')) ? './index.html' : req;
+          caches.open(CACHE_NAME).then((cache) => cache.put(key, copy)).catch(() => {});
+        }
+        return res;
+      }).catch(() => caches.match(req).then((c) => c || caches.match('./index.html')))
     );
     return;
   }
@@ -78,7 +74,7 @@ self.addEventListener('fetch', (event) => {
       return fetch(req).then((res) => {
         if (res && res.status === 200 && res.type === 'basic') {
           const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
         }
         return res;
       });

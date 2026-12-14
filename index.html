@@ -948,6 +948,7 @@ body.kb-open .sl-detail{bottom:0!important}
 .save-st{font-size:11px;color:var(--text3);display:inline-flex;align-items:center;gap:4px;margin-left:8px}
 .save-st.saving{color:var(--orange)}
 .save-st.saved{color:var(--mint,#2E8B8B)}
+.save-st.error{color:var(--red,#D94B38)}
 .fl-qconn{cursor:pointer;opacity:0;transition:opacity .12s}
 .fl-node-g:hover .fl-qconn,.fl-node-g.is-sel .fl-qconn{opacity:1}
 .fl-snap-guide{stroke:#2E8B8B;stroke-width:1.2;stroke-dasharray:4 3;pointer-events:none}
@@ -1241,7 +1242,9 @@ const ico=(name,sz=15)=>`<svg class="ico" width="${sz}" height="${sz}" viewBox="
 const uid=(p='id')=>p+'_'+Math.random().toString(36).slice(2,10);
 const now=()=>new Date().toISOString();
 const dayOff=d=>new Date(Date.now()+d*864e5).toISOString().slice(0,10);
-const esc=(s='')=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+// Escapes & < > " ' so the result is safe in text nodes AND in both quote styles of attribute.
+// The single quote matters: omitting it turns any single-quoted attribute into an injection point.
+const esc=(s='')=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 function toast(m,ms=2000){const h=document.getElementById('toasts');const el=document.createElement('div');el.className='toast';el.textContent=m;h.appendChild(el);setTimeout(()=>{el.style.opacity='0';setTimeout(()=>el.remove(),200)},ms)}
 const initials=n=>{const p=String(n||'').trim().split(/\s+/);if(!p[0])return'?';return p.length>1?(p[0][0]+p[1][0]).toUpperCase():p[0].slice(0,2).toUpperCase()};
 const isMobile=()=>window.innerWidth<=760||(window.matchMedia&&window.matchMedia('(max-width:760px)').matches);
@@ -1326,33 +1329,168 @@ async function decryptBackupPayload(env,pass){
   return JSON.parse(new TextDecoder().decode(pt));
 }
 
-const DBN='audithub_v3';let _db;
-function openDB(){if(_db)return Promise.resolve(_db);return new Promise((res,rej)=>{
-  const r=indexedDB.open(DBN,4);
-  r.onupgradeneeded=e=>{const d=e.target.result;
-    ['kv','projects','tasks','diagrams','nodes','edges','layers','bin','notes','snapshots','attachments'].forEach(n=>{
-      if(!d.objectStoreNames.contains(n)){
-        const s=d.createObjectStore(n,{keyPath:'id'});
-        if(['tasks','diagrams','nodes','edges','layers','notes','snapshots','attachments'].includes(n))s.createIndex('projectId','projectId',{unique:false});
-        if(['nodes','edges','layers','snapshots'].includes(n))s.createIndex('diagramId','diagramId',{unique:false});
-        if(n==='attachments')s.createIndex('noteId','noteId',{unique:false});
-        if(n==='bin')s.createIndex('deletedAt','deletedAt',{unique:false});
+const DBN='audithub_v3';
+let _db=null;
+
+function openDB(){
+  if(_db) return Promise.resolve(_db);
+  return new Promise((res,rej)=>{
+    const req=indexedDB.open(DBN,5);
+    req.onupgradeneeded=e=>{
+      const d=e.target.result;
+      const tx=e.target.transaction;
+      ['kv','projects','tasks','diagrams','nodes','edges','layers','bin','notes','snapshots','attachments'].forEach(n=>{
+        let s;
+        if(!d.objectStoreNames.contains(n)){
+          s=d.createObjectStore(n,{keyPath:'id'});
+        }else{
+          try{s=tx.objectStore(n)}catch{return}
+        }
+        const add=(idx,key)=>{try{if(s&&!s.indexNames.contains(idx))s.createIndex(idx,key,{unique:false})}catch{}};
+        if(['tasks','diagrams','nodes','edges','layers','notes','snapshots','attachments'].includes(n)) add('projectId','projectId');
+        if(['nodes','edges','layers','snapshots'].includes(n)) add('diagramId','diagramId');
+        if(n==='attachments') add('noteId','noteId');
+        if(n==='bin') add('deletedAt','deletedAt');
+      });
+    };
+    req.onsuccess=()=>{
+      _db=req.result;
+      _db.onversionchange=()=>{try{_db.close()}catch{} _db=null};
+      res(_db);
+    };
+    req.onerror=()=>rej(req.error||new Error('IndexedDB open failed'));
+    // Never spin forever — blocked upgrade must surface so UI can recover
+    req.onblocked=()=>{
+      console.warn('IndexedDB open blocked (close other tabs)');
+      setTimeout(()=>{
+        if(_db){ res(_db); return; }
+        rej(new Error('Database is blocked by another tab. Close other PocketCards tabs and reload.'));
+      },2000);
+    };
+  });
+}
+
+async function dbPut(store,rec){
+  if(!rec||rec.id==null||rec.id==='') throw new Error('dbPut requires record.id');
+  const db=await openDB();
+  return new Promise((res,rej)=>{
+    const t=db.transaction(store,'readwrite');
+    const payload={...rec,updatedAt:now(),createdAt:rec.createdAt||now()};
+    const r=t.objectStore(store).put(payload);
+    t.oncomplete=()=>res(rec);
+    t.onerror=()=>rej(t.error||r.error);
+    r.onerror=()=>rej(r.error);
+  });
+}
+
+async function dbGet(store,id){
+  if(id==null||id==='') return null;
+  const db=await openDB();
+  return new Promise((res,rej)=>{
+    const r=db.transaction(store,'readonly').objectStore(store).get(id);
+    r.onsuccess=()=>res(r.result||null);
+    r.onerror=()=>rej(r.error);
+  });
+}
+
+async function dbAll(store){
+  const db=await openDB();
+  return new Promise((res,rej)=>{
+    const r=db.transaction(store,'readonly').objectStore(store).getAll();
+    r.onsuccess=()=>res(r.result||[]);
+    r.onerror=()=>rej(r.error);
+  });
+}
+
+async function dbBy(store,idx,val){
+  if(val==null) return [];
+  const db=await openDB();
+  return new Promise((res,rej)=>{
+    const os=db.transaction(store,'readonly').objectStore(store);
+    if(!os.indexNames.contains(idx)){
+      const r=os.getAll();
+      r.onsuccess=()=>res((r.result||[]).filter(x=>x&&x[idx]===val));
+      r.onerror=()=>rej(r.error);
+      return;
+    }
+    const r=os.index(idx).getAll(val);
+    r.onsuccess=()=>res(r.result||[]);
+    r.onerror=()=>rej(r.error);
+  });
+}
+
+async function dbDel(store,id){
+  const rec=await dbGet(store,id);
+  if(rec){
+    await dbPut('bin',{id:'bin_'+uid('b'),store,record:rec,deletedAt:now(),label:(rec.title||rec.label||rec.name||rec.code||store)+'',kind:store});
+  }
+  const db=await openDB();
+  return new Promise((res,rej)=>{
+    const t=db.transaction(store,'readwrite');
+    t.objectStore(store).delete(id);
+    t.oncomplete=()=>res();
+    t.onerror=()=>rej(t.error);
+  });
+}
+
+async function hardDel(store,id){
+  const db=await openDB();
+  return new Promise((res,rej)=>{
+    const t=db.transaction(store,'readwrite');
+    t.objectStore(store).delete(id);
+    t.oncomplete=()=>res();
+    t.onerror=()=>rej(t.error);
+  });
+}
+
+async function restoreBin(binId){
+  const item=await dbGet('bin',binId);
+  if(!item||!item.record)return;
+  await dbPut(item.store,item.record);
+  await hardDel('bin',binId);
+}
+
+async function emptyBin(){
+  const all=await dbAll('bin');
+  for(const b of all) await hardDel('bin',b.id);
+}
+
+async function dbClearAll(){
+  const db=await openDB();
+  const names=[...db.objectStoreNames];
+  return new Promise((res,rej)=>{
+    const t=db.transaction(names,'readwrite');
+    names.forEach(n=>t.objectStore(n).clear());
+    t.oncomplete=()=>res();
+    t.onerror=()=>rej(t.error);
+  });
+}
+
+// Atomic multi-store write. Either every record lands or nothing does: a single
+// IndexedDB transaction commits as one unit, so a bad record aborts the whole
+// restore instead of leaving a half-imported workspace behind.
+function dbAtomicRestore({clear=false,writes=[]}={}){
+  return openDB().then(db=>new Promise((res,rej)=>{
+    const names=[...db.objectStoreNames];
+    let tx;
+    try{tx=db.transaction(names,'readwrite')}catch(err){rej(err);return}
+    let abortErr=null;
+    tx.oncomplete=()=>res();
+    tx.onerror=()=>rej(abortErr||tx.error||new Error('Restore transaction failed'));
+    tx.onabort=()=>rej(abortErr||tx.error||new Error('Restore aborted'));
+    try{
+      if(clear)names.forEach(n=>tx.objectStore(n).clear());
+      for(const w of writes){
+        const rec={...w.rec,updatedAt:now(),createdAt:w.rec.createdAt||now()};
+        tx.objectStore(w.store).put(rec);
       }
-    });
-  };
-  r.onsuccess=()=>{_db=r.result;_db.onversionchange=()=>{_db.close();_db=null};res(_db)};
-  r.onerror=()=>rej(r.error);
-  r.onblocked=()=>{setTimeout(()=>{_db=null;openDB().then(res,rej)},250)};
-})}
-async function dbPut(store,rec){const db=await openDB();return new Promise((res,rej)=>{const t=db.transaction(store,'readwrite');t.objectStore(store).put({...rec,updatedAt:now(),createdAt:rec.createdAt||now()});t.oncomplete=()=>res(rec);t.onerror=()=>rej(t.error)})}
-async function dbGet(store,id){const db=await openDB();return new Promise((res,rej)=>{const r=db.transaction(store,'readonly').objectStore(store).get(id);r.onsuccess=()=>res(r.result||null);r.onerror=()=>rej(r.error)})}
-async function dbAll(store){const db=await openDB();return new Promise((res,rej)=>{const r=db.transaction(store,'readonly').objectStore(store).getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>rej(r.error)})}
-async function dbBy(store,idx,val){const db=await openDB();return new Promise((res,rej)=>{const r=db.transaction(store,'readonly').objectStore(store).index(idx).getAll(val);r.onsuccess=()=>res(r.result||[]);r.onerror=()=>rej(r.error)})}
-async function dbDel(store,id){const rec=await dbGet(store,id);if(rec){await dbPut('bin',{id:'bin_'+uid('b'),store,record:rec,deletedAt:now(),label:(rec.title||rec.label||rec.name||rec.code||store)+'',kind:store})}const db=await openDB();return new Promise((res,rej)=>{const t=db.transaction(store,'readwrite');t.objectStore(store).delete(id);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
-async function hardDel(store,id){const db=await openDB();return new Promise((res,rej)=>{const t=db.transaction(store,'readwrite');t.objectStore(store).delete(id);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
-async function restoreBin(binId){const item=await dbGet('bin',binId);if(!item||!item.record)return;await dbPut(item.store,item.record);await hardDel('bin',binId)}
-async function emptyBin(){const all=await dbAll('bin');for(const b of all)await hardDel('bin',b.id)}
-async function dbClearAll(){const db=await openDB();const names=[...db.objectStoreNames];return new Promise((res,rej)=>{const t=db.transaction(names,'readwrite');names.forEach(n=>t.objectStore(n).clear());t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
+    }catch(err){
+      // e.g. missing key, non-cloneable value — abort so nothing is committed
+      abortErr=err;
+      try{tx.abort()}catch{}
+    }
+  }));
+}
 
 const defaultMilestones=()=>{
   const stages=S?.settings?.defaultMilestoneStages?.length?S.settings.defaultMilestoneStages:['Engagement','Planning','Fieldwork','Reporting'];
@@ -1365,7 +1503,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:1,minor:28,build:'20261214.100'};
+const APP_VER={significant:6,major:1,minor:34,build:'20261214.106'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -1526,7 +1664,7 @@ async function syncWalkTodoToTask(node,td){
   await dbPut('nodes',node);await refreshWorkspaceData();return task;
 }
 async function syncTaskToWalkTodos(task){
-  if(!task)return;
+  if(!task||!task.projectId)return;
   const nodes=await dbBy('nodes','projectId',task.projectId);let changed=false;
   for(const node of nodes){
     if(!Array.isArray(node.todos))continue;let nc=false;
@@ -1614,7 +1752,9 @@ async function showReminderPanel(force){
   bar.querySelectorAll('[data-rem-jump]').forEach(el=>el.onclick=async()=>{const t=allTasks.find(x=>x.id===el.dataset.remJump);bar.classList.remove('show');if(t)await jumpToAction(t)});
   bar.querySelectorAll('[data-done]').forEach(b=>b.onclick=async()=>{await toggleTaskComplete(b.dataset.done,true);await showReminderPanel(true);if(S.module==='workspace')renderWorkspace();toast('Completed')});
   bar.querySelectorAll('[data-delay]').forEach(b=>b.onclick=async()=>{const t=allTasks.find(x=>x.id===b.dataset.delay);if(!t)return;const cur=t.fields?.dueDate||now().slice(0,10);const d=new Date(cur.slice(0,10)+'T12:00:00');d.setDate(d.getDate()+3);t.fields={...t.fields,dueDate:d.toISOString().slice(0,10),modified:now().replace('T',' ').slice(0,16)};await dbPut('tasks',t);await syncTaskToWalkTodos(t);await refreshWorkspaceData();await showReminderPanel(true);if(S.module==='workspace')renderWorkspace();toast('Delayed +3 days')});
-/* Controlled app update banner */
+}
+
+/* Controlled app update banner — top-level (must not live inside showReminderPanel) */
 let _updApplying=false;
 function showUpdateBanner(force){
   const bar=document.getElementById('upd-bar');if(!bar)return;
@@ -1687,7 +1827,6 @@ async function checkForAppUpdate(quiet){
   }catch(err){console.warn('checkForAppUpdate',err)}
 }
 
-}
 async function blobToDataUrl(blob){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(blob)})}
 function dataUrlToBlob(dataUrl){const[head,b64str]=dataUrl.split(',');const mime=(head.match(/:(.*?);/)||[])[1]||'application/octet-stream';const bin=atob(b64str);const arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);return new Blob([arr],{type:mime})}
 async function buildBackupPayload(scope='all',targetId=null){
@@ -1791,20 +1930,72 @@ async function openBackupModal(defaultProjId='',defaultFlowId=''){
   m.querySelector('#bk-enc').onchange=e=>{m.querySelector('#bk-pin-wrap').style.display=e.target.checked?'block':'none'};
 }
 async function exportBackupNow(){openBackupModal()}
-async function applyImportedData(data,{wipeBeforeImport=false}={}){
-  if(wipeBeforeImport)await dbClearAll();
-  for(const k of['projects','tasks','diagrams','nodes','edges','layers','notes','snapshots']){for(const row of data[k]||[])await dbPut(k,row)}
-  for(const a of data.attachments||[]){await dbPut('attachments',{...a,blob:a.blobData?dataUrlToBlob(a.blobData):undefined,blobData:undefined})}
-  if(data.tags&&data.scope!=='flow'){
-    if(data.scope==='project'){await loadTags();for(const tg of data.tags){if(!S.tags.some(x=>x.name===tg.name))S.tags.push(tg)}await saveTags()}
-    else await dbPut('kv',{id:'tags',list:data.tags});
+const IMPORT_STORES=['projects','tasks','diagrams','nodes','edges','layers','notes','snapshots','attachments'];
+
+// Validate and normalise a backup into a write plan WITHOUT touching the database.
+// Returns {errors, writes}. A non-empty errors array means the import must be refused.
+function buildImportPlan(data){
+  const errors=[],writes=[];
+  if(!data||typeof data!=='object'||Array.isArray(data)){
+    return{errors:['Backup root is not an object'],writes:[]};
   }
-  if(data.settings&&data.scope!=='project'&&data.scope!=='flow')await dbPut('kv',{...data.settings,id:'settings',onboarded:true});
+  for(const k of IMPORT_STORES){
+    const rows=data[k];
+    if(rows==null)continue;
+    if(!Array.isArray(rows)){errors.push(`"${k}" is not an array`);continue}
+    rows.forEach((row,i)=>{
+      if(!row||typeof row!=='object'||Array.isArray(row)){errors.push(`"${k}"[${i}] is not an object`);return}
+      let rec=row;
+      if(rec.id==null||rec.id==='')rec={...rec,id:uid(k.slice(0,3))};
+      if(k==='attachments'){
+        try{rec={...rec,blob:rec.blobData?dataUrlToBlob(rec.blobData):undefined,blobData:undefined}}
+        catch{errors.push(`"attachments"[${i}] contains an unreadable file payload`);return}
+      }
+      writes.push({store:k,rec});
+    });
+  }
+  if(data.tags&&data.scope!=='flow'&&data.scope!=='project'){
+    if(Array.isArray(data.tags))writes.push({store:'kv',rec:{id:'tags',list:data.tags}});
+    else errors.push('"tags" is not an array');
+  }
+  if(data.settings&&data.scope!=='project'&&data.scope!=='flow'){
+    if(typeof data.settings==='object')writes.push({store:'kv',rec:{...data.settings,id:'settings',onboarded:true}});
+    else errors.push('"settings" is not an object');
+  }
+  return{errors,writes};
+}
+
+async function applyImportedData(data,{wipeBeforeImport=false}={}){
+  const{errors,writes}=buildImportPlan(data);
+  if(errors.length){
+    console.error('import validation',errors);
+    throw new Error('Backup is invalid — '+errors[0]+(errors.length>1?` (+${errors.length-1} more)`:''));
+  }
+  if(!writes.length)throw new Error('Backup contains no restorable data');
+  // A full wipe must not drop the user's profile/settings when the payload has none
+  if(wipeBeforeImport&&!writes.some(w=>w.store==='kv'&&w.rec.id==='settings')){
+    const cur=await dbGet('kv','settings');
+    if(cur)writes.push({store:'kv',rec:cur});
+  }
+  try{
+    await dbAtomicRestore({clear:wipeBeforeImport,writes});
+  }catch(err){
+    console.error('applyImportedData',err);
+    // Transaction aborted → the previous workspace is still intact
+    throw new Error('Restore failed — your existing data was left untouched');
+  }
+  // Post-commit derived state
+  if(data.tags&&data.scope==='project'){
+    await loadTags();
+    for(const tg of data.tags){if(!S.tags.some(x=>x.name===tg.name))S.tags.push(tg)}
+    await saveTags();
+  }
   await migrateNotesToUnifiedTasks();
   await refreshProjects();await refreshWorkspaceData();await refreshFlow();await refreshSnapshots();await loadSettings();
   if(S.module==='settings')renderSettings();
   await render();
   toast(data.scope==='flow'?`Flow "${data.diagramTitle||''}" imported`:(data.scope==='project'?`Project ${data.projectCode||''} imported`:'Backup restored'));
+  return true;
 }
 async function handleImportFile(f,opts={}){
   if(!f)return;
@@ -1823,10 +2014,16 @@ async function handleImportFile(f,opts={}){
           await applyImportedData(dec,opts);
           cl();
           if(opts.onDone)opts.onDone();
-        }catch{modal.querySelector('#imp-err').textContent='Incorrect password / PIN or corrupted backup'}
+        }catch(err){
+          const msg=(err&&err.message)||'';
+          // Distinguish "wrong password" from "the backup itself is malformed"
+          modal.querySelector('#imp-err').textContent=/^(Backup is invalid|Restore failed|Backup contains no restorable data)/.test(msg)
+            ? msg
+            : 'Incorrect password / PIN or corrupted backup';
+        }
       }});
       const pinInp=modalEl?.querySelector('#imp-pin');
-      if(pinInp){setTimeout(()=>pinInp.focus(),40);pinInp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();modalEl.querySelector('#m-save')?.click()}}}
+      if(pinInp){setTimeout(()=>pinInp.focus(),40);pinInp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();modalEl.querySelector('#ms')?.click()}}}
       return;
     }
     await applyImportedData(parsed,opts);
@@ -1893,8 +2090,11 @@ async function refreshProjects(){
   if(S.wsProj&&S.wsProj!=='all'&&S.wsProj!=='projects'&&S.wsProj!=='none'&&!S.projects.some(p=>p.id===S.wsProj))S.wsProj='all';
 }
 async function refreshWorkspaceData(){
-  S.allTasks=await dbAll('tasks');S.allNodes=await dbAll('nodes');
-  const atts=await dbAll('attachments');const cnts={};for(const a of atts){cnts[a.noteId]=(cnts[a.noteId]||0)+1}S.attCounts=cnts;
+  S.allTasks=await dbAll('tasks');
+  S.allNodes=await dbAll('nodes');
+  const atts=await dbAll('attachments');
+  const cnts={};for(const a of atts){cnts[a.noteId]=(cnts[a.noteId]||0)+1}
+  S.attCounts=cnts;
   S.binCount=(await dbAll('bin')).length;
   S.tasks=S.project?S.allTasks.filter(t=>t.projectId===S.project.id):S.allTasks;
 }
@@ -3867,13 +4067,17 @@ async function renderDetailPane(host){
   ed.innerHTML=task.richHtml||(task.fields?.notes?`<p>${esc(task.fields.notes)}</p>`:'');
   if(mdEd)mdEd.value=task.noteMode==='md'?(task.mdText??htmlToMarkdown(ed)):(task.mdText??'');
   const updWc=()=>{const txt=((task.noteMode==='md'?mdEd?.value:ed.innerText)||'').trim();host.querySelector('#dt-wc').textContent=(txt?txt.split(/\s+/).length:0)+' words'};updWc();
-  const setSaveSt=(state)=>{const el=host.querySelector('#dt-save-st');if(!el)return;el.className='save-st '+state;el.textContent=state==='saving'?'Saving…':'✓ Saved'};
+  const setSaveSt=(state)=>{const el=host.querySelector('#dt-save-st');if(!el)return;el.className='save-st '+(state==='error'?'error':state);el.textContent=state==='saving'?'Saving…':(state==='error'?'⚠ Not saved':'✓ Saved')};
   S.noteHist=S.noteHist||{};
   if(!S.noteHist[task.id])S.noteHist[task.id]={undo:[serializeNoteEditor(ed)],redo:[]};
   const nHist=S.noteHist[task.id];
   const pushNoteHist=()=>{const snap=serializeNoteEditor(ed);if(nHist.undo[nHist.undo.length-1]!==snap){nHist.undo.push(snap);if(nHist.undo.length>50)nHist.undo.shift();nHist.redo=[]}};
+  let _savingTask=false;
   const saveTask=async(rerender=false)=>{
+    if(_savingTask)return;
+    _savingTask=true;
     setSaveSt('saving');
+    try{
     task.title=q('#dt-title').value.trim()||task.title;const _pid=host.querySelector('#dt-proj').value;task.projectId=_pid||null;
     if(task.noteMode==='md'&&mdEd){task.mdText=mdEd.value;task.richHtml=markdownToHtml(mdEd.value)}
     else{task.richHtml=serializeNoteEditor(ed);task.mdText=htmlToMarkdown(ed)}
@@ -3882,8 +4086,27 @@ async function renderDetailPane(host){
     await dbPut('tasks',task);await syncTaskToWalkTodos(task);await refreshWorkspaceData();
     setSaveSt('saved');
     if(rerender){renderWorkspace();if(isFs&&document.body.contains(host))renderDetailPane(host)}else paintHubListRows(document.querySelector('#sl-rows-host'));
+    }catch(err){
+      console.error('saveTask',err);
+      // Never claim success on failure — the user must know their edit is not on disk
+      setSaveSt('error');
+      toast('Save failed: '+(err&&err.message?err.message:err));
+    }finally{
+      _savingTask=false;
+    }
   };
-  let tm=null;const sched=()=>{setSaveSt('saving');if(task.noteMode!=='md')pushNoteHist();updWc();clearTimeout(tm);tm=setTimeout(()=>saveTask(false),400)};
+  // Undo snapshots are taken on a short idle instead of on every keystroke:
+  // serializeNoteEditor() deep-clones the whole editor, which is O(document) per key.
+  let tm=null,histTm=null;
+  const flushHist=()=>{
+    if(histTm){clearTimeout(histTm);histTm=null}
+    if(task.noteMode!=='md')pushNoteHist();
+  };
+  const sched=()=>{
+    setSaveSt('saving');
+    if(task.noteMode!=='md'){clearTimeout(histTm);histTm=setTimeout(()=>{histTm=null;pushNoteHist()},700)}
+    updWc();clearTimeout(tm);tm=setTimeout(()=>saveTask(false),400);
+  };
   mdEd?.addEventListener('input',sched);
   const wireInline=()=>{
     ed.querySelectorAll('.note-task').forEach(el=>{const cb=el.querySelector('input');if(!cb||cb._w)return;cb._w=true;cb.onchange=()=>{el.classList.toggle('done',cb.checked);sched()}});
@@ -3894,8 +4117,8 @@ async function renderDetailPane(host){
     wireNoteTimelines(ed,sched);
     enhanceNoteTables(ed,sched);
   };
-  const doNoteUndo=()=>{if(nHist.undo.length<=1){toast('Nothing to undo');return}nHist.redo.push(nHist.undo.pop());ed.innerHTML=nHist.undo[nHist.undo.length-1];wireInline();updWc();saveTask(false);ed.focus()};
-  const doNoteRedo=()=>{if(!nHist.redo.length){toast('Nothing to redo');return}const next=nHist.redo.pop();nHist.undo.push(next);ed.innerHTML=next;wireInline();updWc();saveTask(false);ed.focus()};
+  const doNoteUndo=()=>{flushHist();if(nHist.undo.length<=1){toast('Nothing to undo');return}nHist.redo.push(nHist.undo.pop());ed.innerHTML=nHist.undo[nHist.undo.length-1];wireInline();updWc();saveTask(false);ed.focus()};
+  const doNoteRedo=()=>{if(histTm){clearTimeout(histTm);histTm=null}if(!nHist.redo.length){toast('Nothing to redo');return}const next=nHist.redo.pop();nHist.undo.push(next);ed.innerHTML=next;wireInline();updWc();saveTask(false);ed.focus()};
   ed.addEventListener('keydown',e=>{
     if((e.ctrlKey||e.metaKey)&&!e.altKey){
       const k=e.key.toLowerCase();
@@ -4428,11 +4651,14 @@ function enhanceNoteDatabaseBlocks(ed,sched){
   ed.querySelectorAll('.note-db-block').forEach(block=>{
     // Always re-wire after HTML restore (undo/redo / re-open). Clear prior flag on fresh nodes only.
     if(block._ndbWired)return;block._ndbWired=true;
-    // Stop editor-level handlers from treating DB interactions as typing
+    // Isolate the block from editor-level handlers (autosave, slash menu, undo).
+    // MUST be bubble phase: a capture-phase stopPropagation on this ancestor would
+    // swallow the event before it ever reaches the block's own inputs/buttons, so
+    // cell editing, + Row, view tabs and column menus would never fire.
     if(!block._ndbStop){
       block._ndbStop=true;
-      ['mousedown','click','keydown','keyup','keypress','input','paste','drop'].forEach(ev=>{
-        block.addEventListener(ev,e=>{e.stopPropagation()},true);
+      ['mousedown','click','dblclick','keydown','keyup','keypress','input','beforeinput','paste','cut','drop'].forEach(ev=>{
+        block.addEventListener(ev,e=>{e.stopPropagation()},false);
       });
     }
     let state;
@@ -4709,7 +4935,8 @@ function enhanceNoteDatabaseBlocks(ed,sched){
           if(first){first.focus();first.select?.()}
         });
       };
-      block.querySelector('[data-ndb-addrow]').onclick=()=>addRow();
+      const addRowBtn=block.querySelector('[data-ndb-addrow]');
+      if(addRowBtn)addRowBtn.onclick=()=>addRow();
       block.querySelectorAll('[data-ndb-addrow-status]').forEach(b=>{
         b.onclick=()=>{
           const preset={};
@@ -4719,7 +4946,8 @@ function enhanceNoteDatabaseBlocks(ed,sched){
       });
 
       // Add / edit column
-      block.querySelector('[data-ndb-addcol]').onclick=e=>{
+      const addColBtn=block.querySelector('[data-ndb-addcol]');
+      if(addColBtn)addColBtn.onclick=e=>{
         e.preventDefault();e.stopPropagation();
         openColEditor({id:uid('c'),name:'',type:'text'},e.currentTarget,true);
       };
@@ -4732,7 +4960,8 @@ function enhanceNoteDatabaseBlocks(ed,sched){
       });
 
       // Export CSV
-      block.querySelector('[data-ndb-csv]').onclick=()=>{
+      const csvBtn=block.querySelector('[data-ndb-csv]');
+      if(csvBtn)csvBtn.onclick=()=>{
         const all=filteredRows();
         const csv=[state.cols.map(c=>`"${String(c.name).replace(/"/g,'""')}"`).join(','),
           ...all.map(r=>state.cols.map(c=>{
@@ -4743,7 +4972,8 @@ function enhanceNoteDatabaseBlocks(ed,sched){
         const a=document.createElement('a');a.href=u;a.download=(state.title||'database').replace(/[^\w\-]+/g,'_')+'.csv';a.click();
         setTimeout(()=>URL.revokeObjectURL(u),1200);toast('CSV exported');
       };
-      block.querySelector('[data-ndb-ods]').onclick=()=>{
+      const odsBtn=block.querySelector('[data-ndb-ods]');
+      if(odsBtn)odsBtn.onclick=()=>{
         const all=filteredRows();
         const tbl=document.createElement('table');
         tbl.innerHTML=`<thead><tr>${state.cols.map(c=>`<th>${esc(c.name)}</th>`).join('')}</tr></thead>
@@ -7821,9 +8051,12 @@ async function renderDashboard(){
     pop.querySelector('#da-new-flow').onclick=async()=>{pop.hidden=true;S.module='flows';await saveUI();render()};
     pop.querySelector('#da-new-note').onclick=async()=>{
       pop.hidden=true;
-      const t={id:uid('task'),projectId:null,title:'Untitled Note',author:S.settings.name||'User',isNote:true,richHtml:'',comments:[],fields:{status:'01. Todo',dueDate:'',tags:'',owner:'',priority:'',recurrence:'',notes:'',modified:now().replace('T',' ').slice(0,16)},createdAt:now(),updatedAt:now()};
-      await dbPut('tasks',t);await refreshWorkspaceData();
-      S.module='workspace';S.activeId=t.id;S.wsView='all';await saveUI();render();toast('Note created');
+      try{
+        await quickCreateNote({title:'Untitled note',standalone:true,open:true});
+      }catch(err){
+        console.error(err);
+        toast('Could not create note: '+(err&&err.message?err.message:err));
+      }
     };
     pop.querySelector('#da-new-proj').onclick=()=>{pop.hidden=true;openNewProjectCenterModal()};
   });
@@ -7979,33 +8212,48 @@ async function render(){
   else renderSettings();
 }
 async function bootApp(){
-  await ensureSeed();await migrateNotesToUnifiedTasks();await loadSettings();await loadTags();await loadUI();
-  // Unlock mid-session → previous working page; otherwise use launch page preference
-  if(S._resumeModule){
-    S.module=S._resumeModule;S._resumeModule=null;
-  }else{
-    const lm=S.settings.launchModule||'dashboard';
-    if(['dashboard','workspace','flows'].includes(lm))S.module=lm;
-  }
-  await saveUI();
-  await refreshProjects();await refreshWorkspaceData();await refreshFlow();await refreshSnapshots();
-  S._booted=true;S.unlocked=true;
-  await render();
-  setTimeout(()=>showReminderPanel(false),600);
-  setTimeout(async()=>{
-    if(S.settings.applyUpdateOnNextStart && 'serviceWorker' in navigator){
-      try{
-        const reg=await navigator.serviceWorker.getRegistration();
-        if(reg?.waiting){
-          S.settings.applyUpdateOnNextStart=false;
-          await saveSettings({applyUpdateOnNextStart:false});
-          applyUpdateNow();
-          return;
-        }
-      }catch{}
+  try{
+    await openDB();
+    await ensureSeed();
+    await migrateNotesToUnifiedTasks();
+    await loadSettings();
+    await loadTags();
+    await loadUI();
+    // Unlock mid-session → previous working page; otherwise use launch page preference
+    if(S._resumeModule){
+      S.module=S._resumeModule;S._resumeModule=null;
+    }else{
+      const lm=S.settings.launchModule||'dashboard';
+      if(['dashboard','workspace','flows'].includes(lm))S.module=lm;
     }
-    checkForAppUpdate(true);
-  },1800);
+    await saveUI();
+    await refreshProjects();
+    await refreshWorkspaceData();
+    await refreshFlow();
+    await refreshSnapshots();
+    S._booted=true;S.unlocked=true;
+    await render();
+    setTimeout(()=>showReminderPanel(false),600);
+    setTimeout(async()=>{
+      if(S.settings.applyUpdateOnNextStart && 'serviceWorker' in navigator){
+        try{
+          const reg=await navigator.serviceWorker.getRegistration();
+          if(reg?.waiting){
+            S.settings.applyUpdateOnNextStart=false;
+            await saveSettings({applyUpdateOnNextStart:false});
+            applyUpdateNow();
+            return;
+          }
+        }catch{}
+      }
+      checkForAppUpdate(true);
+    },1800);
+  }catch(err){
+    console.error('bootApp failed',err);
+    toast('Storage failed to load: '+(err&&err.message?err.message:err));
+    // Still try to paint a shell so the user is not stuck on a blank page
+    try{ S._booted=true; S.unlocked=true; await render(); }catch(e2){ console.error(e2); }
+  }
 }
 async function resumeAfterUnlock(){
   // Mid-session unlock: keep data in memory, restore previous module only
@@ -8017,11 +8265,21 @@ async function resumeAfterUnlock(){
   await render();
 }
 async function main(){
-  await openDB();await loadSettings();
-  const projs=await dbAll('projects');
-  if(!S.settings.onboarded&&!projs.length){showOnboardingWizard();return}
-  if(!S.settings.onboarded&&projs.length){S.settings.onboarded=true;await saveSettings({onboarded:true})}
-  if(S.settings.pinHash)showLock('enter');else{S.unlocked=true;await bootApp()}
+  try{
+    if(!window.indexedDB){
+      toast('IndexedDB is not available in this browser');
+      return;
+    }
+    await openDB();
+    await loadSettings();
+    const projs=await dbAll('projects');
+    if(!S.settings.onboarded&&!projs.length){showOnboardingWizard();return}
+    if(!S.settings.onboarded&&projs.length){S.settings.onboarded=true;await saveSettings({onboarded:true})}
+    if(S.settings.pinHash)showLock('enter');else{S.unlocked=true;await bootApp()}
+  }catch(err){
+    console.error('main failed',err);
+    toast('Cannot open local database: '+(err&&err.message?err.message:err));
+  }
 }
 const isStandalonePwa=()=>window.matchMedia?.('(display-mode: standalone)').matches||window.matchMedia?.('(display-mode: window-controls-overlay)').matches||window.navigator.standalone===true;
 let _deferredPrompt=null;
@@ -8041,19 +8299,23 @@ if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname
   });
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
-      // Do not auto-check here (settings may not be loaded yet).
-      // checkForAppUpdate() is called from bootApp after settings load.
+      // Prefer a waiting worker to activate so we are not stuck on a frozen cache.
+      if(reg.waiting){ try{ reg.waiting.postMessage({type:'SKIP_WAITING'}); }catch{} }
       reg.addEventListener('updatefound',()=>{
         const nw=reg.installing;
         if(!nw)return;
         nw.addEventListener('statechange',()=>{
-          if(nw.state==='installed'&&navigator.serviceWorker.controller){
-            const p=(S.settings&&S.settings.updatePolicy)||'prompt';
-            // Only Prompt shows the banner automatically; Manual and Stay stay silent
-            if(p==='prompt')showUpdateBanner(false);
+          if(nw.state==='installed'){
+            // New SW ready — activate immediately for reliability of bugfix deploys
+            try{ nw.postMessage({type:'SKIP_WAITING'}); }catch{}
+            if(navigator.serviceWorker.controller){
+              const p=(S.settings&&S.settings.updatePolicy)||'prompt';
+              if(p==='prompt' && typeof showUpdateBanner==='function') showUpdateBanner(false);
+            }
           }
         });
       });
+      try{ reg.update(); }catch{}
     }).catch(()=>{});
   });
 }
