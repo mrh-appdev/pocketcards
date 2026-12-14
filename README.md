@@ -1,6 +1,6 @@
-# PocketCards — Hubs & Flows (v6.1.25)
+# PocketCards — Hubs & Flows (v6.2.0)
 
-**PocketCards** (formerly PocketScope) is a local-first, offline-ready **Progressive Web App (PWA)**. It unifies **Actions & Notes (Hubs)**, **Process Walkthrough Diagrams (Flows)**, **IndexedDB storage**, and **AES-256-GCM encrypted backups** into a single Material 3 workspace.
+**PocketCards** (formerly PocketScope) is a local-first, offline-ready **Progressive Web App (PWA)** built with zero external or commercial libraries. It unifies **Actions & Notes (Hubs)**, **Process Walkthrough Diagrams (Flows)**, **IndexedDB storage**, and **AES-256-GCM encrypted backups** into a single Paper / Ink / Brand workspace (AA-first design system).
 
 ---
 
@@ -54,6 +54,9 @@ pocketcards-pwa/
 ├── CHANGELOG.md            # Full version history
 ├── FEATURE_IDEAS_LOG.md    # Ideas & feature discussion log
 ├── flow-example.md         # Sample Markdown flow for import
+├── tests/                  # Playwright regression suites (dev only)
+├── scripts/preflight.sh    # Release/pattern checks
+├── docs/                   # Review standards, process, defect report
 └── icons/
     ├── icon.svg            # App icon (SVG source) — soft pocket with cards & process-flow motif
     ├── icon-192.png        # 192×192 PWA icon
@@ -87,6 +90,31 @@ Then open `http://127.0.0.1:4173` in a modern browser. To install as a desktop/m
 | `?` | Show Keyboard Shortcuts modal |
 
 ---
+
+## Testing
+
+The app has **no build step**, but it does have regression tests. They run against a real Chromium with real IndexedDB, because the defects this project has actually shipped were event-wiring bugs — invisible to mocked or function-level tests.
+
+```bash
+npm install          # devDependency: @playwright/test (never bundled)
+npx playwright install chromium
+npm test             # 22 tests: database block, restore atomicity, encrypted backup round-trip
+npm run test:db      # database block only
+npm run preflight    # version lock-step, banned patterns, CDN/debug checks
+```
+
+| Suite | Guards |
+|---|---|
+| `tests/db-block.spec.js` | The `/database` block: cell editing, rows, columns, views, sort, filter, export, reload persistence, undo |
+| `tests/restore.spec.js` | Restore fails closed — malformed, truncated, empty and mid-write-failing backups never destroy the workspace |
+| `tests/backup-roundtrip.spec.js` | Encrypted export → wipe → import returns the workspace intact |
+
+## Code Review & Engineering Process
+
+- **[Code Review Standards](docs/CODE_REVIEW_STANDARDS.md)** — severity taxonomy (🔴/🟡/💭), the seven-pass checklist, and twelve project-specific rules (event isolation in rich-text regions, escaping, single write path, release lock-step, crypto threat models).
+- **[Code Review Process](docs/CODE_REVIEW_PROCESS.md)** — roles, PR sizing caps, lifecycle, reviewer SLAs, severity→merge policy, hotfix path, metrics, and the 22-row regression smoke matrix.
+- **[Defect Report — Notes Database](docs/DEFECT_REPORT_NOTES_DATABASE.md)** — root-cause analysis of the v6.1.34 fix, with the verification matrix.
+- **[PR Template](.github/pull_request_template.md)** — enforces the data-impact statement and self-review gate.
 
 ## Standards & Compliance
 - **100% Standard Web Platform**: Valid HTML5, CSS3, and ES2022+ JavaScript.
