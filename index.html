@@ -1158,7 +1158,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:1,minor:3,build:'20261213.23'};
+const APP_VER={significant:6,major:1,minor:4,build:'20261214.08'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -5182,7 +5182,7 @@ function flowElThumb(kind){
   return m[kind]||m.step;
 }
 function renderFlows(){
-  if(isMobile()&&!flow._mobileDefaulted){flow.mode='pan';flow._mobileDefaulted=true}
+  if(isMobile()&&!flow._mobileDefaulted){flow.mode='pan';flow.hideChrome=true;flow._mobileDefaulted=true}
 
   ensureGlobalListeners();const root=document.getElementById('pane-flows');
   if(!S.project){root.innerHTML='<div style="padding:40px;text-align:center;color:var(--text2)">No project selected. <button type="button" class="btn btn-p btn-sm" id="fl-mk-proj">Create Project</button></div>';root.querySelector('#fl-mk-proj')?.addEventListener('click',openProjectManager);return}
