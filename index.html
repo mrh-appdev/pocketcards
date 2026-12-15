@@ -307,13 +307,6 @@ html[data-theme="dark"] .dash-metric .m-ico,html[data-theme="dark"] .dash-metric
 }
 
 
-.dash-side-recent{display:flex;flex-direction:column;gap:4px;padding:0 4px 8px}
-.dash-side-recent-item{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;padding:8px 10px;border:none;border-radius:10px;background:transparent;cursor:pointer;color:var(--text)}
-.dash-side-recent-item:hover{background:var(--hover)}
-.dash-side-recent-item .dsr-title{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.dash-side-recent-item .dsr-meta{font-size:10.5px;color:var(--text3);font-family:var(--font-mono)}
-.dash-side-recent-empty{font-size:12px;color:var(--text3);padding:6px 10px}
-.dash-recent-grid{display:flex;flex-direction:column;gap:8px}
 .dash-side #dash-add-btn{box-shadow:var(--md-elev-1)}
 
 /* ===== Dashboard v2 — handoff desk ===== */
@@ -457,7 +450,7 @@ html[data-theme="dark"] .dash-metric .m-ico,html[data-theme="dark"] .dash-metric
 }
 .dash-side{padding-top:14px}
 .dash-side #dash-add-btn{font-weight:650;letter-spacing:-.01em}
-.dash-ho-item,.dash-signal-chip,.dash-attn-proj,.dash-side-recent-item{
+.dash-ho-item,.dash-signal-chip,.dash-attn-proj{
   -webkit-tap-highlight-color:transparent;
 }
 .dash-next .btn-p,.dash-ho-actions .btn-p{font-weight:650}
@@ -1898,7 +1891,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:2,minor:17,build:'20261215.230'};
+const APP_VER={significant:6,major:2,minor:18,build:'20261215.245'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -8500,21 +8493,13 @@ async function renderDashboard(){
   const summaryLine=bits.length?bits.join(' · ')+'.':(openN?openN+' open actions.':'You are clear for this week.');
 
   const unfollowed=typeof countUnfollowedCaptures==='function'?countUnfollowedCaptures():0;
-  const recentSide=[...openTasks].sort(sortByTouch).slice(0,8);
 
   const sideHtml=`<button type="button" class="btn btn-p btn-sm" id="dash-add-btn" style="width:100%;margin-bottom:10px;min-height:36px">${ico('plus',14)} New</button>
     <div class="dash-side-title">Navigate</div>
     <button type="button" class="dash-nav-item ${(S.dashSection||'handoff')==='handoff'||(S.dashSection||'')==='focus'?'on':''}" data-ds="handoff">${ico('bell',15)} Handoff <span class="cnt">${handoffShow.length}</span></button>
     <button type="button" class="dash-nav-item ${S.dashSection==='projects'?'on':''}" data-ds="projects">${ico('hub',15)} Projects <span class="cnt">${attnShow.length||projects.length}</span></button>
     <button type="button" class="dash-nav-item ${S.dashSection==='calendar'?'on':''}" data-ds="calendar">${ico('cal',15)} This week</button>
-    <button type="button" class="dash-nav-item ${S.dashSection==='recent'?'on':''}" data-ds="recent">${ico('clock',15)} Recent <span class="cnt">${recentSide.length}</span></button>
-    <div class="dash-side-title" style="margin-top:10px">Recently touched</div>
-    <div class="dash-side-recent">
-      ${recentSide.length?recentSide.map(t=>`<button type="button" class="dash-side-recent-item" data-jump="${t.id}" title="${esc(t.title||'Untitled')}">
-        <span class="dsr-title">${esc(t.title||'Untitled')}</span>
-        <span class="dsr-meta">${esc(relTime(t.updatedAt||t.fields?.modified))}</span>
-      </button>`).join(''):'<div class="dash-side-recent-empty">No recent items</div>'}
-    </div>`;
+`;
 
   const handoffHtml=handoffShow.length
     ?handoffShow.map(({task,badge,cls})=>{
@@ -8620,18 +8605,7 @@ async function renderDashboard(){
         </section>
       </div>
 
-      ${band==='desktop'?`<section class="dash-card" id="dash-sec-recent">
-        <div class="dash-card-h">
-          <h3>Recently touched</h3>
-          <span style="font-size:12px;color:var(--text3)">${recentSide.length} items</span>
-        </div>
-        <div class="dash-recent-grid">
-          ${recentSide.length?recentSide.slice(0,6).map(t=>`<button type="button" class="dash-ho-item" data-jump="${t.id}" style="margin:0">
-            <span class="ho-body"><span class="ho-title">${esc(t.title||'Untitled')}</span><span class="ho-meta">${esc(relTime(t.updatedAt||t.fields?.modified))}</span></span>
-            <span class="ho-go">${ico('arrowUpR',14)}</span>
-          </button>`).join(''):'<div class="dash-ho-empty">No recent items yet.</div>'}
-        </div>
-      </section>`:`<div id="dash-sec-recent" hidden></div>`}
+
     </div>
   </div>`;
 
@@ -8715,7 +8689,7 @@ async function renderDashboard(){
     b.addEventListener('click',()=>{
       const key=b.dataset.ds||'handoff';
       S.dashSection=key;
-      const map={handoff:'dash-sec-handoff',projects:'dash-sec-projects',calendar:'dash-sec-calendar',recent:'dash-sec-recent'};
+      const map={handoff:'dash-sec-handoff',projects:'dash-sec-projects',calendar:'dash-sec-calendar'};
       const el=root.querySelector('#'+(map[key]||'dash-sec-handoff'));
       const main=root.querySelector('.dash-main');
       if(main&&el)main.scrollTo({top:Math.max(0,el.offsetTop-12),behavior:'smooth'});
