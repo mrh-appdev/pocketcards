@@ -1987,7 +1987,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:3,minor:9,build:'20261215.660'};
+const APP_VER={significant:6,major:3,minor:10,build:'20261215.700'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -4985,7 +4985,25 @@ async function renderDetailPane(host){
   const q=s=>host.querySelector(s)||(fsSlot?fsSlot.querySelector(s):null);
 
   const ed=host.querySelector('#dt-ed'),mdEd=host.querySelector('#dt-md-ed');
-  /* Destroy previous Tiptap instance if detail pane re-renders */
+  /* Flush live editor into task, then destroy previous Tiptap instance */
+  if(S._noteSaveTm){try{clearTimeout(S._noteSaveTm)}catch(_){} S._noteSaveTm=null}
+  if(S._tipTapNote&&typeof S._tipTapNote.getHTML==='function'){
+    try{
+      const h=S._tipTapNote.getHTML();
+      const j=S._tipTapNote.getJSON();
+      const empty=!h||h==='<p></p>'||h==='';
+      if(!empty&&task&&task.id){
+        task.richHtml=h;
+        task.richJson=j;
+        /* Best-effort persist so re-render cannot lose content */
+        try{dbPut('tasks',task)}catch(_){}
+        if(Array.isArray(S.allTasks)){
+          const ix=S.allTasks.findIndex(x=>x.id===task.id);
+          if(ix>=0)S.allTasks[ix]=task;
+        }
+      }
+    }catch(err){console.warn('flush tip before destroy',err)}
+  }
   if(S._tipTapNote&&typeof S._tipTapNote.destroy==='function'){
     try{S._tipTapNote.destroy()}catch(_){}
     S._tipTapNote=null;
@@ -5126,12 +5144,23 @@ async function renderDetailPane(host){
     task.title=q('#dt-title').value.trim()||task.title;const _pid=host.querySelector('#dt-proj').value;task.projectId=_pid||null;
     if(task.noteMode==='md'&&mdEd){
       task.mdText=mdEd.value;
-      // HTML snapshot only when leaving MD or full re-render is needed
       if(rerender)task.richHtml=markdownToHtml(mdEd.value);
+    }else if(S._tipTapNote){
+      const h=getEditorHtml();
+      const j=getEditorJSON();
+      const empty=!h||h==='<p></p>'||h==='';
+      /* Never wipe existing body if the live editor returned empty (destroyed/unmounted race) */
+      if(empty&&task.richHtml&&task.richHtml!=='<p></p>'&&task.richHtml!==''){
+        console.warn('saveTask skipped empty overwrite for',task.id);
+      }else{
+        task.richHtml=h;
+        task.richJson=j;
+      }
     }else{
-      task.richHtml=getEditorHtml();
-      task.richJson=getEditorJSON();
-      // Skip htmlToMarkdown on every autosave — expensive; refresh when switching modes
+      const h=(ed&&ed.innerHTML)||'';
+      if(!(!h||h==='<p></p>')||!task.richHtml){
+        task.richHtml=h;
+      }
     }
     const plain=((task.noteMode==='md'?mdEd?.value:getEditorText())||'').trim();
     task.fields={...task.fields,priority:task.fields?.priority||'',status:host.querySelector('#dt-status')?.value||task.fields?.status||'',recurrence:task.fields?.recurrence||'',notes:plain,modified:now().replace('T',' ').slice(0,16)};
@@ -5171,7 +5200,7 @@ async function renderDetailPane(host){
     if(task.noteMode!=='md'&&!S._tipTapNote){clearTimeout(histTm);histTm=setTimeout(()=>{histTm=null;pushNoteHist()},900)}
     updWc();
     clearTimeout(tm);
-    tm=setTimeout(()=>saveTask(false),650);
+    tm=setTimeout(()=>saveTask(false),650);S._noteSaveTm=tm;
   };
   mdEd?.addEventListener('input',sched);
   const wireInline=()=>{
@@ -5543,7 +5572,10 @@ async function renderDetailPane(host){
   };
   host.querySelector('#dt-hist-save').onclick=async()=>{
     task.versions=task.versions||[];
-    task.versions.push({id:uid('ver'),label:'Manual-'+autoSaveStamp(),savedAt:now(),html:getEditorHtml()});
+    const snapHtml=getEditorHtml();
+    const snapJson=getEditorJSON();
+    if(!snapHtml||snapHtml==='<p></p>'){toast('Nothing to save to History');return}
+    task.versions.push({id:uid('ver'),label:'Manual-'+autoSaveStamp(),savedAt:now(),html:snapHtml,json:snapJson||null});
     await dbPut('tasks',task);await refreshWorkspaceData();
     const lb=host.querySelector('#dt-hist-list');
     if(lb){lb.textContent=`${task.versions.length} ▾`;lb.title=`View History (${task.versions.length})`}
@@ -5571,7 +5603,18 @@ async function renderDetailPane(host){
         const v=(task.versions||[]).find(x=>x.id===b.dataset.hpRes);if(!v)return;
         pop.hidden=true;
         confirmAction('Restore Version',`Restore note content from <b>${esc(v.label||'Snapshot')}</b>?`,async()=>{
-          applyHtmlToEditor(v.html||'');task.richHtml=getEditorHtml();
+          if(v.json&&typeof v.json==='object'){
+            applyHtmlToEditor(v.json);
+          }else{
+            applyHtmlToEditor(v.html||'<p></p>');
+          }
+          if(S._tipTapNote){
+            task.richHtml=S._tipTapNote.getHTML();
+            task.richJson=S._tipTapNote.getJSON();
+          }else{
+            task.richHtml=v.html||'';
+            if(v.json)task.richJson=v.json; else delete task.richJson;
+          }
           await dbPut('tasks',task);await refreshWorkspaceData();renderWorkspace();toast('Version restored');
         },'Restore');
       });
@@ -5812,9 +5855,35 @@ async function renderDetailPane(host){
     e.stopPropagation();
     const sub=S.allTasks.find(x=>x.id===b.dataset.subDel);if(!sub)return;
     confirmAction('Delete Sub-task',`Move <b>${esc(sub.title||'sub-task')}</b> to Recycle Bin?`,async()=>{
-      const anc=ed.querySelector(`.note-sub-ref[data-stid="${sub.id}"]`);
-      if(anc){anc.replaceWith(document.createTextNode(anc.textContent));await saveTask(true)}
-      await dbDel('tasks',sub.id);await refreshWorkspaceData();renderWorkspace();toast('Sub-task moved to Recycle Bin');
+      /* Remove inline chips pointing at this sub-task without wiping parent body */
+      if(S._tipTapNote){
+        try{
+          const doc=JSON.parse(JSON.stringify(S._tipTapNote.getJSON()));
+          const prune=node=>{
+            if(!node)return null;
+            if(node.type==='taskRef'&&(node.attrs?.taskId===sub.id))return null;
+            if(Array.isArray(node.content)){
+              node.content=node.content.map(prune).filter(Boolean);
+            }
+            return node;
+          };
+          const cleaned=prune(doc)||{type:'doc',content:[{type:'paragraph'}]};
+          S._tipTapNote.setJSON(cleaned);
+          task.richHtml=S._tipTapNote.getHTML();
+          task.richJson=cleaned;
+          await dbPut('tasks',task);
+        }catch(err){console.warn('chip prune',err)}
+      }else{
+        const anc=ed.querySelector(`.note-sub-ref[data-stid="${sub.id}"],.note-task-ref[data-task-id="${sub.id}"]`);
+        if(anc){anc.replaceWith(document.createTextNode(anc.textContent||''));}
+        const h=(ed.innerHTML||'').trim();
+        if(h&&h!=='<p></p>'){task.richHtml=h;await dbPut('tasks',task)}
+      }
+      if(S._noteSaveTm){clearTimeout(S._noteSaveTm);S._noteSaveTm=null}
+      await dbDel('tasks',sub.id);
+      await refreshWorkspaceData();
+      renderWorkspace();
+      toast('Sub-task moved to Recycle Bin');
     },'Move to Bin');
   });
 
@@ -5914,11 +5983,17 @@ async function autoSaveActiveNoteHistory(){
   const ed=document.querySelector('#dt-ed');
   const task=S.allTasks.find(t=>t.id===S.activeId);
   if(!ed||!task)return;
-  const html=serializeNoteEditor(ed);
+  let html='',json=null;
+  if(S._tipTapNote){
+    try{html=S._tipTapNote.getHTML();json=S._tipTapNote.getJSON()}catch(_){return}
+  }else{
+    html=typeof serializeNoteEditor==='function'?serializeNoteEditor(ed):(ed.innerHTML||'');
+  }
+  if(!html||html==='<p></p>')return;
   task.versions=task.versions||[];
   const last=task.versions[task.versions.length-1];
   if(last&&last.html===html)return;
-  task.versions.push({id:uid('ver'),label:'Auto Saved-'+autoSaveStamp(),savedAt:now(),html});
+  task.versions.push({id:uid('ver'),label:'Auto Saved-'+autoSaveStamp(),savedAt:now(),html,json:json||null});
   const autos=task.versions.filter(v=>String(v.label||'').startsWith('Auto Saved-'));
   if(autos.length>5){
     const dropIds=new Set(autos.slice(0,autos.length-5).map(v=>v.id));
