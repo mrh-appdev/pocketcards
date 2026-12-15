@@ -365,7 +365,17 @@ html[data-theme="dark"] .dash-metric .m-ico,html[data-theme="dark"] .dash-metric
 .dash-ho-item .ho-go{flex-shrink:0;color:var(--text3)}
 .dash-ho-empty{font-size:13.5px;color:var(--text2);line-height:1.55;padding:8px 2px 4px}
 .dash-ho-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.dash-secondary{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}
+.dash-secondary{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch}
+.dash-secondary > .dash-card{
+  display:flex;flex-direction:column;min-width:0;width:100%;
+  height:100%;padding:16px 16px;border-radius:16px;
+  box-sizing:border-box;
+}
+.dash-secondary > .dash-card .dash-card-h{margin-bottom:12px}
+.dash-secondary > .dash-card .dash-card-h h3{font-size:15px;font-weight:650}
+.dash-secondary .dash-week-strip{margin-top:2px}
+.dash-secondary .dash-list-item,
+.dash-secondary [data-jump]{font-size:13px}
 .dash-attn-proj{
   display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:14px;
   border:1px solid var(--line);background:var(--card2);cursor:pointer;transition:border-color .14s,box-shadow .14s;
@@ -390,14 +400,55 @@ html[data-theme="dark"] .dash-metric .m-ico,html[data-theme="dark"] .dash-metric
 .dash-collapsed[hidden]{display:none!important}
 @media(max-width:960px){
   .dash-side{display:none}
-  .dash-secondary{grid-template-columns:1fr}
+  .dash-secondary{grid-template-columns:1fr;gap:12px}
+  .dash-secondary > .dash-card{padding:14px 14px;border-radius:14px}
   .dash-main.dash-v2{padding:14px 14px 32px;gap:14px}
+  .dash-handoff{padding:14px 14px 14px;border-radius:14px}
+  .dash-next{border-radius:14px}
   .dash-next{padding:14px 14px}
   .dash-ho-item .ho-title{font-size:15px}
 }
 @media(max-width:600px){
   .dash-signal-chip{flex:1 1 calc(50% - 8px);justify-content:center}
   .dash-ho-actions .btn-p{flex:1;min-height:44px}
+}
+
+
+/* ===== Global UI consistency polish ===== */
+.dash-card,.sl-side,.sl-list-pane,.sl-det,.set-inset-group,.user-menu,.cmd-box{
+  border-radius:16px;
+}
+.dash-list-item,.sl-nav-item,.sl-row,.set-inset-row{
+  transition:background .12s,border-color .12s;
+}
+.sl-row{border-radius:12px}
+.sl-row:hover{background:var(--hover)}
+.sl-row.on{background:var(--brand-soft)}
+.sl-det-top,.note-toolbar{
+  border-radius:14px;
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+}
+.pane{background:var(--bg)}
+#pane-workspace,#pane-flows,#pane-dashboard{min-height:0}
+.ws-toolbar,.sl-chips{gap:6px}
+.sl-chip{border-radius:999px;transition:background .12s,border-color .12s,transform .1s}
+.sl-chip:active{transform:scale(.97)}
+.set-wrap{max-width:920px}
+.set-status-bar{gap:8px;flex-wrap:wrap}
+.set-status-item{border-radius:12px;transition:background .12s}
+.modal-card{border-radius:18px;box-shadow:var(--md-elev-3)}
+.sheet-handle{width:40px;height:4px;border-radius:999px;background:var(--line);margin:8px auto 4px}
+.fl-sub-float-btn{
+  min-height:36px;min-width:36px;padding:6px 10px;border-radius:999px;
+  box-shadow:var(--md-elev-2);
+}
+.fl-sub-float-btn:active{transform:scale(.96)}
+.rem-bar{border-radius:16px}
+.upd-bar{border-radius:14px}
+@media(max-width:960px){
+  .dash-card,.dash-handoff,.dash-next{width:100%;box-sizing:border-box}
+  .dash-secondary > .dash-card{min-height:0}
 }
 
 /* ===== UI polish pass ===== */
@@ -940,7 +991,24 @@ body.kb-open .sl-detail{bottom:0!important}
 .global-side-sheet{position:fixed;top:0;right:0;bottom:0;width:min(380px,92vw);z-index:250;background:var(--md-surface);border-left:1px solid var(--line);border-radius:24px 0 0 24px;box-shadow:var(--md-elev-3);display:flex;flex-direction:column;transform:translateX(105%);transition:transform .22s var(--ease)}.global-side-sheet.open{transform:translateX(0)}
 .fl-sub-float-btn{position:absolute;right:12px;bottom:14px;z-index:25;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:3px 7px;min-height:26px;min-width:28px;box-sizing:border-box;border-radius:9999px;background:var(--md-primary-container);color:var(--md-on-primary-container);border:1px solid var(--accent);box-shadow:var(--md-elev-2);font-size:12px;font-weight:600;cursor:pointer;transition:background .14s var(--ease),color .14s var(--ease)}.fl-sub-float-btn:hover{background:var(--md-primary);color:var(--md-on-primary)}.fl-sub-float-btn svg{width:13px;height:13px;flex-shrink:0}.fl-sub-float-btn .dt-sub-cnt{font-variant-numeric:tabular-nums}
 .fl-sub-float-pop{position:absolute;right:12px;bottom:58px;z-index:26;width:min(340px,88vw);max-height:300px;overflow:auto;background:var(--md-surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--md-elev-3);padding:12px}
-.fl-chrome-hidden .fl-tl,.fl-chrome-hidden .fl-tr,.fl-chrome-hidden .fl-dock,.fl-chrome-hidden .fl-zoom,.fl-chrome-hidden .fl-align,.fl-chrome-hidden .fl-minimap,.fl-chrome-hidden .fl-sub-float-btn,.fl-chrome-hidden .fl-sub-float-pop,.fl-chrome-hidden .fl-fab-menu{display:none!important}
+.fl-chrome-hidden .fl-tl,.fl-chrome-hidden .fl-tr,.fl-chrome-hidden .fl-dock,.fl-chrome-hidden .fl-zoom,.fl-chrome-hidden .fl-align,.fl-chrome-hidden .fl-minimap,.fl-chrome-hidden .fl-fab-menu{display:none!important}
+/* Sub-task control stays available when toolbars are hidden */
+.fl-chrome-hidden .fl-sub-float-btn{display:inline-flex!important;z-index:32}
+.fl-chrome-hidden .fl-sub-float-pop{z-index:33}
+.fl-chrome-hidden .fl-sub-float-btn{
+  bottom:max(14px, env(safe-area-inset-bottom,0px));
+  right:max(12px, env(safe-area-inset-right,0px));
+}
+@media(max-width:860px){
+  .fl-chrome-hidden .fl-sub-float-btn{
+    bottom:calc(var(--bnav-h) + 12px + env(safe-area-inset-bottom,0px));
+    right:12px;
+  }
+  .fl-chrome-hidden .fl-sub-float-pop{
+    bottom:calc(var(--bnav-h) + 56px + env(safe-area-inset-bottom,0px));
+    right:12px;
+  }
+}
 .fl-show-ui{position:absolute;top:12px;right:12px;z-index:28;box-shadow:var(--shadow2)}
 
 /* Tablet portrait / narrow tablet: bnav visible under 860px; avoid dock overlap */
@@ -1772,7 +1840,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:2,minor:9,build:'20261215.040'};
+const APP_VER={significant:6,major:2,minor:10,build:'20261215.095'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
