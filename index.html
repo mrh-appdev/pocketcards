@@ -384,7 +384,13 @@ html[data-theme="dark"] .dash-metric .m-ico,html[data-theme="dark"] .dash-metric
 .dash-attn-proj .ap-code{font-size:11px;font-weight:700;font-family:var(--font-mono);color:var(--brand)}
 .dash-attn-proj .ap-title{font-size:14px;font-weight:600;color:var(--text)}
 .dash-attn-proj .ap-meta{font-size:12px;color:var(--text3);margin-top:2px}
-.dash-week-strip{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+
+/* Mini-week: equal cells, Mon–Sun, no squeeze on Tu */
+.dash-week-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;overflow:visible;padding-bottom:2px}
+.dash-week-day{min-width:0;width:100%;flex:unset;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px 4px;border-radius:12px;border:1px solid var(--line);background:var(--card2);cursor:pointer;box-sizing:border-box}
+.dash-week-day .wd{font-size:10px;font-weight:700;font-family:var(--font-mono);letter-spacing:.02em;opacity:.8;line-height:1.1}
+.dash-week-day .dn{font-size:14px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+
 .dash-week-day{
   flex:1 0 auto;min-width:44px;padding:10px 8px;border-radius:14px;border:1px solid var(--line);
   background:var(--card2);text-align:center;cursor:pointer;transition:border-color .14s,background .14s;
@@ -1531,7 +1537,7 @@ const ICONS={
   eyeOff:'<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/>',
   bgFill:'<path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z"/><path d="m5 2 5 5"/><path d="M2 13h15"/><path d="M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4Z"/>',
   pin:'<path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>',
-  dash:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+  dash:'<path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5z"/>',
   hub:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
   flow:'<circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M9 6h5a4 4 0 0 1 4 4v5"/><path d="M6 9v5a4 4 0 0 0 4 4h5"/>',
   settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1 1.44 1.07H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
@@ -1856,7 +1862,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:2,minor:11,build:'20261215.108'};
+const APP_VER={significant:6,major:2,minor:12,build:'20261215.145'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -6684,14 +6690,20 @@ function renderFlows(){
     });
   };
   root.querySelector('#fl-undo').onclick=()=>{if(!lockedGuard())undoFlow()};root.querySelector('#fl-redo').onclick=()=>{if(!lockedGuard())redoFlow()};root.querySelector('#fl-del').onclick=()=>{if(!lockedGuard())delSelected()};
-  root.querySelector('#fl-imp-md').onclick=()=>root.querySelector('#fl-imp-md-in').click();
-  root.querySelector('#fl-imp-md-in').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;const txt=await f.text();if(/\.(drawio|xml)$/i.test(f.name)||/<(mxfile|mxGraphModel)\b/i.test(txt))await importDrawioToFlow(txt,f.name);else await importMarkdownToFlow(txt,f.name);e.target.value=''};
-  root.querySelector('#fl-layers').onclick=e=>{e.stopPropagation();openLayersDock()};root.querySelector('#fl-snap').onclick=e=>{e.stopPropagation();openSnapsDock()};root.querySelector('#fl-print').onclick=e=>{e.stopPropagation();openPrintDock()};
-  root.querySelectorAll('#fl-chrome-toggle').forEach(btn=>btn.addEventListener('click',()=>{
-    flow.hideChrome=!flow.hideChrome;
-    renderFlows();
-  }));
-  root.querySelector('#fl-side-close').onclick=closeDrawer;
+  root.querySelector('#fl-imp-md')?.addEventListener('click',()=>root.querySelector('#fl-imp-md-in')?.click());
+  const impIn=root.querySelector('#fl-imp-md-in');
+  if(impIn)impIn.onchange=async e=>{const f=e.target.files?.[0];if(!f)return;const txt=await f.text();if(/\.(drawio|xml)$/i.test(f.name)||/<(mxfile|mxGraphModel)\b/i.test(txt))await importDrawioToFlow(txt,f.name);else await importMarkdownToFlow(txt,f.name);e.target.value=''};
+  root.querySelector('#fl-layers')?.addEventListener('click',e=>{e.stopPropagation();openLayersDock()});
+  root.querySelector('#fl-snap')?.addEventListener('click',e=>{e.stopPropagation();openSnapsDock()});
+  root.querySelector('#fl-print')?.addEventListener('click',e=>{e.stopPropagation();openPrintDock()});
+  root.querySelectorAll('#fl-chrome-toggle').forEach(btn=>{
+    btn.addEventListener('click',e=>{
+      e.preventDefault();e.stopPropagation();
+      flow.hideChrome=!flow.hideChrome;
+      renderFlows();
+    });
+  });
+  root.querySelector('#fl-side-close')?.addEventListener('click',closeDrawer);
   const subBtn=root.querySelector('#fl-sub-float'),subPop=root.querySelector('#fl-sub-pop');
   const paintFlowSubTasks=()=>{
     if(!subBtn||!subPop)return;
@@ -8284,12 +8296,18 @@ function dashDueDensity(tasks,year,month){
   return map;
 }
 function dashWeekDays(anchorStr){
+  // Monday-start week; noon local avoids DST / TZ edge cases on date-only strings
   const d=dashParseYMD(anchorStr);
-  const day=d.getDay(); // 0 Sun
-  const start=new Date(d);start.setDate(d.getDate()-day);
+  d.setHours(12,0,0,0);
+  const day=d.getDay(); // 0 Sun … 6 Sat
+  const mondayOffset=day===0?-6:1-day;
+  const start=new Date(d);
+  start.setDate(d.getDate()+mondayOffset);
+  start.setHours(12,0,0,0);
   const days=[];
   for(let i=0;i<7;i++){
-    const x=new Date(start);x.setDate(start.getDate()+i);
+    const x=new Date(start.getTime());
+    x.setDate(start.getDate()+i);
     days.push(dashLocalYMD(x));
   }
   return days;
@@ -8396,7 +8414,7 @@ async function renderDashboard(){
   const attnShow=attn.slice(0,3);
 
   const weekDays=dashWeekDays(sel);
-  const DOW=['Su','Mo','Tu','We','Th','Fr','Sa'];
+  const DOW=['Mo','Tu','We','Th','Fr','Sa','Su']; // Monday-start (matches dashWeekDays)
   const densityWeek={};
   for(const t of tasks){
     const d=(t.fields?.dueDate||'').slice(0,10);
@@ -8444,11 +8462,14 @@ async function renderDashboard(){
 
   const weekHtml=weekDays.map((ds,i)=>{
     const d=dashParseYMD(ds);
+    d.setHours(12,0,0,0);
     const isSel=ds===sel;
     const isToday=ds===todayYmd;
     const n=densityWeek[ds]||0;
-    return `<button type="button" class="dash-week-day ${isSel?'sel':''}" data-day="${ds}" title="${ds}">
-      <div class="wd">${DOW[i]}${isToday?' ·':''}</div>
+    // Label from the date itself so Tu always means Tuesday
+    const wd=DOW[i]||['Su','Mo','Tu','We','Th','Fr','Sa'][d.getDay()];
+    return `<button type="button" class="dash-week-day ${isSel?'sel':''}" data-day="${ds}" title="${ds} (${wd})">
+      <div class="wd">${wd}${isToday?' ·':''}</div>
       <div class="dn">${d.getDate()}</div>
       ${n?`<div class="dot" title="${n} due"></div>`:''}
     </button>`;
