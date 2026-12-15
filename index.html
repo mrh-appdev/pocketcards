@@ -306,6 +306,16 @@ html[data-theme="dark"] .dash-metric .m-ico,html[data-theme="dark"] .dash-metric
   .dash-continue{order:-3}
 }
 
+
+.dash-side-recent{display:flex;flex-direction:column;gap:4px;padding:0 4px 8px}
+.dash-side-recent-item{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;padding:8px 10px;border:none;border-radius:10px;background:transparent;cursor:pointer;color:var(--text)}
+.dash-side-recent-item:hover{background:var(--hover)}
+.dash-side-recent-item .dsr-title{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.dash-side-recent-item .dsr-meta{font-size:10.5px;color:var(--text3);font-family:var(--font-mono)}
+.dash-side-recent-empty{font-size:12px;color:var(--text3);padding:6px 10px}
+.dash-recent-grid{display:flex;flex-direction:column;gap:8px}
+.dash-side #dash-add-btn{box-shadow:var(--md-elev-1)}
+
 /* ===== Dashboard v2 — handoff desk ===== */
 .dash-main.dash-v2{gap:16px;padding:20px 22px 40px;max-width:1100px;margin:0 auto;width:100%;box-sizing:border-box}
 .dash-v2 .dash-greeting{margin-bottom:4px}
@@ -397,6 +407,11 @@ html[data-theme="dark"] .dash-metric .m-ico,html[data-theme="dark"] .dash-metric
 }
 .dash-week-day:hover{border-color:var(--brand)}
 .dash-week-day.sel{background:var(--brand);border-color:var(--brand);color:#fff}
+
+.dash-week-day.today:not(.sel){box-shadow:inset 0 0 0 1.5px var(--brand);font-weight:700}
+.dash-week-day.today:not(.sel) .wd{color:var(--brand);opacity:1}
+.dash-week-day.today .dn{font-weight:800}
+
 .dash-week-day .wd{font-size:10px;font-weight:700;font-family:var(--font-mono);opacity:.75}
 .dash-week-day .dn{font-size:15px;font-weight:650;margin-top:2px}
 .dash-week-day .dot{width:5px;height:5px;border-radius:50%;background:var(--amber);margin:4px auto 0}
@@ -1862,7 +1877,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:2,minor:12,build:'20261215.145'};
+const APP_VER={significant:6,major:2,minor:14,build:'20261215.172'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -6573,7 +6588,7 @@ function renderFlows(){
       <span class="m3-split" id="fl-exp-imp-split" style="margin:0;min-height:28px">
         <button type="button" class="m3-split-main" id="fl-print" style="padding:4px 10px;font-size:12px" title="Share &amp; Export Flow">${ico('share',13)} Share</button>
         <span class="m3-split-sep"></span>
-        <button type="button" class="m3-split-more" id="fl-imp-md" style="padding:4px 10px;font-size:12px" title="Import Markdown or draw.io">${ico('upload',13)} Import</button>
+        <button type="button" class="m3-split-more" id="fl-imp-md" style="padding:4px 10px;font-size:12px" title="Import Markdown (.md) or draw.io (.drawio/.xml)">${ico('upload',13)} Import</button>
       </span>
       <span class="fl-tr-sep"></span>
       <button type="button" class="btn btn-g btn-sm btn-ico" id="fl-chrome-toggle" title="Hide toolbars (T)" aria-label="Hide toolbars">${ico('eyeOff',14)}</button>
@@ -6618,8 +6633,8 @@ function renderFlows(){
   root.querySelector('#fl-empty-imp')?.addEventListener('click',()=>root.querySelector('#fl-imp-md-in').click());
   root.querySelector('#fl-bg-btn')?.addEventListener('click',e=>{e.stopPropagation();if(!S.diagram)return;if(S.diagram.locked!==false){toast('Flow is locked — unlock to edit');return}openColorPopover(e.currentTarget,S.diagram.bgColor||'#F7F5F0',async col=>{S.diagram.bgColor=col==='transparent'?'':col;await dbPut('diagrams',S.diagram);renderFlows();toast('Flow background updated')})});
   root.querySelector('#fl-lock')?.addEventListener('click',async()=>{if(!S.diagram)return;S.diagram.locked=(S.diagram.locked===false);await dbPut('diagrams',S.diagram);renderFlows();toast(S.diagram.locked?'Flow locked':'Flow unlocked')});
-  root.querySelector('#fl-m-pan').onclick=()=>{flow.mode='pan';renderFlows()};root.querySelector('#fl-m-sel').onclick=()=>{flow.mode='select';renderFlows()};
-  root.querySelector('#fl-m-ink').onclick=()=>{if(lockedGuard())return;flow.mode=(flow.mode==='ink'?'pan':'ink');renderFlows()};
+  root.querySelector('#fl-m-pan')?.addEventListener('click',()=>{flow.mode='pan';renderFlows()});root.querySelector('#fl-m-sel')?.addEventListener('click',()=>{flow.mode='select';renderFlows()});
+  root.querySelector('#fl-m-ink')?.addEventListener('click',()=>{if(lockedGuard())return;flow.mode=(flow.mode==='ink'?'pan':'ink');renderFlows()});
   const syncInkBar=()=>{
     const bar=root.querySelector('#fl-ink-bar');if(!bar)return;
     bar.querySelectorAll('[data-ink-tool]').forEach(b=>b.classList.toggle('on',b.dataset.inkTool===flow.inkTool));
@@ -6689,7 +6704,7 @@ function renderFlows(){
       m.querySelectorAll('[data-sh]').forEach(x=>x.onclick=()=>{fabMenu.classList.remove('open');const sh=x.dataset.sh;const sz=sh==='square'||sh==='circle'?{w:100,h:100}:sh==='diamond'?{w:120,h:100}:{w:140,h:70};addFlowEl('shape',{shape:sh,color:col,...sz,label:x.textContent})});
     });
   };
-  root.querySelector('#fl-undo').onclick=()=>{if(!lockedGuard())undoFlow()};root.querySelector('#fl-redo').onclick=()=>{if(!lockedGuard())redoFlow()};root.querySelector('#fl-del').onclick=()=>{if(!lockedGuard())delSelected()};
+  root.querySelector('#fl-undo')?.addEventListener('click',()=>{if(!lockedGuard())undoFlow()});root.querySelector('#fl-redo')?.addEventListener('click',()=>{if(!lockedGuard())redoFlow()});root.querySelector('#fl-del')?.addEventListener('click',()=>{if(!lockedGuard())delSelected()});
   root.querySelector('#fl-imp-md')?.addEventListener('click',()=>root.querySelector('#fl-imp-md-in')?.click());
   const impIn=root.querySelector('#fl-imp-md-in');
   if(impIn)impIn.onchange=async e=>{const f=e.target.files?.[0];if(!f)return;const txt=await f.text();if(/\.(drawio|xml)$/i.test(f.name)||/<(mxfile|mxGraphModel)\b/i.test(txt))await importDrawioToFlow(txt,f.name);else await importMarkdownToFlow(txt,f.name);e.target.value=''};
@@ -8431,12 +8446,21 @@ async function renderDashboard(){
   const summaryLine=bits.length?bits.join(' · ')+'.':(openN?openN+' open actions.':'You are clear for this week.');
 
   const unfollowed=typeof countUnfollowedCaptures==='function'?countUnfollowedCaptures():0;
+  const recentSide=[...openTasks].sort(sortByTouch).slice(0,8);
 
-  const sideHtml=`<div class="dash-side-title">Dashboard</div>
-    <button type="button" class="dash-nav-item on" data-ds="handoff">${ico('bell',15)} Handoff <span class="cnt">${handoffShow.length}</span></button>
-    <button type="button" class="dash-nav-item" data-ds="projects">${ico('hub',15)} Projects <span class="cnt">${attnShow.length||projects.length}</span></button>
-    <button type="button" class="dash-nav-item" data-ds="calendar">${ico('cal',15)} This week</button>
-    <button type="button" class="btn btn-p btn-sm" id="dash-add-btn" style="margin-top:12px;width:100%">${ico('plus',14)} New</button>`;
+  const sideHtml=`<button type="button" class="btn btn-p btn-sm" id="dash-add-btn" style="width:100%;margin-bottom:10px;min-height:36px">${ico('plus',14)} New</button>
+    <div class="dash-side-title">Navigate</div>
+    <button type="button" class="dash-nav-item ${(S.dashSection||'handoff')==='handoff'||(S.dashSection||'')==='focus'?'on':''}" data-ds="handoff">${ico('bell',15)} Handoff <span class="cnt">${handoffShow.length}</span></button>
+    <button type="button" class="dash-nav-item ${S.dashSection==='projects'?'on':''}" data-ds="projects">${ico('hub',15)} Projects <span class="cnt">${attnShow.length||projects.length}</span></button>
+    <button type="button" class="dash-nav-item ${S.dashSection==='calendar'?'on':''}" data-ds="calendar">${ico('cal',15)} This week</button>
+    <button type="button" class="dash-nav-item ${S.dashSection==='recent'?'on':''}" data-ds="recent">${ico('clock',15)} Recent <span class="cnt">${recentSide.length}</span></button>
+    <div class="dash-side-title" style="margin-top:10px">Recently touched</div>
+    <div class="dash-side-recent">
+      ${recentSide.length?recentSide.map(t=>`<button type="button" class="dash-side-recent-item" data-jump="${t.id}" title="${esc(t.title||'Untitled')}">
+        <span class="dsr-title">${esc(t.title||'Untitled')}</span>
+        <span class="dsr-meta">${esc(relTime(t.updatedAt||t.fields?.modified))}</span>
+      </button>`).join(''):'<div class="dash-side-recent-empty">No recent items</div>'}
+    </div>`;
 
   const handoffHtml=handoffShow.length
     ?handoffShow.map(({task,badge,cls})=>{
@@ -8468,8 +8492,8 @@ async function renderDashboard(){
     const n=densityWeek[ds]||0;
     // Label from the date itself so Tu always means Tuesday
     const wd=DOW[i]||['Su','Mo','Tu','We','Th','Fr','Sa'][d.getDay()];
-    return `<button type="button" class="dash-week-day ${isSel?'sel':''}" data-day="${ds}" title="${ds} (${wd})">
-      <div class="wd">${wd}${isToday?' ·':''}</div>
+    return `<button type="button" class="dash-week-day ${isSel?'sel':''} ${isToday?'today':''}" data-day="${ds}" title="${isToday?'Today · ':''}${ds} (${wd})" aria-current="${isToday?'date':'false'}">
+      <div class="wd">${wd}</div>
       <div class="dn">${d.getDate()}</div>
       ${n?`<div class="dot" title="${n} due"></div>`:''}
     </button>`;
@@ -8542,14 +8566,18 @@ async function renderDashboard(){
         </section>
       </div>
 
-      ${band==='desktop'?`
-      <button type="button" class="dash-more-details" id="dash-toggle-more">${S.dashMoreOpen?'Hide details':'More details'}</button>
-      <div class="dash-collapsed" id="dash-more" ${S.dashMoreOpen?'':'hidden'}>
-        <div class="dash-card" id="dash-sec-recent">
-          <div class="dash-card-h"><h3>Recently touched</h3></div>
-          ${[...openTasks].sort(sortByTouch).slice(0,6).map(t=>`<div class="dash-list-item" data-jump="${t.id}"><span class="li-t">${esc(t.title||'Untitled')}</span><span class="li-s">${esc(relTime(t.updatedAt||t.fields?.modified))}</span></div>`).join('')||'<div style="font-size:13px;color:var(--text3)">No recent items.</div>'}
+      <section class="dash-card" id="dash-sec-recent">
+        <div class="dash-card-h">
+          <h3>Recently touched</h3>
+          <span style="font-size:12px;color:var(--text3)">${recentSide.length} items</span>
         </div>
-      </div>`:''}
+        <div class="dash-recent-grid">
+          ${recentSide.length?recentSide.slice(0,6).map(t=>`<button type="button" class="dash-ho-item" data-jump="${t.id}" style="margin:0">
+            <span class="ho-body"><span class="ho-title">${esc(t.title||'Untitled')}</span><span class="ho-meta">${esc(relTime(t.updatedAt||t.fields?.modified))}</span></span>
+            <span class="ho-go">${ico('arrowUpR',14)}</span>
+          </button>`).join(''):'<div class="dash-ho-empty">No recent items yet.</div>'}
+        </div>
+      </section>
     </div>
   </div>`;
 
@@ -8629,16 +8657,15 @@ async function renderDashboard(){
     if(typeof openPhoneCaptureSheet==='function'&&isMobile())openPhoneCaptureSheet();
     else if(typeof quickCreateNote==='function')quickCreateNote({title:'',open:true});
   });
-  root.querySelector('#dash-toggle-more')?.addEventListener('click',()=>{
-    S.dashMoreOpen=!S.dashMoreOpen;
-    renderDashboard();
-  });
   root.querySelectorAll('[data-ds]').forEach(b=>{
     b.addEventListener('click',()=>{
-      const map={handoff:'dash-sec-handoff',projects:'dash-sec-projects',calendar:'dash-sec-calendar'};
-      const el=root.querySelector('#'+(map[b.dataset.ds]||'dash-sec-handoff'));
+      const key=b.dataset.ds||'handoff';
+      S.dashSection=key;
+      const map={handoff:'dash-sec-handoff',projects:'dash-sec-projects',calendar:'dash-sec-calendar',recent:'dash-sec-recent'};
+      const el=root.querySelector('#'+(map[key]||'dash-sec-handoff'));
       const main=root.querySelector('.dash-main');
       if(main&&el)main.scrollTo({top:Math.max(0,el.offsetTop-12),behavior:'smooth'});
+      root.querySelectorAll('[data-ds]').forEach(x=>x.classList.toggle('on',x.dataset.ds===key));
     });
   });
 
