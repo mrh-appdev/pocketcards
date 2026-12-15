@@ -4,7 +4,7 @@
  * Licensed under the MIT License (see LICENSE).
  *
  * MIT-only @tiptap/* packages. No Tiptap Cloud / Pro / commercial features.
- * Canonical persistence: editor.getJSON() → task.richJson; HTML is derived.
+ * Canonical: getJSON() → richJson; getHTML() → richHtml mirror.
  */
 import { Editor, Extension, Node, mergeAttributes } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
@@ -20,12 +20,17 @@ import TableHeader from '@tiptap/extension-table-header';
 import Link from '@tiptap/extension-link';
 import TextStyle from '@tiptap/extension-text-style';
 import Color from '@tiptap/extension-color';
+import CharacterCount from '@tiptap/extension-character-count';
+import Typography from '@tiptap/extension-typography';
+import TextAlign from '@tiptap/extension-text-align';
+import Subscript from '@tiptap/extension-subscript';
+import Superscript from '@tiptap/extension-superscript';
+import Image from '@tiptap/extension-image';
+import Focus from '@tiptap/extension-focus';
+import Youtube from '@tiptap/extension-youtube';
 import { PluginKey } from '@tiptap/pm/state';
 import Suggestion from '@tiptap/suggestion';
 
-/* -------------------------------------------------------------------------- */
-/* Inline atom chips (schema-native — never insert raw HTML strings)          */
-/* -------------------------------------------------------------------------- */
 function atomInline(name, tagClass, attrsSpec, renderLabel) {
   return Node.create({
     name,
@@ -61,64 +66,36 @@ function atomInline(name, tagClass, attrsSpec, renderLabel) {
         }),
         renderLabel(node.attrs)
       ];
-    },
-    addCommands() {
-      return {
-        [`insert${name.charAt(0).toUpperCase()}${name.slice(1)}`]:
-          (attrs) =>
-          ({ commands }) =>
-            commands.insertContent([
-              { type: name, attrs },
-              { type: 'text', text: ' ' }
-            ])
-      };
     }
   });
 }
 
-const WebRef = atomInline(
-  'webRef',
-  'note-web-ref',
-  {
-    url: { attr: 'data-web-url', default: '' },
-    name: { attr: 'data-web-name', default: '' }
-  },
-  (a) => `🌐 ${a.name || a.url || 'Link'}`
-);
+const WebRef = atomInline('webRef', 'note-web-ref', {
+  url: { attr: 'data-web-url', default: '' },
+  name: { attr: 'data-web-name', default: '' }
+}, (a) => `🌐 ${a.name || a.url || 'Link'}`);
 
-const FlowRef = atomInline(
-  'flowRef',
-  'note-flow-ref',
-  {
-    diagramId: { attr: 'data-diagram-id', default: '' },
-    nodeId: { attr: 'data-node-id', default: '' },
-    label: { attr: 'data-label', default: '' }
-  },
-  (a) => `◈ ${a.label || 'Flow step'}`
-);
+const FlowRef = atomInline('flowRef', 'note-flow-ref', {
+  diagramId: { attr: 'data-diagram-id', default: '' },
+  nodeId: { attr: 'data-node-id', default: '' },
+  label: { attr: 'data-label', default: '' }
+}, (a) => `◈ ${a.label || 'Flow step'}`);
 
-const NoteRef = atomInline(
-  'noteRef',
-  'note-link-ref',
-  {
-    noteId: { attr: 'data-note-id', default: '' },
-    label: { attr: 'data-label', default: '' }
-  },
-  (a) => `📝 ${a.label || 'Note'}`
-);
+const NoteRef = atomInline('noteRef', 'note-link-ref', {
+  noteId: { attr: 'data-note-id', default: '' },
+  label: { attr: 'data-label', default: '' }
+}, (a) => `📝 ${a.label || 'Note'}`);
 
-const AttRef = atomInline(
-  'attRef',
-  'note-att-ref',
-  {
-    attId: { attr: 'data-att-id', default: '' },
-    name: { attr: 'data-name', default: '' }
-  },
-  (a) => `📎 ${a.name || 'Attachment'}`
-);
+const AttRef = atomInline('attRef', 'note-att-ref', {
+  attId: { attr: 'data-att-id', default: '' },
+  name: { attr: 'data-name', default: '' }
+}, (a) => `📎 ${a.name || 'Attachment'}`);
 
+const TaskRef = atomInline('taskRef', 'note-task-ref', {
+  taskId: { attr: 'data-task-id', default: '' },
+  label: { attr: 'data-label', default: '' }
+}, (a) => `☑ ${a.label || 'Sub-task'}`);
 
-/* Callout block */
 const Callout = Node.create({
   name: 'callout',
   group: 'block',
@@ -132,20 +109,15 @@ const Callout = Node.create({
   },
   addCommands() {
     return {
-      setCallout:
-        () =>
-        ({ commands }) =>
-          commands.insertContent({
-            type: this.name,
-            content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Key observation…' }] }]
-          })
+      setCallout: () => ({ commands }) =>
+        commands.insertContent({
+          type: this.name,
+          content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Key observation…' }] }]
+        })
     };
   }
 });
 
-/* -------------------------------------------------------------------------- */
-/* Slash menu — Tiptap structure + kept PocketCards links                     */
-/* -------------------------------------------------------------------------- */
 const SLASH_ITEMS = [
   { title: 'Heading 1', cmd: 'h1', desc: 'Large heading', cat: 'Structure' },
   { title: 'Heading 2', cmd: 'h2', desc: 'Medium heading', cat: 'Structure' },
@@ -158,6 +130,8 @@ const SLASH_ITEMS = [
   { title: 'Checklist', cmd: 'checkbox', desc: 'Task list', cat: 'Insert' },
   { title: 'Website', cmd: 'website', desc: 'Web link chip', cat: 'Insert', host: true },
   { title: 'Attachment', cmd: 'att', desc: 'Attach file', cat: 'Insert', host: true },
+  { title: 'Image', cmd: 'image', desc: 'Insert image URL', cat: 'Insert', host: true },
+  { title: 'YouTube', cmd: 'youtube', desc: 'Embed video', cat: 'Insert', host: true },
   { title: 'Callout', cmd: 'callout', desc: 'Highlighted block', cat: 'Blocks' },
   { title: 'Table', cmd: 'table', desc: '3×3 table', cat: 'Blocks' },
   { title: 'Divider', cmd: 'line', desc: 'Horizontal rule', cat: 'Blocks' },
@@ -168,32 +142,19 @@ const SLASH_ITEMS = [
 function applyLocalSlash(editor, cmd) {
   const chain = editor.chain().focus();
   switch (cmd) {
-    case 'h1':
-      return chain.setHeading({ level: 1 }).run();
-    case 'h2':
-      return chain.setHeading({ level: 2 }).run();
-    case 'h3':
-      return chain.setHeading({ level: 3 }).run();
-    case 't':
-      return chain.setParagraph().run();
-    case 'list':
-      return chain.toggleBulletList().run();
-    case 'list-number':
-      return chain.toggleOrderedList().run();
-    case 'checkbox':
-      return chain.toggleTaskList().run();
-    case 'quote':
-      return chain.toggleBlockquote().run();
-    case 'code':
-      return chain.toggleCodeBlock().run();
-    case 'callout':
-      return chain.setCallout().run();
-    case 'table':
-      return chain.insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run();
-    case 'line':
-      return chain.setHorizontalRule().run();
-    default:
-      return false;
+    case 'h1': return chain.setHeading({ level: 1 }).run();
+    case 'h2': return chain.setHeading({ level: 2 }).run();
+    case 'h3': return chain.setHeading({ level: 3 }).run();
+    case 't': return chain.setParagraph().run();
+    case 'list': return chain.toggleBulletList().run();
+    case 'list-number': return chain.toggleOrderedList().run();
+    case 'checkbox': return chain.toggleTaskList().run();
+    case 'quote': return chain.toggleBlockquote().run();
+    case 'code': return chain.toggleCodeBlock().run();
+    case 'callout': return chain.setCallout().run();
+    case 'table': return chain.insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run();
+    case 'line': return chain.setHorizontalRule().run();
+    default: return false;
   }
 }
 
@@ -223,7 +184,7 @@ function createSlashExtension(getHostHandler) {
                 i.cmd.startsWith(q) ||
                 i.title.toLowerCase().includes(q) ||
                 i.desc.toLowerCase().includes(q)
-            ).slice(0, 14);
+            ).slice(0, 16);
           },
           render: () => {
             let popup = null;
@@ -231,7 +192,6 @@ function createSlashExtension(getHostHandler) {
             let currentItems = [];
             let currentProps = null;
             let lastQuery = null;
-
             const ensurePopup = () => {
               popup = document.getElementById('inline-pop');
               if (!popup) {
@@ -242,7 +202,6 @@ function createSlashExtension(getHostHandler) {
               }
               return popup;
             };
-
             const paint = () => {
               if (!popup) return;
               let html = '';
@@ -252,7 +211,7 @@ function createSlashExtension(getHostHandler) {
                   html += `<div class="inline-pop-cat">${it.cat}</div>`;
                   lastCat = it.cat;
                 }
-                html += `<div class="inline-pop-item${i === selected ? ' on' : ''}" data-slash-i="${i}" role="option">
+                html += `<div class="inline-pop-item${i === selected ? ' on' : ''}" data-slash-i="${i}">
                   <span style="font-weight:700;color:var(--accent);min-width:4.2em">/${it.cmd}</span>
                   <span style="flex:1">${it.title}</span>
                   <span style="font-size:11px;color:var(--text3)">${it.desc}</span>
@@ -269,7 +228,6 @@ function createSlashExtension(getHostHandler) {
               });
               popup.querySelector('.inline-pop-item.on')?.scrollIntoView({ block: 'nearest' });
             };
-
             const place = (props) => {
               const rect = props.clientRect?.();
               if (!popup || !rect) return;
@@ -278,7 +236,6 @@ function createSlashExtension(getHostHandler) {
               popup.style.maxHeight = '240px';
               popup.style.minWidth = '260px';
             };
-
             return {
               onStart: (props) => {
                 currentProps = props;
@@ -292,11 +249,10 @@ function createSlashExtension(getHostHandler) {
               },
               onUpdate: (props) => {
                 currentProps = props;
-                const q = props.query;
-                const changed = q !== lastQuery;
+                const changed = props.query !== lastQuery;
                 currentItems = props.items || [];
                 if (changed) selected = 0;
-                lastQuery = q;
+                lastQuery = props.query;
                 if (selected >= currentItems.length) selected = Math.max(0, currentItems.length - 1);
                 place(props);
                 paint();
@@ -347,9 +303,6 @@ function createSlashExtension(getHostHandler) {
   });
 }
 
-/* -------------------------------------------------------------------------- */
-/* Public factory                                                             */
-/* -------------------------------------------------------------------------- */
 function createNoteEditor(element, options = {}) {
   const {
     content = '',
@@ -357,14 +310,15 @@ function createNoteEditor(element, options = {}) {
     onUpdate = () => {},
     onSlashHost = null,
     onChipClick = null,
+    onSelectionUpdate = null,
     editable = true
   } = options;
 
   let hostHandler = onSlashHost;
   let chipHandler = onChipClick;
   const SlashCommands = createSlashExtension(() => hostHandler);
-
   let updateTimer = null;
+
   const editor = new Editor({
     element,
     editable,
@@ -379,9 +333,28 @@ function createNoteEditor(element, options = {}) {
       Underline,
       TextStyle,
       Color,
+      Subscript,
+      Superscript,
+      TextAlign.configure({ types: ['heading', 'paragraph'] }),
+      Typography,
+      CharacterCount,
+      Focus.configure({ className: 'has-focus', mode: 'all' }),
+      Image.configure({
+        inline: false,
+        allowBase64: true,
+        HTMLAttributes: { class: 'note-image' }
+      }),
+      Youtube.configure({
+        controls: true,
+        nocookie: true,
+        HTMLAttributes: { class: 'note-youtube' }
+      }),
       TaskList.configure({ HTMLAttributes: { class: 'note-task-list' } }),
       TaskItem.configure({ nested: true, HTMLAttributes: { class: 'note-task' } }),
-      Table.configure({ resizable: false, HTMLAttributes: { 'data-normal': '1' } }),
+      Table.configure({
+        resizable: false,
+        HTMLAttributes: { 'data-normal': '1', class: 'note-tiptap-table' }
+      }),
       TableRow,
       TableHeader,
       TableCell,
@@ -395,6 +368,7 @@ function createNoteEditor(element, options = {}) {
       FlowRef,
       NoteRef,
       AttRef,
+      TaskRef,
       SlashCommands
     ],
     content: content || { type: 'doc', content: [{ type: 'paragraph' }] },
@@ -405,14 +379,17 @@ function createNoteEditor(element, options = {}) {
         onUpdate(ed.getJSON(), ed.getHTML());
       }, 120);
     },
+    onSelectionUpdate: ({ editor: ed }) => {
+      if (typeof onSelectionUpdate === 'function') onSelectionUpdate(ed);
+    },
     editorProps: {
       attributes: {
         class: 'note-editor ProseMirror',
         'data-placeholder': placeholder
       },
-      handleClick: (view, _pos, event) => {
+      handleClick: (_view, _pos, event) => {
         const el = event.target?.closest?.(
-          '.note-web-ref, .note-flow-ref, .note-link-ref, .note-att-ref'
+          '.note-web-ref, .note-flow-ref, .note-link-ref, .note-att-ref, .note-task-ref'
         );
         if (!el || typeof chipHandler !== 'function') return false;
         event.preventDefault();
@@ -424,7 +401,9 @@ function createNoteEditor(element, options = {}) {
               ? 'note'
               : el.classList.contains('note-att-ref')
                 ? 'att'
-                : null;
+                : el.classList.contains('note-task-ref')
+                  ? 'task'
+                  : null;
         if (!type) return false;
         chipHandler(type, el.dataset, el);
         return true;
@@ -433,14 +412,7 @@ function createNoteEditor(element, options = {}) {
   });
 
   const insertAtom = (type, attrs) => {
-    editor
-      .chain()
-      .focus()
-      .insertContent([
-        { type, attrs },
-        { type: 'text', text: ' ' }
-      ])
-      .run();
+    editor.chain().focus().insertContent([{ type, attrs }, { type: 'text', text: ' ' }]).run();
   };
 
   return {
@@ -470,22 +442,28 @@ function createNoteEditor(element, options = {}) {
       if (updateTimer) clearTimeout(updateTimer);
       const pop = document.getElementById('inline-pop');
       if (pop) pop.hidden = true;
-      try {
-        editor.destroy();
-      } catch (_) {}
+      try { editor.destroy(); } catch (_) {}
     },
     isEmpty: () => editor.isEmpty,
-    setHostSlashHandler: (fn) => {
-      hostHandler = fn;
-    },
-    setChipClickHandler: (fn) => {
-      chipHandler = fn;
-    },
-    /** Schema-native inserts (preferred over raw HTML) */
+    getCharacterCount: () => ({
+      characters: editor.storage.characterCount?.characters?.() ?? 0,
+      words: editor.storage.characterCount?.words?.() ?? 0
+    }),
+    isInTable: () => editor.isActive('table'),
+    setHostSlashHandler: (fn) => { hostHandler = fn; },
+    setChipClickHandler: (fn) => { chipHandler = fn; },
     insertWebRef: (url, name) => insertAtom('webRef', { url, name: name || url }),
     insertFlowRef: (diagramId, nodeId, label) => insertAtom('flowRef', { diagramId, nodeId, label }),
     insertNoteRef: (noteId, label) => insertAtom('noteRef', { noteId, label }),
     insertAttRef: (attId, name) => insertAtom('attRef', { attId, name }),
+    insertTaskRef: (taskId, label) => insertAtom('taskRef', { taskId, label }),
+    replaceSelectionWithTaskRef: (taskId, label, sel) => {
+      const chain = editor.chain().focus();
+      if (sel && typeof sel.from === 'number') chain.setTextSelection({ from: sel.from, to: sel.to });
+      chain.deleteSelection().insertContent([{ type: 'taskRef', attrs: { taskId, label } }, { type: 'text', text: ' ' }]).run();
+    },
+    insertImage: (src, alt = '') => { editor.chain().focus().setImage({ src, alt }).run(); },
+    insertYoutube: (src) => { editor.chain().focus().setYoutubeVideo({ src }).run(); },
     actions: {
       undo: () => editor.chain().focus().undo().run(),
       redo: () => editor.chain().focus().redo().run(),
@@ -497,13 +475,30 @@ function createNoteEditor(element, options = {}) {
       italic: () => editor.chain().focus().toggleItalic().run(),
       underline: () => editor.chain().focus().toggleUnderline().run(),
       strike: () => editor.chain().focus().toggleStrike().run(),
+      subscript: () => editor.chain().focus().toggleSubscript().run(),
+      superscript: () => editor.chain().focus().toggleSuperscript().run(),
+      alignLeft: () => editor.chain().focus().setTextAlign('left').run(),
+      alignCenter: () => editor.chain().focus().setTextAlign('center').run(),
+      alignRight: () => editor.chain().focus().setTextAlign('right').run(),
+      alignJustify: () => editor.chain().focus().setTextAlign('justify').run(),
       clearFormat: () => editor.chain().focus().unsetAllMarks().clearNodes().setParagraph().run(),
       bulletList: () => editor.chain().focus().toggleBulletList().run(),
       orderedList: () => editor.chain().focus().toggleOrderedList().run(),
       taskList: () => editor.chain().focus().toggleTaskList().run(),
       callout: () => editor.chain().focus().setCallout().run(),
       table: () => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(),
-      highlight: (color) => editor.chain().focus().toggleHighlight({ color: color || '#FEF08A' }).run(),
+      addRowBefore: () => editor.chain().focus().addRowBefore().run(),
+      addRowAfter: () => editor.chain().focus().addRowAfter().run(),
+      deleteRow: () => editor.chain().focus().deleteRow().run(),
+      addColumnBefore: () => editor.chain().focus().addColumnBefore().run(),
+      addColumnAfter: () => editor.chain().focus().addColumnAfter().run(),
+      deleteColumn: () => editor.chain().focus().deleteColumn().run(),
+      deleteTable: () => editor.chain().focus().deleteTable().run(),
+      toggleHeaderRow: () => editor.chain().focus().toggleHeaderRow().run(),
+      highlight: (color) => {
+        if (!color || color === 'transparent') return editor.chain().focus().unsetHighlight().run();
+        return editor.chain().focus().setHighlight({ color }).run();
+      },
       setColor: (color) => {
         if (!color || color === 'inherit') return editor.chain().focus().unsetColor().run();
         return editor.chain().focus().setColor(color).run();
@@ -519,7 +514,17 @@ function createNoteEditor(element, options = {}) {
   };
 }
 
-const api = { createNoteEditor, SLASH_ITEMS, version: '1.4.0-mit' };
+const api = {
+  createNoteEditor,
+  SLASH_ITEMS,
+  version: '2.1.0-mit',
+  extensions: [
+    'StarterKit','Placeholder','Highlight','Underline','TextStyle','Color',
+    'Subscript','Superscript','TextAlign','Typography','CharacterCount','Focus',
+    'Image','Youtube','TaskList','TaskItem','Table','TableRow','TableHeader','TableCell',
+    'Link','Callout','WebRef','FlowRef','NoteRef','AttRef','TaskRef','SlashCommands'
+  ]
+};
 if (typeof window !== 'undefined') window.PocketCardsTiptap = api;
 export default api;
 export { createNoteEditor, SLASH_ITEMS };
