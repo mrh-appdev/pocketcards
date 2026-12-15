@@ -1987,7 +1987,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:3,minor:10,build:'20261215.700'};
+const APP_VER={significant:6,major:3,minor:11,build:'20261215.720'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -4985,21 +4985,21 @@ async function renderDetailPane(host){
   const q=s=>host.querySelector(s)||(fsSlot?fsSlot.querySelector(s):null);
 
   const ed=host.querySelector('#dt-ed'),mdEd=host.querySelector('#dt-md-ed');
-  /* Flush live editor into task, then destroy previous Tiptap instance */
+  /* Flush live editor ONLY into the note that owns it (never the newly opened task) */
   if(S._noteSaveTm){try{clearTimeout(S._noteSaveTm)}catch(_){} S._noteSaveTm=null}
   if(S._tipTapNote&&typeof S._tipTapNote.getHTML==='function'){
     try{
-      const h=S._tipTapNote.getHTML();
-      const j=S._tipTapNote.getJSON();
-      const empty=!h||h==='<p></p>'||h==='';
-      if(!empty&&task&&task.id){
-        task.richHtml=h;
-        task.richJson=j;
-        /* Best-effort persist so re-render cannot lose content */
-        try{dbPut('tasks',task)}catch(_){}
-        if(Array.isArray(S.allTasks)){
-          const ix=S.allTasks.findIndex(x=>x.id===task.id);
-          if(ix>=0)S.allTasks[ix]=task;
+      const ownerId=S._tipTapNoteTaskId;
+      const owner=ownerId&&Array.isArray(S.allTasks)?S.allTasks.find(x=>x.id===ownerId):null;
+      /* Only flush when switching away from the same note, or re-rendering the owner */
+      if(owner&&ownerId){
+        const h=S._tipTapNote.getHTML();
+        const j=S._tipTapNote.getJSON();
+        const empty=!h||h==='<p></p>'||h==='';
+        if(!empty){
+          owner.richHtml=h;
+          owner.richJson=j;
+          try{dbPut('tasks',owner)}catch(_){}
         }
       }
     }catch(err){console.warn('flush tip before destroy',err)}
@@ -5008,6 +5008,7 @@ async function renderDetailPane(host){
     try{S._tipTapNote.destroy()}catch(_){}
     S._tipTapNote=null;
   }
+  S._tipTapNoteTaskId=null;
   if(!window.PocketCardsTiptap||typeof window.PocketCardsTiptap.createNoteEditor!=='function'){
     ed.innerHTML='<p style="color:var(--red);padding:12px">Notes editor failed to load (Tiptap bundle missing). Refresh or reinstall the app shell.</p>';
     console.error('PocketCardsTiptap missing');
@@ -5115,6 +5116,7 @@ async function renderDetailPane(host){
     /* Prefer richJson (Tiptap/ProseMirror), fall back to richHtml for older records */
     if(task.richJson&&typeof task.richJson==='object')S._tipTapNote.load(task.richJson);
     else if(initialHtml)S._tipTapNote.load(initialHtml);
+    S._tipTapNoteTaskId=task.id;
   }
   const getEditorHtml=()=>{
     if(S._tipTapNote)return S._tipTapNote.getHTML();
@@ -5145,17 +5147,19 @@ async function renderDetailPane(host){
     if(task.noteMode==='md'&&mdEd){
       task.mdText=mdEd.value;
       if(rerender)task.richHtml=markdownToHtml(mdEd.value);
-    }else if(S._tipTapNote){
+    }else if(S._tipTapNote&&S._tipTapNoteTaskId===task.id){
       const h=getEditorHtml();
       const j=getEditorJSON();
       const empty=!h||h==='<p></p>'||h==='';
-      /* Never wipe existing body if the live editor returned empty (destroyed/unmounted race) */
       if(empty&&task.richHtml&&task.richHtml!=='<p></p>'&&task.richHtml!==''){
         console.warn('saveTask skipped empty overwrite for',task.id);
       }else{
         task.richHtml=h;
         task.richJson=j;
       }
+    }else if(S._tipTapNote&&S._tipTapNoteTaskId&&S._tipTapNoteTaskId!==task.id){
+      /* Tip is bound to another note — do not write its body onto this task */
+      console.warn('saveTask skipped cross-note tip write',S._tipTapNoteTaskId,'->',task.id);
     }else{
       const h=(ed&&ed.innerHTML)||'';
       if(!(!h||h==='<p></p>')||!task.richHtml){
