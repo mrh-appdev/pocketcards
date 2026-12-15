@@ -1898,7 +1898,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:2,minor:16,build:'20261215.210'};
+const APP_VER={significant:6,major:2,minor:17,build:'20261215.230'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -8750,7 +8750,7 @@ async function renderDashboard(){
       root.querySelector('#dash-goto-hubs')?.addEventListener('click',async()=>{S.module='workspace';await saveUI();render()});
     }catch(e2){console.error(e2)}
   }
-
+}
 
 async function render(){
   ensureGlobalListeners();syncChrome();
