@@ -21,6 +21,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
 <link rel="manifest" href="./manifest.webmanifest" />
+<script src="./vendor/tiptap-note-editor.js" defer></script>
 <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -731,7 +732,16 @@ body.meeting-mode .meet-bar{display:flex}
 .sl-det-inner{padding:18px 22px}
 .sl-det-foot{padding:6px 14px;border-top:1px solid var(--line);font-size:11px;color:var(--text3);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0;background:var(--surface);flex-wrap:wrap;font-family:var(--font-mono)}
 .sl-det-foot-left{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
-.sl-det-foot-right{flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:48%}
+.sl-det-foot-right{flex-shrink:0}
+
+.sl-det-foot-right{display:inline-flex;align-items:center;gap:8px;flex-shrink:0;max-width:none;white-space:nowrap}
+.sl-det-foot-author{font-size:11px;color:var(--text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.sl-det-foot-left{gap:8px;flex-wrap:wrap}
+@media(max-width:760px){
+  .sl-det-foot-author{max-width:42vw;font-size:10px}
+  .sl-det-foot-right{gap:6px}
+}
+
 .sl-det-foot-meta{display:inline-flex;align-items:center;gap:6px;min-width:0}
 .dt-mode-sw{padding:1px!important;gap:1px!important}
 .dt-mode-sw button{padding:3px 7px!important;min-height:26px!important;min-width:28px!important}
@@ -780,16 +790,67 @@ body.meeting-mode .meet-bar{display:flex}
 .mini-tl-dot.done{background:var(--accent)}
 
 /* Floating Note Toolbar */
-.note-toolbar{position:sticky;top:8px;z-index:15;display:flex;gap:4px;padding:6px 8px;border:1px solid var(--line);border-radius:var(--radius-md);flex-wrap:wrap;align-items:center;background:var(--surface);box-shadow:var(--md-elev-1);margin-bottom:12px}
-html[data-theme="dark"] .note-toolbar{background:var(--surface)}
-.note-toolbar .sep{width:1px;height:20px;background:var(--line);margin:0 3px}
-.note-toolbar .tb-btn{min-width:32px;height:32px;padding:0 7px;border-radius:var(--radius-sm);font-size:13px;font-weight:600;color:var(--text2);display:inline-flex;align-items:center;justify-content:center;transition:background .1s}
-.note-toolbar .tb-btn:hover,.note-toolbar .tb-btn.on{background:var(--brand-soft);color:var(--md-on-primary-container)}
-.tb-dot{width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(34,37,42,.2);cursor:pointer;padding:0;display:inline-block}
-.tb-custom-btn{width:24px;height:24px;border-radius:6px;border:1px dashed var(--border);display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:var(--text2);cursor:pointer}
-.tb-custom-btn:hover{border-color:var(--accent);color:var(--accent)}
 
-.note-editor{min-height:240px;padding:12px 2px;outline:none;font-size:14.5px;line-height:1.68}
+/* Tiptap / ProseMirror root shares .note-editor chrome */
+.note-editor.ProseMirror{white-space:pre-wrap;word-wrap:break-word}
+.note-editor.ProseMirror p.is-editor-empty:first-child::before,
+.note-editor.ProseMirror .is-empty::before{color:var(--text3);content:attr(data-placeholder);float:left;height:0;pointer-events:none}
+.note-editor ul[data-type="taskList"],.note-editor .note-task-list{list-style:none;padding-left:0}
+.note-editor ul[data-type="taskList"] li,.note-editor .note-task-list li{display:flex;align-items:flex-start;gap:8px}
+.note-editor ul[data-type="taskList"] li > label{flex-shrink:0;margin-top:3px}
+.note-editor{
+  contain:content;
+  -webkit-font-smoothing:antialiased;
+  caret-color:var(--brand);
+}
+.note-editor:focus{outline:none}
+.note-editor strong,.note-editor em,.note-editor u,.note-editor s{transition:none}
+
+/* Note toolbar — desktop/tablet wrap; phone = single-row horizontal scroll */
+.note-toolbar{
+  position:sticky;top:8px;z-index:15;
+  display:flex;flex-wrap:wrap;align-items:center;gap:4px;
+  padding:6px 8px;margin-bottom:12px;
+  border:1px solid var(--line);border-radius:var(--radius-md);
+  background:var(--surface);box-shadow:var(--md-elev-1);
+  max-width:100%;box-sizing:border-box;
+}
+html[data-theme="dark"] .note-toolbar{background:var(--surface)}
+.note-toolbar .sep{width:1px;height:20px;background:var(--line);margin:0 3px;flex:0 0 auto;align-self:center}
+.note-toolbar .tb-group{
+  display:inline-flex;align-items:center;gap:3px;
+  flex:0 0 auto;flex-wrap:nowrap;max-width:100%;
+}
+.tb-hl-group{
+  display:inline-flex;align-items:center;gap:4px;
+  flex:0 0 auto;flex-wrap:nowrap;
+}
+.tb-hl-label{font-size:11px;font-weight:700;color:var(--text3);margin-right:2px;font-family:var(--font-mono);flex:0 0 auto}
+.note-editor mark.note-hl,.note-editor span.note-hl{border-radius:3px;padding:0 .12em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+
+.note-toolbar .tb-btn{
+  min-width:32px;height:32px;padding:0 7px;border-radius:var(--radius-sm);
+  font-size:13px;font-weight:600;color:var(--text2);
+  display:inline-flex;align-items:center;justify-content:center;
+  transition:background .1s;flex:0 0 auto;border:none;background:transparent;cursor:pointer;
+}
+.note-toolbar .tb-btn:hover,.note-toolbar .tb-btn.on{background:var(--brand-soft);color:var(--md-on-primary-container)}
+.tb-dot{
+  width:18px;height:18px;border-radius:50%;
+  border:1.5px solid rgba(34,37,42,.2);cursor:pointer;padding:0;
+  display:inline-block;flex:0 0 auto;vertical-align:middle;
+}
+.tb-custom-btn{
+  width:24px;height:24px;border-radius:6px;border:1px dashed var(--border);
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:11px;color:var(--text2);cursor:pointer;flex:0 0 auto;background:transparent;
+}
+.tb-custom-btn:hover{border-color:var(--accent);color:var(--accent)}
+/* Compact color trigger used on narrow screens */
+.tb-color-menu-btn{display:none}
+
+.note-editor{min-height:240px;padding:12px 2px;outline:none;font-size:14.5px;line-height:1.68;max-width:100%;overflow-x:auto;word-break:break-word}
+.note-editor.ProseMirror{min-height:200px;padding:8px 4px}
 .note-editor:empty:before{content:attr(data-placeholder);color:var(--text3)}
 .note-editor h1{font-size:1.5em;margin:.5em 0 .25em}.note-editor h2{font-size:1.25em;margin:.45em 0 .2em}.note-editor h3{font-size:1.08em;margin:.4em 0 .2em}
 .note-editor table{border-collapse:collapse;width:100%;margin:8px 0}.note-editor td,.note-editor th{border:1px solid var(--border);padding:6px 10px;min-width:50px}
@@ -852,14 +913,34 @@ body.kb-open .sl-detail{bottom:0!important}
   .sl-det-top .fn-group .fn-btn{font-size:0;padding:0 8px;gap:0}
   .sl-det-top .fn-group .fn-btn svg{margin:0}
   .sl-det-top .fn-group .fn-split-arr{font-size:11px;padding:0 6px}
-  .note-toolbar .tb-btn[data-act="tbl-norm"],
-  .note-toolbar .tb-btn[data-act="tbl"],
-  .note-toolbar .tb-btn[data-act="flow"],
-  .note-toolbar .tb-btn[data-act="copyfmt"],
-  .note-toolbar .tb-btn[data-act="clear"],
-  .note-toolbar .tb-btn[data-act="callout"],
-  .note-toolbar span[title="Font Color"],
-  .note-toolbar span[title="Highlight"]{display:none}
+  /* Phone: one horizontal scrolling toolbar row — never stack color dots */
+  .note-toolbar{
+    flex-wrap:nowrap!important;
+    overflow-x:auto;
+    overflow-y:hidden;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+    gap:2px;
+    padding:6px 6px;
+    align-items:center;
+  }
+  .note-toolbar::-webkit-scrollbar{display:none}
+  .note-toolbar .sep{flex-shrink:0}
+  .note-toolbar .tb-btn{min-width:36px;height:36px;flex-shrink:0}
+  .note-toolbar .tb-group{flex-wrap:nowrap;flex-shrink:0}
+  /* Collapse full swatch rows → menu buttons on phone */
+  .note-toolbar .tb-hl-group .tb-dot,
+  .note-toolbar .tb-hl-group .tb-custom-btn,
+  .note-toolbar .tb-hl-group .tb-hl-label{display:none!important}
+  .note-toolbar .tb-hl-group .tb-color-menu-btn{
+    display:inline-flex!important;
+    min-width:36px;height:36px;
+    align-items:center;justify-content:center;
+    border-radius:var(--radius-sm);font-weight:700;font-size:13px;
+    color:var(--text2);border:none;background:transparent;cursor:pointer;flex-shrink:0;
+  }
+  .note-toolbar .tb-hl-group .tb-color-menu-btn:hover{background:var(--brand-soft)}
+  .note-toolbar .tb-btn[data-act="copyfmt"]{display:none}
 }
 @media(min-width:861px){
   .quick-note-fab{display:none!important}
@@ -914,10 +995,9 @@ body.kb-open .sl-detail{bottom:0!important}
   /* Compact Flow Step / Parent in top bar on mobile */
   .sl-det-top #dt-jump,.sl-det-top #dt-parent{font-size:0;padding:0 8px;gap:0;min-height:32px}
   .sl-det-top #dt-jump svg,.sl-det-top #dt-parent svg{margin:0}
-  .note-toolbar{top:4px;padding:6px 8px;gap:4px;margin-bottom:8px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-  .note-toolbar::-webkit-scrollbar{display:none}
-  .note-toolbar .tb-btn{min-width:34px;height:34px;flex-shrink:0}
-  .note-toolbar .sep{margin:0 2px}
+  .note-toolbar{top:4px;margin-bottom:8px}
+  .note-editor,.note-editor.ProseMirror{min-height:180px;padding:10px 2px;font-size:15px;line-height:1.65}
+  .sl-det-body{overflow-x:hidden}
   /* Table bar: keep primary only; secondary lives in More */
   .note-tbl-bar{flex-wrap:nowrap;overflow:visible;gap:6px;padding:6px}
   .note-tbl-bar-primary{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:1px}
@@ -1405,6 +1485,7 @@ body.kb-open .sl-detail{bottom:0!important}
 /* Inline Element Reference Label */
 .note-editor .note-el-ref{display:inline-flex;align-items:center;gap:4px;background:var(--md-secondary-container);color:var(--md-on-secondary-container);border:1px solid rgba(0,106,106,.22);border-radius:9999px;padding:1px 9px;font-size:12px;font-weight:600;margin:0 2px;cursor:pointer;user-select:none;vertical-align:baseline}
 .note-editor .note-el-ref:hover{background:var(--md-primary-container);color:var(--md-on-primary-container)}
+.note-editor .note-task-ref{display:inline-flex;align-items:center;gap:4px;background:var(--md-secondary-container);color:var(--md-on-secondary-container);border-radius:6px;padding:1px 8px;font-size:12px;font-weight:600;margin:0 2px;cursor:pointer;user-select:none}
 .note-editor .note-web-ref{display:inline-flex;align-items:center;gap:4px;background:var(--green-bg);color:var(--green-t);border:1px solid rgba(42,123,86,.24);border-radius:9999px;padding:1px 9px;font-size:12px;font-weight:600;margin:0 2px;text-decoration:none;cursor:pointer;user-select:none;vertical-align:baseline}
 .note-editor .note-web-ref:hover{filter:brightness(.96);text-decoration:underline}
 /* Notion/Loop Database Block */
@@ -1891,7 +1972,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:2,minor:18,build:'20261215.245'};
+const APP_VER={significant:6,major:3,minor:5,build:'20261215.560'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -2686,7 +2767,7 @@ function showShortcutsModal(){
     <div class="layer-row"><span style="flex:1">New Action / Note</span><span class="kbd">N</span></div>
     <div class="layer-row"><span style="flex:1">Navigate list / Toggle complete</span><span><span class="kbd">↑</span> <span class="kbd">↓</span> / <span class="kbd">X</span></span></div>
     <div class="layer-row"><span style="flex:1">Toggle Reading Comments</span><span class="kbd">C</span></div>
-    <div class="layer-row"><span style="flex:1">Slash commands (in Note)</span><span><span class="kbd">/task</span> <span class="kbd">/tag</span> <span class="kbd">/step</span> <span class="kbd">/H1</span> <span class="kbd">@note</span></span></div>
+    <div class="layer-row"><span style="flex:1">Slash commands (in Note)</span><span><span class="kbd">/step</span> <span class="kbd">/note</span> <span class="kbd">/H1</span> <span class="kbd">/table</span></span></div>
     <h4 class="set-sec" style="margin-top:14px">Flows Whiteboard</h4>
     <div class="layer-row"><span style="flex:1">Undo / Redo</span><span><span class="kbd">Ctrl/⌘ + Z</span> / <span class="kbd">Ctrl/⌘ + Y</span></span></div>
     <div class="layer-row"><span style="flex:1">Copy / Paste / Duplicate / Delete</span><span><span class="kbd">⌘C</span> <span class="kbd">⌘V</span> <span class="kbd">⌘D</span> <span class="kbd">Del</span></span></div>
@@ -3855,47 +3936,76 @@ async function renderWorkspace(){
   await renderDetailPane(det);
 }
 
-/* 1.25x Note Toolbar with In-App Color Pickers */
+/* Note Toolbar — block-first + bold/italic + highlighters */
 function noteToolbarHtml(){
-  return`<div class="note-toolbar">
-    <button type="button" class="tb-btn" data-act="undo" title="Undo (Ctrl/Cmd+Z)">${ico('undo',16)}</button>
-    <button type="button" class="tb-btn" data-act="redo" title="Redo (Ctrl/Cmd+Y)">${ico('redo',16)}</button>
-    <span class="sep"></span>
-    <button type="button" class="tb-btn" data-act="tbl-norm" title="Insert Table (/table)">${ico('table',17)}</button>
-    <button type="button" class="tb-btn" data-act="tbl" title="Insert Database (/database)">${ico('tableSmart',17)}</button>
-    <button type="button" class="tb-btn" data-act="flow" title="Link Flow Step (*step)">${ico('link',17)}</button>
-    <button type="button" class="tb-btn" data-act="att" title="Attach File">${ico('clip',17)}</button>
-    <span class="sep"></span>
-    <button type="button" class="tb-btn" data-fmt="p" title="Normal Text">T</button>
-    <button type="button" class="tb-btn" data-fmt="h1" title="Heading 1">H1</button>
-    <button type="button" class="tb-btn" data-fmt="h2" title="Heading 2">H2</button>
-    <button type="button" class="tb-btn" data-fmt="h3" title="Heading 3">H3</button>
-    <span class="sep"></span>
-    <button type="button" class="tb-btn" data-cmd="bold" title="Bold"><b>B</b></button>
-    <button type="button" class="tb-btn" data-cmd="italic" title="Italic"><i>I</i></button>
-    <button type="button" class="tb-btn" data-cmd="underline" title="Underline"><u>U</u></button>
-    <button type="button" class="tb-btn" data-act="copyfmt" title="Copy Format (Format Painter)">🖌️</button>
-    <button type="button" class="tb-btn" data-act="clear" title="Clear formatting">${ico('clearFmt',16)}</button>
-    <span class="sep"></span>
-    <span style="display:inline-flex;align-items:center;gap:4px" title="Font Color">
-      <span style="font-size:12px;font-weight:700;color:var(--text3)">A</span>
-      <button type="button" class="tb-dot" data-fc="#22252A" style="background:#22252A" title="Charcoal Ink"></button>
-      <button type="button" class="tb-dot" data-fc="#2E8B8B" style="background:#2E8B8B" title="Teal"></button>
-      <button type="button" class="tb-dot" data-fc="#D94F45" style="background:#D94F45" title="Red"></button>
-      <button type="button" class="tb-custom-btn" data-fc-pop title="Custom font color">+</button>
+  const HLs=[
+    ['#FEF08A','Yellow'],
+    ['#FDE68A','Amber'],
+    ['#BBF7D0','Mint'],
+    ['#A5F3FC','Cyan'],
+    ['#DDD6FE','Lavender'],
+    ['#FECACA','Rose'],
+    ['#FED7AA','Peach'],
+    ['#E5E7EB','Grey']
+  ];
+  const FGs=[
+    ['#22252A','Ink'],
+    ['#006A6A','Teal'],
+    ['#D94B38','Coral'],
+    ['#2A7B56','Green'],
+    ['#B8531E','Orange'],
+    ['#6750A4','Purple'],
+    ['#1D4ED8','Blue'],
+    ['#9CA3AF','Muted']
+  ];
+  return`<div class="note-toolbar" data-note-model="block-first" role="toolbar" aria-label="Note formatting">
+    <span class="tb-group">
+      <button type="button" class="tb-btn" data-act="undo" title="Undo (Ctrl/Cmd+Z)" aria-label="Undo">${ico('undo',16)}</button>
+      <button type="button" class="tb-btn" data-act="redo" title="Redo (Ctrl/Cmd+Y)" aria-label="Redo">${ico('redo',16)}</button>
     </span>
-    <span style="display:inline-flex;align-items:center;gap:4px;margin-left:4px" title="Highlight">
-      <span style="font-size:12px;font-weight:700;color:var(--text3)">HL</span>
-      <button type="button" class="tb-dot" data-hl="#FDF6D8" style="background:#FDF6D8" title="Warm Yellow"></button>
-      <button type="button" class="tb-dot" data-hl="#E6F4EC" style="background:#E6F4EC" title="Mint"></button>
-      <button type="button" class="tb-custom-btn" data-hl-pop title="Custom highlight">+</button>
+    <span class="sep" aria-hidden="true"></span>
+    <span class="tb-group">
+      <button type="button" class="tb-btn" data-act="tbl-norm" title="Insert Table (/table)" aria-label="Table">${ico('table',17)}</button>
+      <button type="button" class="tb-btn" data-act="flow" title="Link Flow Step (/step)" aria-label="Flow step">${ico('link',17)}</button>
+      <button type="button" class="tb-btn" data-act="att" title="Attach File (/att)" aria-label="Attach">${ico('clip',17)}</button>
     </span>
-    <span class="sep"></span>
-    <button type="button" class="tb-btn" data-act="callout" title="Callout / Quote (/callout)">${ico('quote',17)}</button>
-    <button type="button" class="tb-btn" data-cmd="insertUnorderedList" title="Bulleted List">${ico('list',17)}</button>
-    <button type="button" class="tb-btn" data-cmd="insertOrderedList" title="Numbered List">${ico('listOrd',17)}</button>
+    <span class="sep" aria-hidden="true"></span>
+    <span class="tb-group">
+      <button type="button" class="tb-btn" data-fmt="p" title="Normal paragraph">T</button>
+      <button type="button" class="tb-btn" data-fmt="h1" title="Heading 1">H1</button>
+      <button type="button" class="tb-btn" data-fmt="h2" title="Heading 2">H2</button>
+      <button type="button" class="tb-btn" data-fmt="h3" title="Heading 3">H3</button>
+    </span>
+    <span class="sep" aria-hidden="true"></span>
+    <span class="tb-group">
+      <button type="button" class="tb-btn" data-cmd="bold" title="Bold"><b>B</b></button>
+      <button type="button" class="tb-btn" data-cmd="italic" title="Italic"><i>I</i></button>
+      <button type="button" class="tb-btn" data-cmd="underline" title="Underline"><u>U</u></button>
+      <button type="button" class="tb-btn" data-act="clear" title="Clear formatting" aria-label="Clear format">${ico('clearFmt',16)}</button>
+    </span>
+    <span class="sep" aria-hidden="true"></span>
+    <span class="tb-hl-group" data-color-group="fg" title="Font color">
+      <button type="button" class="tb-color-menu-btn" data-fg-menu title="Font color">A</button>
+      <span class="tb-hl-label">A</span>
+      ${FGs.map(([c,n])=>`<button type="button" class="tb-dot tb-fg" data-fg="${c}" style="background:${c}" title="${n} text" aria-label="${n} text"></button>`).join('')}
+      <button type="button" class="tb-custom-btn" data-fg-pop title="Custom font color">+</button>
+    </span>
+    <span class="sep" aria-hidden="true"></span>
+    <span class="tb-hl-group" data-color-group="hl" title="Highlighters">
+      <button type="button" class="tb-color-menu-btn" data-hl-menu title="Highlight">HL</button>
+      <span class="tb-hl-label">HL</span>
+      ${HLs.map(([c,n])=>`<button type="button" class="tb-dot" data-hl="${c}" style="background:${c}" title="${n} highlight" aria-label="${n} highlight"></button>`).join('')}
+      <button type="button" class="tb-custom-btn" data-hl-pop title="Custom highlighter">+</button>
+    </span>
+    <span class="sep" aria-hidden="true"></span>
+    <span class="tb-group">
+      <button type="button" class="tb-btn" data-act="callout" title="Callout (/callout)" aria-label="Callout">${ico('quote',17)}</button>
+      <button type="button" class="tb-btn" data-cmd="insertUnorderedList" title="Bulleted list" aria-label="Bullet list">${ico('list',17)}</button>
+      <button type="button" class="tb-btn" data-cmd="insertOrderedList" title="Numbered list" aria-label="Numbered list">${ico('listOrd',17)}</button>
+    </span>
   </div>`;
 }
+
 
 function edGetRange(ed){
   const sel=window.getSelection();
@@ -3908,6 +4018,9 @@ function edGetRange(ed){
   return{sel,range:r};
 }
 function edInsertHtml(ed,html){
+  if(S._tipTapNote&&S._tipTapNote.editor){
+    try{S._tipTapNote.editor.chain().focus().insertContent(html).run();return}catch(e){console.warn('tiptap insert',e)}
+  }
   const{sel,range}=edGetRange(ed);
   range.deleteContents();
   const tpl=document.createElement('template');
@@ -3973,22 +4086,119 @@ function edWrapInline(ed,tagName,styleObj=null){
   const nr=document.createRange();nr.selectNodeContents(el);
   sel?.removeAllRanges();sel?.addRange(nr);
 }
-function edFormatBlock(ed,tag){
-  const{sel,range}=edGetRange(ed);
-  let blk=range.startContainer;
-  if(blk.nodeType===3)blk=blk.parentElement;
-  while(blk&&blk!==ed&&blk.parentElement!==ed&&!/^(P|H1|H2|H3|DIV|LI|BLOCKQUOTE)$/i.test(blk.tagName))blk=blk.parentElement;
-  const target=document.createElement(tag);
-  if(blk&&blk!==ed&&!/^(UL|OL|TABLE)$/i.test(blk.tagName)){
-    while(blk.firstChild)target.appendChild(blk.firstChild);
-    blk.replaceWith(target);
-  }else{
-    const frag=range.collapsed?document.createTextNode('\u200B'):range.extractContents();
-    target.appendChild(frag);
-    range.insertNode(target);
+function edFindBlock(ed,node){
+  let blk=node;
+  if(blk&&blk.nodeType===3)blk=blk.parentElement;
+  while(blk&&blk!==ed&&blk.parentElement&&blk.parentElement!==ed&&!/^(P|H1|H2|H3|DIV|LI|BLOCKQUOTE|PRE)$/i.test(blk.tagName||'')){
+    blk=blk.parentElement;
   }
-  const nr=document.createRange();nr.selectNodeContents(target);nr.collapse(false);
-  sel?.removeAllRanges();sel?.addRange(nr);
+  if(blk&&blk!==ed&&/^(P|H1|H2|H3|DIV|LI|BLOCKQUOTE|PRE)$/i.test(blk.tagName||''))return blk;
+  // climb one more if direct child is a block
+  if(blk&&blk!==ed&&blk.parentElement===ed)return blk;
+  return null;
+}
+/** Top-level block children of the editor that intersect the given range (or caret). */
+function edBlocksInRange(ed,range){
+  const BLOCK_RE=/^(P|H1|H2|H3|DIV|LI|BLOCKQUOTE|PRE|UL|OL)$/i;
+  const out=[];
+  const kids=[...ed.childNodes];
+  if(!kids.length)return out;
+  // If range is collapsed or lives inside a single block, return that one
+  const startBlk=edFindBlock(ed,range.startContainer);
+  if(range.collapsed){
+    if(startBlk)out.push(startBlk);
+    return out;
+  }
+  const endBlk=edFindBlock(ed,range.endContainer);
+  // Collect every direct block child that intersects the selection
+  for(const ch of kids){
+    if(ch.nodeType!==1)continue;
+    if(!BLOCK_RE.test(ch.tagName))continue;
+    try{
+      // Skip if selection is completely before or after this node
+      const before=range.compareBoundaryPoints(Range.END_TO_START,(()=>{const r=document.createRange();r.selectNode(ch);return r})())>0;
+      const after=range.compareBoundaryPoints(Range.START_TO_END,(()=>{const r=document.createRange();r.selectNode(ch);return r})())<0;
+      if(before||after)continue;
+      out.push(ch);
+    }catch{
+      // Fallback: include if start or end block matches
+      if(ch===startBlk||ch===endBlk)out.push(ch);
+    }
+  }
+  // If nothing matched but we have a start block, use it
+  if(!out.length&&startBlk)out.push(startBlk);
+  // Deduplicate while preserving order
+  return [...new Set(out)];
+}
+function edReplaceBlockTag(blk,tag){
+  if(!blk||!blk.parentNode)return null;
+  tag=(tag||'p').toLowerCase();
+  // Don't replace list containers wholesale — only LI
+  if(/^(UL|OL|TABLE)$/i.test(blk.tagName))return blk;
+  if(blk.tagName.toLowerCase()===tag)return blk;
+  const target=document.createElement(tag);
+  while(blk.firstChild)target.appendChild(blk.firstChild);
+  // copy a few useful attrs
+  if(blk.id)target.id=blk.id;
+  blk.replaceWith(target);
+  return target;
+}
+function edFormatBlock(ed,tag){
+  tag=(tag||'p').toLowerCase();
+  const{sel,range}=edGetRange(ed);
+  // Empty editor: seed a block
+  if(!ed.childNodes.length||(ed.childNodes.length===1&&ed.firstChild.nodeType===3&&!ed.firstChild.textContent.trim())){
+    ed.innerHTML='';
+    const seed=document.createElement(tag);
+    seed.appendChild(document.createTextNode('\u200B'));
+    ed.appendChild(seed);
+    const nr=document.createRange();nr.selectNodeContents(seed);nr.collapse(false);
+    sel?.removeAllRanges();sel?.addRange(nr);
+    return seed;
+  }
+  let blocks=edBlocksInRange(ed,range);
+  // If selection covers the editor itself (e.g. Ctrl+A) and we got no blocks, treat all direct block kids
+  if(!blocks.length){
+    const BLOCK_RE=/^(P|H1|H2|H3|DIV|LI|BLOCKQUOTE|PRE)$/i;
+    blocks=[...ed.children].filter(ch=>BLOCK_RE.test(ch.tagName));
+  }
+  // Still nothing — selection is loose text or the editor node: wrap/convert carefully
+  if(!blocks.length){
+    // Avoid nesting: extract text, put into a single target block
+    const text=range.collapsed?'':range.toString();
+    if(!range.collapsed)range.deleteContents();
+    // Clean up any leftover empty wrappers from the extract
+    [...ed.querySelectorAll('p,h1,h2,h3,div')].forEach(el=>{
+      if(el!==ed&&!el.textContent.trim()&&!el.querySelector('img,table,.note-task,.note-callout,.note-timeline,.note-db-block'))el.remove();
+    });
+    const target=document.createElement(tag);
+    target.appendChild(document.createTextNode(text||'\u200B'));
+    // Insert at caret or append
+    try{
+      const r2=edGetRange(ed).range;
+      r2.insertNode(target);
+    }catch{
+      ed.appendChild(target);
+    }
+    const nr=document.createRange();nr.selectNodeContents(target);nr.collapse(false);
+    sel?.removeAllRanges();sel?.addRange(nr);
+    return target;
+  }
+  let last=null;
+  for(const blk of blocks){
+    last=edReplaceBlockTag(blk,tag)||last;
+  }
+  if(last){
+    const nr=document.createRange();
+    // Keep caret at end of last converted block if selection was collapsed; otherwise select contents of last
+    if(range.collapsed){
+      nr.selectNodeContents(last);nr.collapse(false);
+    }else{
+      nr.selectNodeContents(last);nr.collapse(false);
+    }
+    sel?.removeAllRanges();sel?.addRange(nr);
+  }
+  return last;
 }
 function edToggleList(ed,ordered){
   const{sel,range}=edGetRange(ed);
@@ -4001,69 +4211,193 @@ function edToggleList(ed,ordered){
   const nr=document.createRange();nr.selectNodeContents(li);nr.collapse(false);
   sel?.removeAllRanges();sel?.addRange(nr);
 }
+function edUnwrapTag(root,tagNames){
+  const set=new Set(tagNames.map(t=>t.toUpperCase()));
+  const walk=node=>{
+    if(!node)return;
+    const kids=[...node.childNodes];
+    for(const ch of kids){
+      if(ch.nodeType===1){
+        walk(ch);
+        if(set.has(ch.tagName)){
+          const parent=ch.parentNode;
+          while(ch.firstChild)parent.insertBefore(ch.firstChild,ch);
+          parent.removeChild(ch);
+        }
+      }
+    }
+  };
+  walk(root);
+}
+function edClearOneBlock(blk){
+  if(!blk||blk.nodeType!==1)return blk;
+  edUnwrapTag(blk,['STRONG','B','EM','I','U','S','STRIKE','SPAN','FONT','MARK']);
+  blk.querySelectorAll('mark.note-hl,span.note-hl').forEach(m=>{
+    const p=m.parentNode;if(!p)return;
+    while(m.firstChild)p.insertBefore(m.firstChild,m);
+    p.removeChild(m);
+  });
+  blk.querySelectorAll('*').forEach(el=>{
+    el.removeAttribute('style');
+    el.removeAttribute('color');
+    el.removeAttribute('face');
+    el.removeAttribute('size');
+  });
+  if(/^(H1|H2|H3|BLOCKQUOTE|PRE|DIV)$/i.test(blk.tagName)){
+    return edReplaceBlockTag(blk,'p')||blk;
+  }
+  return blk;
+}
 function edClearFormat(ed){
   const{sel,range}=edGetRange(ed);
-  if(range.collapsed){edFormatBlock(ed,'p');return}
-  const txt=range.toString();
-  edInsertText(ed,txt);
+  // Collapsed: clear the current block only
+  if(range.collapsed){
+    const blk=edFindBlock(ed,range.startContainer);
+    if(blk&&blk!==ed){
+      const out=edClearOneBlock(blk);
+      const nr=document.createRange();nr.selectNodeContents(out);nr.collapse(false);
+      sel?.removeAllRanges();sel?.addRange(nr);
+    }
+    return;
+  }
+  // Non-collapsed: clear every top-level block that intersects the selection
+  try{
+    let blocks=edBlocksInRange(ed,range);
+    if(!blocks.length){
+      const BLOCK_RE=/^(P|H1|H2|H3|DIV|LI|BLOCKQUOTE|PRE)$/i;
+      blocks=[...ed.children].filter(ch=>BLOCK_RE.test(ch.tagName));
+    }
+    if(blocks.length){
+      let last=null;
+      for(const blk of blocks)last=edClearOneBlock(blk);
+      if(last){
+        const nr=document.createRange();nr.selectNodeContents(last);nr.collapse(false);
+        sel?.removeAllRanges();sel?.addRange(nr);
+      }
+      return;
+    }
+    // Fallback for weird partial selections: extract, strip, reinsert as paragraphs
+    const frag=range.extractContents();
+    const holder=document.createElement('div');
+    holder.appendChild(frag);
+    edUnwrapTag(holder,['STRONG','B','EM','I','U','S','STRIKE','SPAN','FONT','MARK']);
+    holder.querySelectorAll('*').forEach(el=>{el.removeAttribute('style');el.removeAttribute('color');el.removeAttribute('face');el.removeAttribute('size')});
+    // Flatten headings/blockquote and avoid nested p/h*
+    holder.querySelectorAll('h1,h2,h3,blockquote,pre').forEach(h=>{
+      const p=document.createElement('p');
+      while(h.firstChild)p.appendChild(h.firstChild);
+      h.replaceWith(p);
+    });
+    // Unwrap accidental nested paragraphs
+    holder.querySelectorAll('p p,h1 p,h2 p,h3 p').forEach(inner=>{
+      const parent=inner.parentNode;
+      while(inner.firstChild)parent.insertBefore(inner.firstChild,inner);
+      parent.removeChild(inner);
+    });
+    const nodes=[...holder.childNodes];
+    if(!nodes.length){
+      const tn=document.createTextNode('');
+      range.insertNode(tn);
+    }else{
+      let last=null;
+      for(const n of nodes){last=n;range.insertNode(n);range.setStartAfter(n);range.collapse(true)}
+      if(last){
+        const nr=document.createRange();
+        nr.setStartAfter(last);nr.collapse(true);
+        sel?.removeAllRanges();sel?.addRange(nr);
+      }
+    }
+  }catch(err){
+    const txt=range.toString();
+    edInsertText(ed,txt);
+  }
 }
 
 function wireNoteToolbar(host,ed,sched,{onFlow,onAtt,onTask,onUndo,onRedo}){
-  host.querySelector('[data-act="undo"]')?.addEventListener('click',()=>onUndo&&onUndo());
-  host.querySelector('[data-act="redo"]')?.addEventListener('click',()=>onRedo&&onRedo());
-  host.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>{
+  // Preserve caret/selection when clicking toolbar (buttons steal focus on mousedown)
+  let savedRng=null;
+  const remember=()=>{
+    const sel=window.getSelection();
+    if(sel&&sel.rangeCount&&ed.contains(sel.anchorNode)){
+      try{savedRng=sel.getRangeAt(0).cloneRange()}catch{savedRng=null}
+    }
+  };
+  const restore=()=>{
+    if(!savedRng)return;
+    try{
+      const sel=window.getSelection();
+      sel.removeAllRanges();sel.addRange(savedRng);
+    }catch{}
+    ed.focus();
+  };
+  ed.addEventListener('keyup',remember);
+  ed.addEventListener('mouseup',remember);
+  ed.addEventListener('focus',remember);
+  const bindTool=(el,fn)=>{
+    if(!el)return;
+    el.addEventListener('mousedown',e=>{e.preventDefault();remember();restore();fn(e)});
+  };
+  bindTool(host.querySelector('[data-act="undo"]'),()=>onUndo&&onUndo());
+  bindTool(host.querySelector('[data-act="redo"]'),()=>onRedo&&onRedo());
+  host.querySelectorAll('[data-cmd]').forEach(b=>bindTool(b,()=>{
     const c=b.dataset.cmd;
     if(c==='bold')edWrapInline(ed,'strong');
     else if(c==='italic')edWrapInline(ed,'em');
-    else if(c==='underline')edWrapInline(ed,'u');
     else if(c==='insertUnorderedList')edToggleList(ed,false);
     else if(c==='insertOrderedList')edToggleList(ed,true);
-    ed.focus();sched();
+    remember();sched();
+  }));
+  host.querySelectorAll('[data-fmt]').forEach(b=>bindTool(b,()=>{edFormatBlock(ed,b.dataset.fmt);remember();sched()}));
+  bindTool(host.querySelector('[data-act="clear"]'),()=>{edClearFormat(ed);remember();sched()});
+  // Highlighters only (no font color / format painter)
+  const applyHighlight=col=>{
+    restore();
+    // Use mark.note-hl so clear can target highlights without killing structure
+    const{sel,range}=edGetRange(ed);
+    if(range.collapsed){
+      // Toggle highlight on word/block selection soft: apply to current word
+      const blk=edFindBlock(ed,range.startContainer);
+      // insert mark with zero-width space for continued typing
+      edWrapInline(ed,'mark',{backgroundColor:col});
+      // tag class after wrap
+      try{
+        const s=window.getSelection();
+        if(s&&s.anchorNode){
+          let el=s.anchorNode.nodeType===3?s.anchorNode.parentElement:s.anchorNode;
+          if(el&&el.tagName==='MARK'){el.classList.add('note-hl');el.setAttribute('data-hl',col)}
+        }
+      }catch{}
+    }else{
+      edWrapInline(ed,'mark',{backgroundColor:col});
+      try{
+        const s=window.getSelection();
+        if(s&&s.rangeCount){
+          const root=s.getRangeAt(0).commonAncestorContainer;
+          const scope=root.nodeType===3?root.parentElement:root;
+          (scope?.querySelectorAll?scope.querySelectorAll('mark'):[]).forEach(m=>{
+            if(m.style.backgroundColor){m.classList.add('note-hl');m.setAttribute('data-hl',col)}
+          });
+          // also the mark itself if selection is inside one mark
+          let el=s.anchorNode;if(el&&el.nodeType===3)el=el.parentElement;
+          if(el&&el.tagName==='MARK'){el.classList.add('note-hl');el.style.backgroundColor=col;el.setAttribute('data-hl',col)}
+        }
+      }catch{}
+    }
+    remember();sched();
+  };
+  host.querySelectorAll('[data-hl]').forEach(b=>bindTool(b,()=>applyHighlight(b.dataset.hl)));
+  bindTool(host.querySelector('[data-hl-pop]'),e=>{
+    e.stopPropagation();
+    openColorPopover(e.currentTarget||host.querySelector('[data-hl-pop]'),'#FEF08A',c=>applyHighlight(c));
   });
-  host.querySelectorAll('[data-fmt]').forEach(b=>b.onclick=()=>{edFormatBlock(ed,b.dataset.fmt);ed.focus();sched()});
-  host.querySelector('[data-act="clear"]')?.addEventListener('click',()=>{edClearFormat(ed);ed.focus();sched()});
-  const copyFmtBtn=host.querySelector('[data-act="copyfmt"]');
-  let copiedFmt=null;
-  copyFmtBtn?.addEventListener('click',()=>{
-    if(copiedFmt){copiedFmt=null;copyFmtBtn.classList.remove('on');toast('Format painter off');return}
-    const sel=window.getSelection();
-    if(!sel||!sel.rangeCount||!ed.contains(sel.anchorNode)){toast('Place cursor in formatted text first');return}
-    const el=sel.anchorNode.nodeType===3?sel.anchorNode.parentElement:sel.anchorNode;
-    const cs=getComputedStyle(el);
-    copiedFmt={
-      fontWeight:cs.fontWeight,
-      fontStyle:cs.fontStyle,
-      textDecoration:cs.textDecorationLine&&cs.textDecorationLine!=='none'?cs.textDecorationLine:'',
-      color:cs.color,
-      backgroundColor:(cs.backgroundColor&&cs.backgroundColor!=='rgba(0, 0, 0, 0)'&&cs.backgroundColor!=='transparent')?cs.backgroundColor:'',
-      fontSize:cs.fontSize
-    };
-    copyFmtBtn.classList.add('on');
-    toast('Format copied — select text to apply');
-  });
-  ed.addEventListener('mouseup',()=>{
-    if(!copiedFmt)return;
-    const sel=window.getSelection();
-    if(!sel||!sel.rangeCount||sel.isCollapsed||!ed.contains(sel.anchorNode))return;
-    const st={};
-    for(const[k,v]of Object.entries(copiedFmt)){if(v)st[k]=v}
-    edWrapInline(ed,'span',st);
-    copiedFmt=null;copyFmtBtn?.classList.remove('on');
-    sched();toast('Format applied');
-  });
-  host.querySelector('[data-act="tbl-norm"]')?.addEventListener('click',()=>{ed.focus();edInsertTableHtml(ed,'<table data-normal="1"><thead><tr><th>Column 1</th><th>Column 2</th><th>Column 3</th></tr></thead><tbody><tr><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td></tr></tbody></table><p><br/></p>');enhanceNoteTables(ed,sched);sched()});
-  host.querySelector('[data-act="tbl"]')?.addEventListener('click',()=>{ed.focus();edInsertTableHtml(ed,buildNoteDatabaseHtml()+'<p><br/></p>');enhanceNoteTables(ed,sched);sched()});
-  host.querySelector('[data-act="callout"]')?.addEventListener('click',()=>{ed.focus();edInsertHtml(ed,'<div class="note-callout">Key observation…</div><p></p>');sched()});
-  host.querySelector('[data-act="flow"]')?.addEventListener('click',()=>onFlow&&onFlow());
-  host.querySelector('[data-act="att"]')?.addEventListener('click',()=>onAtt&&onAtt());
-  host.querySelector('[data-act="task"]')?.addEventListener('click',()=>onTask&&onTask());
-  const setFc=col=>{edWrapInline(ed,'span',{color:col});ed.focus();sched()};
-  const setHl=col=>{edWrapInline(ed,'span',{backgroundColor:col});ed.focus();sched()};
-  host.querySelectorAll('[data-fc]').forEach(b=>b.onclick=()=>setFc(b.dataset.fc));
-  host.querySelector('[data-fc-pop]')?.addEventListener('click',e=>{e.stopPropagation();openColorPopover(e.currentTarget,'#22252A',setFc)});
-  host.querySelectorAll('[data-hl]').forEach(b=>b.onclick=()=>setHl(b.dataset.hl));
-  host.querySelector('[data-hl-pop]')?.addEventListener('click',e=>{e.stopPropagation();openColorPopover(e.currentTarget,'#FDF6D8',setHl)});
+  host.querySelector('[data-act="tbl-norm"]')&&bindTool(host.querySelector('[data-act="tbl-norm"]'),()=>{edInsertTableHtml(ed,'<table data-normal="1"><thead><tr><th>Column 1</th><th>Column 2</th><th>Column 3</th></tr></thead><tbody><tr><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td></tr></tbody></table><p><br/></p>');enhanceNoteTables(ed,sched);sched()});
+  host.querySelector('[data-act="tbl"]')&&bindTool(host.querySelector('[data-act="tbl"]'),()=>{edInsertTableHtml(ed,buildNoteDatabaseHtml()+'<p><br/></p>');enhanceNoteTables(ed,sched);sched()});
+  host.querySelector('[data-act="callout"]')&&bindTool(host.querySelector('[data-act="callout"]'),()=>{edInsertHtml(ed,'<div class="note-callout">Key observation…</div><p></p>');sched()});
+  host.querySelector('[data-act="flow"]')&&bindTool(host.querySelector('[data-act="flow"]'),()=>onFlow&&onFlow());
+  host.querySelector('[data-act="att"]')&&bindTool(host.querySelector('[data-act="att"]'),()=>onAtt&&onAtt());
+  host.querySelector('[data-act="task"]')&&bindTool(host.querySelector('[data-act="task"]'),()=>onTask&&onTask());
 }
+
 
 /* Unified Slash Command Droplist */
 function buildNoteTimelineHtml(labels=['Start','In Progress','Done']){
@@ -4272,7 +4606,25 @@ function wireInlineShortcuts(ed,onTagAdded,sched,onCheckbox,onSubTaskAdded){
       if(it.cmd==='line'){edInsertHtml(ed,'<hr class="note-hr"/><p></p>');pop.hidden=true;activeMatch=null;sched();return}
       if(it.cmd==='line-dashed'){edInsertHtml(ed,'<hr class="note-hr dashed"/><p></p>');pop.hidden=true;activeMatch=null;sched();return}
       if(it.cmd==='checkbox'){edInsertHtml(ed,`<div class="note-task" data-tid="${uid('nt')}" contenteditable="false"><input type="checkbox"/><span class="nt-text" contenteditable="true">New item</span></div>&nbsp;`);if(onCheckbox)onCheckbox();pop.hidden=true;activeMatch=null;sched();return}
-      if(it.cmd==='h1'||it.cmd==='h2'||it.cmd==='h3'||it.cmd==='t'){range.deleteContents();edFormatBlock(ed,it.cmd==='t'?'p':it.cmd);pop.hidden=true;activeMatch=null;sched();return}
+      if(it.cmd==='h1'||it.cmd==='h2'||it.cmd==='h3'||it.cmd==='t'){
+        range.deleteContents();
+        // Ensure caret stays in editor after removing "/h1"
+        try{
+          const sel2=window.getSelection();
+          if(sel2){sel2.removeAllRanges();sel2.addRange(range)}
+        }catch{
+          // range may be detached if the text node was removed — re-anchor to nearest block
+          const blk=edFindBlock(ed,range.startContainer)||ed.lastElementChild||ed;
+          const nr=document.createRange();
+          if(blk&&blk!==ed){nr.selectNodeContents(blk);nr.collapse(false)}
+          else{nr.selectNodeContents(ed);nr.collapse(false)}
+          const sel2=window.getSelection();
+          sel2?.removeAllRanges();sel2?.addRange(nr);
+        }
+        ed.focus();
+        edFormatBlock(ed,it.cmd==='t'?'p':it.cmd);
+        pop.hidden=true;activeMatch=null;sched();return
+      }
       if(it.cmd==='list'){range.deleteContents();edToggleList(ed,false);pop.hidden=true;activeMatch=null;sched();return}
       if(it.cmd==='list-number'){range.deleteContents();edToggleList(ed,true);pop.hidden=true;activeMatch=null;sched();return}
       if(it.cmd==='timeline'){edInsertHtml(ed,buildNoteTimelineHtml(['Start','In Progress','Done'])+'<p></p>');wireNoteTimelines(ed,sched);pop.hidden=true;activeMatch=null;sched();return}
@@ -4569,12 +4921,17 @@ async function renderDetailPane(host){
         ${task.noteMode==='md'?'':noteToolbarHtml()}
         ${atts.length?`<div class="att-bar">${atts.map(a=>`<div class="att-chip">${ico('clip',12)} <span>${esc(a.name)}</span><button type="button" data-att-open="${a.id}">↗</button><button type="button" data-att-rm="${a.id}">✕</button></div>`).join('')}</div>`:''}
         <input type="file" id="dt-att-in" multiple hidden/>
-        <div class="note-editor" id="dt-ed" contenteditable="true" ${task.noteMode==='md'?'hidden':''} data-placeholder="Write rich notes… Type / for commands (/task, /checkbox, /tag, /attachment, /step, /note, /timeline, /H1-/H3, /quote, /table)"></div>
+        <div class="note-editor" id="dt-ed" ${task.noteMode==='md'?'hidden':''} data-placeholder="Write rich notes… Type / for commands (headings, lists, /step, /note, /website, /table…)" data-editor="tiptap"></div>
         <textarea class="note-md-ed" id="dt-md-ed" ${task.noteMode==='md'?'':'hidden'} placeholder="Write Markdown notes… (# Heading, **bold**, - list, - [ ] checkbox, | col |)"></textarea>
       </div>
     </div>
     <div class="sub-float-pop" id="dt-sub-float-pop" ${S._subPopOpen?'':'hidden'}>
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><strong style="font-size:12.5px">Sub-tasks (${subs.length})</strong><button type="button" class="btn btn-g btn-sm" id="dt-sub-float-close">✕</button></div>
+      <div class="dt-parent-row" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card2)">
+        <span style="font-size:11px;font-weight:700;color:var(--text2);flex-shrink:0">Parent</span>
+        ${task.parentTaskId?( ()=>{const pt=S.allTasks.find(x=>x.id===task.parentTaskId);return `<button type="button" class="btn btn-s btn-sm" id="dt-parent-open" title="Open parent" style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ico('note',12)} ${esc((pt&&pt.title)||'Parent')}</button><button type="button" class="btn btn-g btn-sm" id="dt-parent-clear" title="Remove parent" style="color:var(--red)">Clear</button>`;})():`<span style="font-size:12px;color:var(--text3);flex:1">None</span>`}
+        <button type="button" class="btn btn-s btn-sm" id="dt-parent-set" title="Set parent task for this note" style="margin-left:auto">${ico('link',12)} Set parent</button>
+      </div>
       ${subs.map(s=>`<div class="sub-row" style="gap:5px"><input type="checkbox" data-sub-chk="${s.id}" ${isTaskDone(s)?'checked':''}/><span data-sub-title="${s.id}" title="Double-click to rename" style="flex:1;min-width:80px;font-size:12px;cursor:text;overflow-wrap:anywhere;${isTaskDone(s)?'text-decoration:line-through;color:var(--text3)':''}">${esc(s.title)}</span><button type="button" class="sub-mini-in" data-sub-due-btn="${s.id}" title="Set due date &amp; time">${esc(s.fields?.dueDate||'Due')}</button><button type="button" class="btn btn-g btn-sm" data-sub-edit="${s.id}" title="Edit sub-task" style="padding:0 4px;min-height:24px">✎</button><button type="button" class="btn btn-g btn-sm" data-sub-open="${s.id}" title="Jump to text in note / Open sub-task" style="padding:0 4px;min-height:24px">↗</button><button type="button" class="btn btn-g btn-sm" data-sub-del="${s.id}" title="Delete sub-task" style="color:var(--red);padding:0 4px;min-height:24px">✕</button></div>`).join('')||'<div style="font-size:12px;color:var(--text3);padding:6px 0">No sub-tasks yet</div>'}
       <div style="display:flex;gap:6px;align-items:center;margin-top:8px">
         <input class="inp" id="dt-sub-float-add" placeholder="+ Add sub-task (Enter)…" style="min-height:30px;font-size:12px;flex:1"/>
@@ -4583,14 +4940,16 @@ async function renderDetailPane(host){
     </div>
     <div class="sl-det-foot">
       <div class="sl-det-foot-left">
+        <span class="sl-det-foot-meta"><span id="dt-wc">0 words</span><span id="dt-save-st" class="save-st saved">✓ Saved</span></span>
+        <span class="sl-det-foot-author">By ${esc(task.author||S.settings.name||'User')} · ${(task.updatedAt||now()).slice(0,16).replace('T',' ')}</span>
+      </div>
+      <div class="sl-det-foot-right">
         <div class="seg-sw dt-mode-sw" id="dt-mode-sw" title="Rich Text / Markdown">
           <button type="button" data-nmode="rich" class="${(task.noteMode||'rich')==='rich'?'on':''}" title="Rich Text" aria-label="Rich Text Mode">${ico('note',13)}</button>
           <button type="button" data-nmode="md" class="${task.noteMode==='md'?'on':''}" title="Markdown" aria-label="Markdown Mode">${ico('code',13)}</button>
         </div>
         <button type="button" class="dt-sub-foot-btn${S._subPopOpen?' on':''}" id="dt-sub-float-btn" title="Sub-tasks (${subs.length})" aria-label="Sub-tasks (${subs.length})" aria-expanded="${S._subPopOpen?'true':'false'}">${ico('checkSq',13)}<span class="dt-sub-cnt">${subs.length}</span></button>
-        <span class="sl-det-foot-meta"><span id="dt-wc">0 words</span><span id="dt-save-st" class="save-st saved">✓ Saved</span></span>
       </div>
-      <span class="sl-det-foot-right">By ${esc(task.author||S.settings.name||'User')} · ${(task.updatedAt||now()).slice(0,16).replace('T',' ')}</span>
     </div>`;
 
   const fsSlot=isFs?document.getElementById('dt-fs-title-slot'):null;
@@ -4602,14 +4961,114 @@ async function renderDetailPane(host){
   const q=s=>host.querySelector(s)||(fsSlot?fsSlot.querySelector(s):null);
 
   const ed=host.querySelector('#dt-ed'),mdEd=host.querySelector('#dt-md-ed');
-  ed.innerHTML=task.richHtml||(task.fields?.notes?`<p>${esc(task.fields.notes)}</p>`:'');
+  /* Destroy previous Tiptap instance if detail pane re-renders */
+  if(S._tipTapNote&&typeof S._tipTapNote.destroy==='function'){
+    try{S._tipTapNote.destroy()}catch(_){}
+    S._tipTapNote=null;
+  }
+  if(!window.PocketCardsTiptap||typeof window.PocketCardsTiptap.createNoteEditor!=='function'){
+    ed.innerHTML='<p style="color:var(--red);padding:12px">Notes editor failed to load (Tiptap bundle missing). Refresh or reinstall the app shell.</p>';
+    console.error('PocketCardsTiptap missing');
+  }
+  const initialHtml=task.richHtml||(task.fields?.notes?`<p>${esc(task.fields.notes)}</p>`:'');
+  ed.removeAttribute('contenteditable');
+  ed.innerHTML='';
+  if(window.PocketCardsTiptap&&typeof window.PocketCardsTiptap.createNoteEditor==='function'&&task.noteMode!=='md'){
+    S._tipTapNote=window.PocketCardsTiptap.createNoteEditor(ed,{
+      content:'<p></p>',
+      placeholder:ed.getAttribute('data-placeholder')||'Write rich notes… Type / for commands',
+      onUpdate:()=>{},
+      onSlashHost:(cmd,{editor:tipEd})=>{
+        const tip=S._tipTapNote;if(!tip)return;
+        if(cmd==='website'){
+          openModal('Website link',`<div class="field"><label>URL</label><input class="inp" id="web-url" placeholder="https://…"/></div><div class="field"><label>Label (optional)</label><input class="inp" id="web-lbl" placeholder="Display name"/></div>`,{
+            saveLabel:'Insert',center:true,
+            onSave:(m,cl)=>{
+              const url=(m.querySelector('#web-url')?.value||'').trim();if(!url){toast('Enter a URL');return}
+              const lbl=(m.querySelector('#web-lbl')?.value||'').trim()||url.replace(/^https?:\/\//,'');
+              const href=/^https?:\/\//i.test(url)?url:'https://'+url;
+              tip.insertWebRef(href,lbl);
+              cl();sched();
+            }
+          });return}
+        if(cmd==='att'||cmd==='attachment'){
+          const inp=document.createElement('input');inp.type='file';inp.multiple=true;
+          inp.onchange=async()=>{
+            const files=[...inp.files||[]];
+            for(const f of files){
+              const attId=uid('att');
+              await dbPut('attachments',{id:attId,projectId:task.projectId||'',noteId:task.id,name:f.name,type:f.type,size:f.size,blob:f});
+              tip.insertAttRef(attId,f.name);
+            }
+            await refreshWorkspaceData();sched();
+            toast(files.length>1?`${files.length} files attached`:'File attached');
+          };inp.click();return}
+        if(cmd==='step'){
+          (async()=>{
+            const allNodes=await dbAll('nodes');
+            const opts=allNodes.filter(n=>n.label).map(n=>`<button type="button" class="btn btn-s" data-pick-node="${n.id}" style="width:100%;margin-bottom:6px;justify-content:flex-start">◈ ${esc(n.label)} <span class="pill pill-n" style="margin-left:auto">${esc(n.kind)}</span></button>`).join('')||'<p style="color:var(--text3)">No flow nodes yet</p>';
+            const{m,close}=openModal('Link Flow Step',opts,{hideSave:true});
+            m.querySelectorAll('[data-pick-node]').forEach(b=>b.onclick=()=>{
+              const nd=allNodes.find(x=>x.id===b.dataset.pickNode);if(!nd)return;close();
+              tip.insertFlowRef(nd.diagramId,nd.id,nd.label||'Step');
+              sched();
+            });
+          })();return}
+        if(cmd==='note'){
+          const notes=(S.allTasks||[]).filter(t=>t.id!==task.id);
+          const opts=notes.map(t=>{const p=S.projects.find(x=>x.id===t.projectId);return`<button type="button" class="btn btn-s" data-pick-note="${t.id}" style="width:100%;margin-bottom:6px;justify-content:flex-start;text-align:left">📝 ${esc(t.title||'Untitled')} <span class="pill pill-n" style="margin-left:auto">${esc(p?.code||'N/A')}</span></button>`}).join('')||'<p style="color:var(--text3)">No other notes yet</p>';
+          const{m,close}=openModal('Link Note',opts,{hideSave:true});
+          m.querySelectorAll('[data-pick-note]').forEach(b=>b.onclick=()=>{
+            const nt=notes.find(x=>x.id===b.dataset.pickNote);if(!nt)return;close();
+            tip.insertNoteRef(nt.id,nt.title||'Untitled');
+            sched();
+          });return}
+      },
+      onChipClick:(type,ds)=>{
+        if(type==='web'&&ds.webUrl){window.open(ds.webUrl,'_blank','noopener');return}
+        if(type==='flow'&&ds.nodeId){
+          /* Jump to flow step when possible */
+          if(typeof jumpToFlowNode==='function')jumpToFlowNode(ds.diagramId,ds.nodeId);
+          else toast('Flow step: '+(ds.label||ds.nodeId));
+          return;
+        }
+        if(type==='note'&&ds.noteId){
+          const nt=S.allTasks.find(x=>x.id===ds.noteId);
+          if(!nt){toast('Linked note not found');return}
+          if(S.wsProj!=='all'&&S.wsProj!=='projects'&&S.wsProj!==nt.projectId){S.wsProj=nt.projectId||'all';S.project=S.projects.find(p=>p.id===nt.projectId)||S.project}
+          S.wsView='all';S.wsTag='';S.activeId=nt.id;renderWorkspace();
+          return;
+        }
+        if(type==='att'&&ds.attId){
+          (async()=>{
+            const a=await dbGet('attachments',ds.attId);if(!a){toast('Attachment missing');return}
+            if(a.blob){const u=URL.createObjectURL(a.blob);const link=document.createElement('a');link.href=u;link.download=a.name||'file';link.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
+          })();return}
+      }
+    });
+    /* Prefer richJson (Tiptap/ProseMirror), fall back to richHtml for older records */
+    if(task.richJson&&typeof task.richJson==='object')S._tipTapNote.load(task.richJson);
+    else if(initialHtml)S._tipTapNote.load(initialHtml);
+  }
+  const getEditorHtml=()=>{
+    if(S._tipTapNote)return S._tipTapNote.getHTML();
+    return '';
+  };
+  const getEditorJSON=()=>{
+    if(S._tipTapNote)return S._tipTapNote.getJSON();
+    return null;
+  };
+  const getEditorText=()=>{
+    if(S._tipTapNote&&S._tipTapNote.editor)return S._tipTapNote.editor.getText();
+    return ed.innerText||'';
+  };
   if(mdEd)mdEd.value=task.noteMode==='md'?(task.mdText??htmlToMarkdown(ed)):(task.mdText??'');
-  const updWc=()=>{const txt=((task.noteMode==='md'?mdEd?.value:ed.innerText)||'').trim();host.querySelector('#dt-wc').textContent=(txt?txt.split(/\s+/).length:0)+' words'};updWc();
+  const updWc=()=>{const txt=((task.noteMode==='md'?mdEd?.value:getEditorText())||'').trim();host.querySelector('#dt-wc').textContent=(txt?txt.split(/\s+/).length:0)+' words'};updWc();
   const setSaveSt=(state)=>{const el=host.querySelector('#dt-save-st');if(!el)return;el.className='save-st '+(state==='error'?'error':state);el.textContent=state==='saving'?'Saving…':(state==='error'?'⚠ Not saved':'✓ Saved')};
   S.noteHist=S.noteHist||{};
-  if(!S.noteHist[task.id])S.noteHist[task.id]={undo:[serializeNoteEditor(ed)],redo:[]};
+  if(!S.noteHist[task.id])S.noteHist[task.id]={undo:[getEditorHtml()],redo:[]};
   const nHist=S.noteHist[task.id];
-  const pushNoteHist=()=>{const snap=serializeNoteEditor(ed);if(nHist.undo[nHist.undo.length-1]!==snap){nHist.undo.push(snap);if(nHist.undo.length>50)nHist.undo.shift();nHist.redo=[]}};
+  const pushNoteHist=()=>{const snap=getEditorHtml();if(nHist.undo[nHist.undo.length-1]!==snap){nHist.undo.push(snap);if(nHist.undo.length>50)nHist.undo.shift();nHist.redo=[]}};
   let _savingTask=false;
   const saveTask=async(rerender=false)=>{
     if(_savingTask)return;
@@ -4617,16 +5076,35 @@ async function renderDetailPane(host){
     setSaveSt('saving');
     try{
     task.title=q('#dt-title').value.trim()||task.title;const _pid=host.querySelector('#dt-proj').value;task.projectId=_pid||null;
-    if(task.noteMode==='md'&&mdEd){task.mdText=mdEd.value;task.richHtml=markdownToHtml(mdEd.value)}
-    else{task.richHtml=serializeNoteEditor(ed);task.mdText=htmlToMarkdown(ed)}
-    const tmp=document.createElement('div');tmp.innerHTML=task.richHtml;
-    task.fields={...task.fields,priority:task.fields?.priority||'',status:host.querySelector('#dt-status').value,recurrence:task.fields?.recurrence||'',notes:tmp.innerText.trim(),modified:now().replace('T',' ').slice(0,16)};
-    await dbPut('tasks',task);await syncTaskToWalkTodos(task);await refreshWorkspaceData();
+    if(task.noteMode==='md'&&mdEd){
+      task.mdText=mdEd.value;
+      // HTML snapshot only when leaving MD or full re-render is needed
+      if(rerender)task.richHtml=markdownToHtml(mdEd.value);
+    }else{
+      task.richHtml=getEditorHtml();
+      task.richJson=getEditorJSON();
+      // Skip htmlToMarkdown on every autosave — expensive; refresh when switching modes
+    }
+    const plain=((task.noteMode==='md'?mdEd?.value:getEditorText())||'').trim();
+    task.fields={...task.fields,priority:task.fields?.priority||'',status:host.querySelector('#dt-status')?.value||task.fields?.status||'',recurrence:task.fields?.recurrence||'',notes:plain,modified:now().replace('T',' ').slice(0,16)};
+    await dbPut('tasks',task);
+    // Keep in-memory list in sync without full workspace reload (major jank source while typing)
+    if(Array.isArray(S.allTasks)){
+      const ix=S.allTasks.findIndex(t=>t.id===task.id);
+      if(ix>=0)S.allTasks[ix]=task; else S.allTasks.push(task);
+    }
+    await syncTaskToWalkTodos(task);
     setSaveSt('saved');
-    if(rerender){renderWorkspace();if(isFs&&document.body.contains(host))renderDetailPane(host)}else paintHubListRows(document.querySelector('#sl-rows-host'));
+    if(rerender){
+      await refreshWorkspaceData();
+      renderWorkspace();
+      if(isFs&&document.body.contains(host))renderDetailPane(host);
+    }else{
+      // Throttled list paint only
+      paintHubListRows(document.querySelector('#sl-rows-host'));
+    }
     }catch(err){
       console.error('saveTask',err);
-      // Never claim success on failure — the user must know their edit is not on disk
       setSaveSt('error');
       toast('Save failed: '+(err&&err.message?err.message:err));
     }finally{
@@ -4641,9 +5119,11 @@ async function renderDetailPane(host){
     if(task.noteMode!=='md')pushNoteHist();
   };
   const sched=()=>{
-    setSaveSt('saving');
-    if(task.noteMode!=='md'){clearTimeout(histTm);histTm=setTimeout(()=>{histTm=null;pushNoteHist()},700)}
-    updWc();clearTimeout(tm);tm=setTimeout(()=>saveTask(false),400);
+    // Idle history + deferred disk write — avoid O(document) work on every key/format click
+    if(task.noteMode!=='md'&&!S._tipTapNote){clearTimeout(histTm);histTm=setTimeout(()=>{histTm=null;pushNoteHist()},900)}
+    updWc();
+    clearTimeout(tm);
+    tm=setTimeout(()=>saveTask(false),650);
   };
   mdEd?.addEventListener('input',sched);
   const wireInline=()=>{
@@ -4655,28 +5135,76 @@ async function renderDetailPane(host){
     wireNoteTimelines(ed,sched);
     enhanceNoteTables(ed,sched);
   };
-  const doNoteUndo=()=>{flushHist();if(nHist.undo.length<=1){toast('Nothing to undo');return}nHist.redo.push(nHist.undo.pop());ed.innerHTML=nHist.undo[nHist.undo.length-1];wireInline();updWc();saveTask(false);ed.focus()};
-  const doNoteRedo=()=>{if(histTm){clearTimeout(histTm);histTm=null}if(!nHist.redo.length){toast('Nothing to redo');return}const next=nHist.redo.pop();nHist.undo.push(next);ed.innerHTML=next;wireInline();updWc();saveTask(false);ed.focus()};
-  ed.addEventListener('keydown',e=>{
-    if((e.ctrlKey||e.metaKey)&&!e.altKey){
-      const k=e.key.toLowerCase();
-      if(k==='z'&&!e.shiftKey){e.preventDefault();doNoteUndo()}
-      else if((k==='z'&&e.shiftKey)||k==='y'){e.preventDefault();doNoteRedo()}
+  const applyHtmlToEditor=(html)=>{
+    if(S._tipTapNote){
+      if(html&&typeof html==='object')S._tipTapNote.setJSON(html);
+      else S._tipTapNote.setHTML(html||'<p></p>');
+      return;
     }
-  });
-  wireInline();ed.addEventListener('input',sched);wirePaste(ed,sched);
-  wireInlineShortcuts(ed,async tgName=>{if(!tags.includes(tgName)){task.fields.tags=[...tags,tgName].join(', ');await saveTask(false)}},sched,wireInline,async subTitle=>{
-    await dbPut('tasks',{id:uid('task'),projectId:task.projectId,title:subTitle,parentTaskId:task.id,fields:{status:'01. Todo',dueDate:'',tags:'',modified:now().replace('T',' ').slice(0,16)}});
-    await saveTask(true);
-    toast('Sub-task added');
-  });
-  wireNoteToolbar(host,ed,sched,{
-    onUndo:doNoteUndo,
-    onRedo:doNoteRedo,
-    onFlow:()=>pickFlowStepForEditor(ed,sched),
-    onAtt:()=>host.querySelector('#dt-att-in').click(),
-    onTask:()=>{ed.focus();edInsertHtml(ed,`<div class="note-task" data-tid="${uid('nt')}" contenteditable="false"><input type="checkbox"/><span class="nt-text" contenteditable="true">New item</span></div><div><br/></div>`);wireInline();sched()}
-  });
+  };
+  const doNoteUndo=()=>{if(!S._tipTapNote)return;S._tipTapNote.actions.undo();updWc();sched()};
+  const doNoteRedo=()=>{if(!S._tipTapNote)return;S._tipTapNote.actions.redo();updWc();sched()};
+  if(S._tipTapNote){
+    S._tipTapNote.editor.on('update',()=>{sched()});
+    const tipBind=(sel,fn)=>{
+      host.querySelectorAll(sel).forEach(el=>{
+        el.addEventListener('mousedown',e=>{e.preventDefault();e.stopPropagation();fn()});
+      });
+    };
+    tipBind('[data-act="undo"]',()=>doNoteUndo());
+    tipBind('[data-act="redo"]',()=>doNoteRedo());
+    tipBind('[data-act="flow"]',()=>pickFlowStepForEditor(ed,sched));
+    tipBind('[data-act="att"]',()=>host.querySelector('#dt-att-in')?.click());
+  }
+  /* When Tiptap is active, rebind structure / format toolbar buttons to schema commands */
+  if(S._tipTapNote){
+    const tip=S._tipTapNote;
+    const bindTip=(sel,fn)=>{
+      host.querySelectorAll(sel).forEach(el=>{
+        el.onmousedown=e=>{e.preventDefault();e.stopPropagation();fn();sched()};
+      });
+    };
+    bindTip('[data-fmt="p"]',()=>tip.actions.paragraph());
+    bindTip('[data-fmt="h1"]',()=>tip.actions.h1());
+    bindTip('[data-fmt="h2"]',()=>tip.actions.h2());
+    bindTip('[data-fmt="h3"]',()=>tip.actions.h3());
+    bindTip('[data-cmd="bold"]',()=>tip.actions.bold());
+    bindTip('[data-cmd="italic"]',()=>tip.actions.italic());
+    bindTip('[data-cmd="underline"]',()=>tip.actions.underline());
+    bindTip('[data-act="clear"]',()=>tip.actions.clearFormat());
+    bindTip('[data-cmd="insertUnorderedList"]',()=>tip.actions.bulletList());
+    bindTip('[data-cmd="insertOrderedList"]',()=>tip.actions.orderedList());
+    bindTip('[data-act="callout"]',()=>tip.actions.callout());
+    bindTip('[data-act="tbl-norm"]',()=>tip.actions.table());
+    host.querySelectorAll('[data-hl]').forEach(b=>{
+      b.onmousedown=e=>{e.preventDefault();tip.actions.highlight(b.dataset.hl);sched()};
+    });
+    host.querySelectorAll('[data-fg]').forEach(b=>{
+      b.onmousedown=e=>{e.preventDefault();tip.actions.setColor(b.dataset.fg);sched()};
+    });
+    const openFgPalette=()=>{
+      const sw=['#22252A','#006A6A','#D94B38','#2A7B56','#B8531E','#6750A4','#1D4ED8','#9CA3AF'];
+      openModal('Font color',`<div class="color-row" style="display:flex;flex-wrap:wrap;gap:10px;padding:4px 0">${sw.map(c=>`<button type="button" class="tb-dot" data-pick-fg="${c}" style="width:28px;height:28px;background:${c}"></button>`).join('')}</div><div class="field" style="margin-top:12px"><label>Custom</label><input class="inp" id="fg-custom" type="color" value="#22252A"/></div>`,{
+        saveLabel:'Apply custom',center:true,
+        onSave:(m,cl)=>{const c=m.querySelector('#fg-custom')?.value;if(c)tip.actions.setColor(c);cl();sched()}
+      });
+      document.querySelectorAll('[data-pick-fg]').forEach(b=>b.onclick=()=>{tip.actions.setColor(b.dataset.pickFg);sched();document.querySelector('.modal-back')?.remove?.();try{closeModal&&closeModal()}catch{}const mb=document.querySelector('.modal-back');if(mb)mb.click()});
+    };
+    const openHlPalette=()=>{
+      const sw=['#FEF08A','#FDE68A','#BBF7D0','#A5F3FC','#DDD6FE','#FECACA','#FED7AA','#E5E7EB'];
+      openModal('Highlight',`<div class="color-row" style="display:flex;flex-wrap:wrap;gap:10px;padding:4px 0">${sw.map(c=>`<button type="button" class="tb-dot" data-pick-hl="${c}" style="width:28px;height:28px;background:${c}"></button>`).join('')}</div><div class="field" style="margin-top:12px"><label>Custom</label><input class="inp" id="hl-custom" type="color" value="#FEF08A"/></div>`,{
+        saveLabel:'Apply custom',center:true,
+        onSave:(m,cl)=>{const c=m.querySelector('#hl-custom')?.value;if(c)tip.actions.highlight(c);cl();sched()}
+      });
+      document.querySelectorAll('[data-pick-hl]').forEach(b=>b.onclick=()=>{tip.actions.highlight(b.dataset.pickHl);sched();const mb=document.querySelector('.modal-back');if(mb)mb.click()});
+    };
+    host.querySelectorAll('[data-fg-pop],[data-fg-menu]').forEach(el=>{
+      el.onmousedown=e=>{e.preventDefault();openFgPalette()};
+    });
+    host.querySelectorAll('[data-hl-pop],[data-hl-menu]').forEach(el=>{
+      el.onmousedown=e=>{e.preventDefault();openHlPalette()};
+    });
+  }
 
   // In-app Date Picker for Action Due Date
   host.querySelector('#dt-due-btn').onclick=e=>{
@@ -4744,7 +5272,7 @@ async function renderDetailPane(host){
   };
   host.querySelector('#dt-hist-save').onclick=async()=>{
     task.versions=task.versions||[];
-    task.versions.push({id:uid('ver'),label:'Manual-'+autoSaveStamp(),savedAt:now(),html:serializeNoteEditor(ed)});
+    task.versions.push({id:uid('ver'),label:'Manual-'+autoSaveStamp(),savedAt:now(),html:getEditorHtml()});
     await dbPut('tasks',task);await refreshWorkspaceData();
     const lb=host.querySelector('#dt-hist-list');
     if(lb){lb.textContent=`${task.versions.length} ▾`;lb.title=`View History (${task.versions.length})`}
@@ -4772,7 +5300,7 @@ async function renderDetailPane(host){
         const v=(task.versions||[]).find(x=>x.id===b.dataset.hpRes);if(!v)return;
         pop.hidden=true;
         confirmAction('Restore Version',`Restore note content from <b>${esc(v.label||'Snapshot')}</b>?`,async()=>{
-          ed.innerHTML=v.html||'';task.richHtml=serializeNoteEditor(ed);
+          applyHtmlToEditor(v.html||'');task.richHtml=getEditorHtml();
           await dbPut('tasks',task);await refreshWorkspaceData();renderWorkspace();toast('Version restored');
         },'Restore');
       });
@@ -4813,7 +5341,7 @@ async function renderDetailPane(host){
         onSave:async(m,cl)=>{
           const nm=m.querySelector('#tpl-name').value.trim();if(!nm){toast('Enter template name');return}
           const list=[...(S.settings.noteTemplates||[])];
-          list.push({id:uid('tpl'),title:nm,html:serializeNoteEditor(ed)});
+          list.push({id:uid('tpl'),title:nm,html:getEditorHtml()});
           S.settings.noteTemplates=list;await saveSettings();cl();
           if(document.getElementById('sl-tpl'))renderWorkspace();
           toast('Saved as template');
@@ -4878,7 +5406,8 @@ async function renderDetailPane(host){
   host.querySelectorAll('#dt-mode-sw [data-nmode]').forEach(b=>b.onclick=async()=>{
     const next=b.dataset.nmode;if((task.noteMode||'rich')===next)return;
     if(next==='md'){
-      const ser=serializeNoteEditor(ed),md=htmlToMarkdown(ed);
+      const ser=getEditorHtml();
+      const tmp=document.createElement('div');tmp.innerHTML=ser;const md=htmlToMarkdown(tmp);
       task.richHtml=ser;task._richHtmlSnap=ser;task._mdSnap=md;task.mdText=md;task.noteMode='md';
     }else{
       const curMd=mdEd?mdEd.value:(task.mdText||'');
@@ -4915,6 +5444,55 @@ async function renderDetailPane(host){
     pop.hidden=false;paintCands('');
     const inp=pop.querySelector('#slk-in');inp.focus();inp.onclick=ev=>ev.stopPropagation();inp.oninput=()=>paintCands(inp.value);
   });
+
+  const openParentPicker=(anchor, onPick)=>{
+    const pop=document.getElementById('inapp-pop');if(!pop)return;
+    const ban=new Set([task.id]);
+    // exclude self, descendants, and current children
+    const walk=(id)=>{(S.allTasks||[]).filter(x=>x.parentTaskId===id).forEach(c=>{if(!ban.has(c.id)){ban.add(c.id);walk(c.id)}})};
+    walk(task.id);
+    const cands=(S.allTasks||[]).filter(t=>!ban.has(t.id));
+    const paint=qStr=>{
+      const ql=(qStr||'').trim().toLowerCase();
+      const list=cands.filter(t=>!ql||(t.title||'').toLowerCase().includes(ql)).slice(0,18);
+      pop.querySelector('#spk-list').innerHTML=list.length?list.map(t=>{const p=S.projects.find(x=>x.id===t.projectId);return`<button type="button" class="user-menu-item" data-spk="${t.id}" style="justify-content:space-between"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.title||'Untitled')}</span>${p?`<span class="pill pill-n" style="font-size:10px">${esc(p.code)}</span>`:''}</button>`}).join(''):'<div style="font-size:12px;color:var(--text3);padding:8px">No notes found</div>';
+      pop.querySelectorAll('[data-spk]').forEach(btn=>btn.onclick=async ev=>{
+        ev.stopPropagation();pop.hidden=true;
+        const picked=S.allTasks.find(x=>x.id===btn.dataset.spk);if(!picked)return;
+        onPick(picked);
+      });
+    };
+    pop.innerHTML=`<div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:6px">Set parent task</div><input class="inp" id="spk-in" placeholder="Search notes…" style="min-height:28px;font-size:12px;margin-bottom:6px;min-width:220px"/><div id="spk-list" style="max-height:220px;overflow:auto;display:grid;gap:2px"></div>`;
+    const r=anchor.getBoundingClientRect();
+    pop.style.left=Math.min(window.innerWidth-260,Math.max(8,r.left-120))+'px';
+    pop.style.top=Math.max(8,r.top-270)+'px';
+    pop.hidden=false;paint('');
+    const inp=pop.querySelector('#spk-in');inp.focus();inp.onclick=ev=>ev.stopPropagation();inp.oninput=()=>paint(inp.value);
+  };
+  host.querySelector('#dt-parent-set')?.addEventListener('click',e=>{
+    e.stopPropagation();
+    openParentPicker(e.currentTarget, async (picked)=>{
+      task.parentTaskId=picked.id;
+      task.fields={...task.fields, category: task.fields?.category||'Sub-task', modified:now().replace('T',' ').slice(0,16)};
+      await dbPut('tasks',task);await refreshWorkspaceData();
+      if(isFs&&document.body.contains(host))renderDetailPane(host);else renderWorkspace();
+      toast('Parent set: '+(picked.title||'Untitled'));
+    });
+  });
+  host.querySelector('#dt-parent-clear')?.addEventListener('click',async e=>{
+    e.stopPropagation();
+    task.parentTaskId=null;
+    task.fields={...task.fields, modified:now().replace('T',' ').slice(0,16)};
+    await dbPut('tasks',task);await refreshWorkspaceData();
+    if(isFs&&document.body.contains(host))renderDetailPane(host);else renderWorkspace();
+    toast('Parent removed');
+  });
+  host.querySelector('#dt-parent-open')?.addEventListener('click',async e=>{
+    e.stopPropagation();
+    const pt=S.allTasks.find(x=>x.id===task.parentTaskId);
+    if(pt)await jumpToAction(pt);
+  });
+
   const metaToggle=host.querySelector('#dt-meta-toggle'),metaPanel=host.querySelector('#dt-meta-panel');
   if(metaToggle&&metaPanel){
     const applyMeta=()=>{
@@ -6217,7 +6795,7 @@ function openMilestonesModal(proj){
 function wirePaste(ed,sched){ed.addEventListener('paste',e=>{e.preventDefault();const html=e.clipboardData?.getData('text/html');if(html){const doc=new DOMParser().parseFromString(html,'text/html');doc.querySelectorAll('script,style,meta,link').forEach(x=>x.remove());doc.querySelectorAll('*').forEach(x=>{x.removeAttribute('style');x.removeAttribute('class')});edInsertHtml(ed,doc.body.innerHTML)}else edInsertText(ed,e.clipboardData?.getData('text/plain')||'');sched()})}
 function wireFlowRefClicks(ed){ed.querySelectorAll('.note-flow-ref').forEach(el=>{if(el._w)return;el._w=true;el.onclick=()=>jumpToFlowNode(S.project?.id,el.dataset.diagramId,el.dataset.nodeId)})}
 function wireNoteRefClicks(ed){ed.querySelectorAll('.note-link-ref').forEach(el=>{if(el._w)return;el._w=true;el.onclick=e=>{e.preventDefault();e.stopPropagation();const t=S.allTasks.find(x=>x.id===el.dataset.noteId);if(!t){toast('Linked note not found');return}if(S.wsProj!=='all'&&S.wsProj!=='projects'&&S.wsProj!==t.projectId){S.wsProj=t.projectId||'all';S.project=S.projects.find(p=>p.id===t.projectId)||S.project}S.wsView='all';S.wsTag='';S.activeId=t.id;renderWorkspace()}})}
-async function pickFlowStepForEditor(ed,sched){const allNodes=await dbAll('nodes');const opts=allNodes.filter(n=>n.label).map(n=>`<button type="button" class="btn btn-s" data-pick-node="${n.id}" style="width:100%;margin-bottom:6px;justify-content:flex-start">◈ ${esc(n.label)} <span class="pill pill-n" style="margin-left:auto">${esc(n.kind)}</span></button>`).join('')||'<p style="color:var(--text3)">No flow nodes yet</p>';const{m,close}=openModal('Link Flow Step',opts,{hideSave:true});m.querySelectorAll('[data-pick-node]').forEach(b=>b.onclick=()=>{const nd=allNodes.find(x=>x.id===b.dataset.pickNode);if(!nd)return;close();ed.focus();edInsertHtml(ed,`<span class="note-flow-ref" contenteditable="false" data-diagram-id="${esc(nd.diagramId)}" data-node-id="${esc(nd.id)}">◈ ${esc(nd.label)}</span>&nbsp;`);wireFlowRefClicks(ed);sched()})}
+async function pickFlowStepForEditor(ed,sched){const allNodes=await dbAll('nodes');const opts=allNodes.filter(n=>n.label).map(n=>`<button type="button" class="btn btn-s" data-pick-node="${n.id}" style="width:100%;margin-bottom:6px;justify-content:flex-start">◈ ${esc(n.label)} <span class="pill pill-n" style="margin-left:auto">${esc(n.kind)}</span></button>`).join('')||'<p style="color:var(--text3)">No flow nodes yet</p>';const{m,close}=openModal('Link Flow Step',opts,{hideSave:true});m.querySelectorAll('[data-pick-node]').forEach(b=>b.onclick=()=>{const nd=allNodes.find(x=>x.id===b.dataset.pickNode);if(!nd)return;close();if(S._tipTapNote){S._tipTapNote.insertFlowRef(nd.diagramId,nd.id,nd.label||'Step')}else{ed.focus();edInsertHtml(ed,`<span class="note-flow-ref" contenteditable="false" data-diagram-id="${esc(nd.diagramId)}" data-node-id="${esc(nd.id)}">◈ ${esc(nd.label)}</span>&nbsp;`);wireFlowRefClicks(ed)}sched()})}
 
 /* ==================== FLOWS MODULE ==================== */
 function pushUndo(){S.undo.push(JSON.stringify({nodes:S.nodes,edges:S.edges}));if(S.undo.length>40)S.undo.shift();S.redo=[]}
@@ -6761,8 +7339,47 @@ function renderFlows(){
     const openCnt=rows.filter(r=>!r.td.done).length;
     subBtn.innerHTML=`${ico('checkSq',13)}<span class="dt-sub-cnt">${rows.length}</span>`;subBtn.title=`Sub-tasks (${openCnt} open / ${rows.length})`;subBtn.setAttribute('aria-label',`Sub-tasks (${rows.length})`);
     const selNd=(S.selected?S.nodes.find(x=>x.id===S.selected):null)||visibleNodes().find(n=>n.kind!=='stroke');
-    subPop.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><strong style="font-size:12.5px">Flow Sub-tasks (${rows.length})</strong><button type="button" class="btn btn-g btn-sm" id="fl-sub-close">✕</button></div>${rows.length?rows.map((r,i)=>`<div class="sub-row" style="gap:5px"><input type="checkbox" data-fl-td="${i}" ${r.td.done?'checked':''}/><span data-fl-td-txt="${i}" title="Double-click to rename" style="flex:1;min-width:70px;font-size:12px;cursor:text;overflow-wrap:anywhere;${r.td.done?'text-decoration:line-through;color:var(--text3)':''}">${esc(r.td.text||'Sub-task')}</span><button type="button" class="sub-mini-in" data-fl-td-due="${i}" title="Set due date &amp; time">${esc(r.td.due||'Due')}</button><button type="button" class="btn btn-g btn-sm" data-fl-td-edit="${i}" title="Edit sub-task" style="padding:0 4px;min-height:24px">✎</button><button type="button" class="pill pill-n" data-fl-td-jmp="${esc(r.node.id)}" style="font-size:10px;max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer" title="Jump to ${esc((r.node.label||r.node.kind||'element').split('\n')[0])}">${esc((r.node.label||r.node.kind||'El').split('\n')[0])}</button><button type="button" class="btn btn-g btn-sm" data-fl-td-del="${i}" title="Delete sub-task" style="color:var(--red);padding:0 4px;min-height:24px">✕</button></div>`).join(''):'<div style="font-size:12px;color:var(--text3);padding:8px 0">No sub-tasks in this flow yet.</div>'}${selNd?`<div style="display:flex;gap:6px;align-items:center;margin-top:8px"><input class="inp" id="fl-sub-add" placeholder="+ Sub-task on ${esc((selNd.label||selNd.kind||'element').split('\n')[0])} (Enter)…" style="min-height:30px;font-size:12px;flex:1"/></div>`:''}`;
+    subPop.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><strong style="font-size:12.5px">Flow Sub-tasks (${rows.length})</strong><button type="button" class="btn btn-g btn-sm" id="fl-sub-close">✕</button></div>
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--card2)">
+      <span style="font-size:11px;font-weight:700;color:var(--text2)">Parent</span>
+      <span style="font-size:11px;color:var(--text3);flex:1;min-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="fl-sub-parent-lbl">${selNd&&selNd._parentTaskId?(esc((S.allTasks.find(x=>x.id===selNd._parentTaskId)||{}).title||'Linked')):(selNd?'None for selection':'—')}</span>
+      <button type="button" class="btn btn-s btn-sm" id="fl-sub-parent-set" title="Set parent note for new sub-tasks on the selected element" ${selNd?'':'disabled'}>${ico('link',12)} Set</button>
+      <button type="button" class="btn btn-g btn-sm" id="fl-sub-parent-clear" title="Clear parent" style="color:var(--red)" ${selNd&&selNd._parentTaskId?'':'disabled'}>Clear</button>
+    </div>
+    ${rows.length?rows.map((r,i)=>`<div class="sub-row" style="gap:5px"><input type="checkbox" data-fl-td="${i}" ${r.td.done?'checked':''}/><span data-fl-td-txt="${i}" title="Double-click to rename" style="flex:1;min-width:70px;font-size:12px;cursor:text;overflow-wrap:anywhere;${r.td.done?'text-decoration:line-through;color:var(--text3)':''}">${esc(r.td.text||'Sub-task')}</span><button type="button" class="sub-mini-in" data-fl-td-due="${i}" title="Set due date &amp; time">${esc(r.td.due||'Due')}</button><button type="button" class="btn btn-g btn-sm" data-fl-td-edit="${i}" title="Edit sub-task" style="padding:0 4px;min-height:24px">✎</button><button type="button" class="pill pill-n" data-fl-td-jmp="${esc(r.node.id)}" style="font-size:10px;max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer" title="Jump to ${esc((r.node.label||r.node.kind||'element').split('\n')[0])}">${esc((r.node.label||r.node.kind||'El').split('\n')[0])}</button><button type="button" class="btn btn-g btn-sm" data-fl-td-del="${i}" title="Delete sub-task" style="color:var(--red);padding:0 4px;min-height:24px">✕</button></div>`).join(''):'<div style="font-size:12px;color:var(--text3);padding:8px 0">No sub-tasks in this flow yet.</div>'}${selNd?`<div style="display:flex;gap:6px;align-items:center;margin-top:8px"><input class="inp" id="fl-sub-add" placeholder="+ Sub-task on ${esc((selNd.label||selNd.kind||'element').split('\n')[0])} (Enter)…" style="min-height:30px;font-size:12px;flex:1"/></div>`:''}`;
     subPop.querySelector('#fl-sub-close').onclick=()=>{subPop.hidden=true};
+    subPop.querySelector('#fl-sub-parent-set')?.addEventListener('click',e=>{
+      e.stopPropagation();
+      if(!selNd){toast('Select a flow element first');return}
+      const pop=document.getElementById('inapp-pop');if(!pop)return;
+      const cands=S.allTasks||[];
+      const paint=qStr=>{
+        const ql=(qStr||'').trim().toLowerCase();
+        const list=cands.filter(t=>!ql||(t.title||'').toLowerCase().includes(ql)).slice(0,18);
+        pop.querySelector('#fspk-list').innerHTML=list.length?list.map(t=>`<button type="button" class="user-menu-item" data-fspk="${t.id}">${esc(t.title||'Untitled')}</button>`).join(''):'<div style="padding:8px;font-size:12px;color:var(--text3)">No notes</div>';
+        pop.querySelectorAll('[data-fspk]').forEach(btn=>btn.onclick=async ev=>{
+          ev.stopPropagation();pop.hidden=true;
+          selNd._parentTaskId=btn.dataset.fspk;
+          await dbPut('nodes',selNd);
+          paintFlowSubTasks();
+          toast('Parent linked for new sub-tasks on this element');
+        });
+      };
+      pop.innerHTML=`<div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:6px">Parent note for element sub-tasks</div><input class="inp" id="fspk-in" placeholder="Search…" style="min-height:28px;font-size:12px;margin-bottom:6px;min-width:220px"/><div id="fspk-list" style="max-height:220px;overflow:auto"></div>`;
+      const r=e.currentTarget.getBoundingClientRect();
+      pop.style.left=Math.min(window.innerWidth-260,Math.max(8,r.left-100))+'px';
+      pop.style.top=Math.max(8,r.top-260)+'px';
+      pop.hidden=false;paint('');
+      const inp=pop.querySelector('#fspk-in');inp?.focus();inp&&(inp.oninput=()=>paint(inp.value));
+    });
+    subPop.querySelector('#fl-sub-parent-clear')?.addEventListener('click',async e=>{
+      e.stopPropagation();
+      if(!selNd)return;
+      delete selNd._parentTaskId;
+      await dbPut('nodes',selNd);
+      paintFlowSubTasks();
+      toast('Parent cleared');
+    });
     subPop.querySelectorAll('[data-fl-td]').forEach(chk=>chk.onchange=async()=>{
       const item=rows[+chk.dataset.flTd];if(!item)return;
       item.td.done=chk.checked;
@@ -6806,7 +7423,7 @@ function renderFlows(){
     subPop.querySelector('#fl-sub-add')?.addEventListener('keydown',async e=>{
       if(e.key!=='Enter')return;const v=e.target.value.trim();if(!v||!selNd)return;
       selNd.todos=selNd.todos||[];
-      const td={id:uid('td'),text:v,done:false,owner:'',due:'',tags:[],taskId:null};
+      const td={id:uid('td'),text:v,done:false,owner:'',due:'',tags:[],taskId:null,parentTaskId:selNd._parentTaskId||null};
       selNd.todos.push(td);await syncWalkTodoToTask(selNd,td);
       await dbPut('nodes',selNd);await refreshFlow();drawFlow();paintFlowSubTasks();
       if(S.selected===selNd.id)openNodeDrawer(selNd);
@@ -8159,7 +8776,7 @@ function openTutorialModal(){
       </div>
       <div class="set-card" style="padding:12px 14px">
         <div style="font-weight:800;color:var(--text);margin-bottom:4px">3. Rich Notes & Slash Commands (<code>/</code>)</div>
-        <div>Type <code>/</code> in a note for categorized commands: <code>/H1</code>–<code>/H3</code>, <code>/list</code>, <code>/checkbox</code>, <code>/task</code>, <code>/tag</code>, <code>/attachment</code>, <code>/step</code>, <code>/note</code>, <code>/quote</code>, <code>/code</code>, <code>/timeline</code>, <code>/table</code>, and more. Use arrow keys to navigate the popup. Tables support filtering, sorting, and export. Notes auto-save versions to <b>History</b> and can be saved as templates.</div>
+        <div>Type <code>/</code> in a note for commands: headings, lists, <code>/checkbox</code>, <code>/callout</code>, <code>/table</code>, <code>/website</code>, <code>/att</code>, <code>/step</code>, <code>/note</code>, and more. Use arrow keys to navigate the popup. Tables support filtering, sorting, and export. Notes auto-save versions to <b>History</b> and can be saved as templates.</div>
       </div>
       <div class="set-card" style="padding:12px 14px">
         <div style="font-weight:800;color:var(--text);margin-bottom:4px">4. Walkthrough Flows</div>
