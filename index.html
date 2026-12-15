@@ -849,6 +849,17 @@ html[data-theme="dark"] .note-toolbar{background:var(--surface)}
 /* Compact color trigger used on narrow screens */
 .tb-color-menu-btn{display:none}
 
+
+.note-tiptap-table-bar{display:none;flex-wrap:wrap;gap:4px;align-items:center;padding:6px 8px;margin:0 0 8px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--md-surface-med);font-size:11px}
+.note-tiptap-table-bar.show{display:flex}
+.note-tiptap-table-bar button{min-height:28px;padding:0 8px;border-radius:9999px;border:1px solid var(--line);background:var(--card);font-size:11px;font-weight:600;color:var(--text2);cursor:pointer}
+.note-tiptap-table-bar button:hover{background:var(--md-primary-container);color:var(--md-on-primary-container)}
+.note-editor img.note-image,.note-editor .note-image{max-width:100%;height:auto;border-radius:8px;margin:8px 0}
+.note-editor div[data-youtube-video],.note-editor .note-youtube{max-width:100%;margin:10px 0;border-radius:10px;overflow:hidden}
+.note-editor .has-focus{outline:1px dashed color-mix(in srgb, var(--accent) 35%, transparent);outline-offset:2px;border-radius:4px}
+.note-editor table.note-tiptap-table{width:100%;border-collapse:collapse;margin:8px 0}
+.note-editor table.note-tiptap-table td,.note-editor table.note-tiptap-table th{border:1px solid var(--border);padding:6px 10px;min-width:48px;vertical-align:top}
+
 .note-editor{min-height:240px;padding:12px 2px;outline:none;font-size:14.5px;line-height:1.68;max-width:100%;overflow-x:auto;word-break:break-word}
 .note-editor.ProseMirror{min-height:200px;padding:8px 4px}
 .note-editor:empty:before{content:attr(data-placeholder);color:var(--text3)}
@@ -1409,6 +1420,9 @@ body.kb-open .sl-detail{bottom:0!important}
 .ed-sel-bubble[hidden]{display:none!important}
 .ed-sel-bubble button{min-width:28px;height:28px;padding:0 7px;border-radius:9999px;font-size:12px;font-weight:700;color:var(--text);display:inline-flex;align-items:center;justify-content:center;gap:3px}
 .ed-sel-bubble button:hover{background:var(--md-secondary-container);color:var(--md-on-secondary-container)}
+.ed-sel-hls{display:inline-flex;align-items:center;gap:3px;margin-right:2px;padding-right:4px;border-right:1px solid var(--line)}
+.ed-sel-bubble{z-index:400;flex-wrap:wrap;max-width:min(340px,94vw)}
+
 .save-st{font-size:11px;color:var(--text3);display:inline-flex;align-items:center;gap:4px;margin-left:8px}
 .save-st.saving{color:var(--orange)}
 .save-st.saved{color:var(--mint,#2E8B8B)}
@@ -1485,7 +1499,8 @@ body.kb-open .sl-detail{bottom:0!important}
 /* Inline Element Reference Label */
 .note-editor .note-el-ref{display:inline-flex;align-items:center;gap:4px;background:var(--md-secondary-container);color:var(--md-on-secondary-container);border:1px solid rgba(0,106,106,.22);border-radius:9999px;padding:1px 9px;font-size:12px;font-weight:600;margin:0 2px;cursor:pointer;user-select:none;vertical-align:baseline}
 .note-editor .note-el-ref:hover{background:var(--md-primary-container);color:var(--md-on-primary-container)}
-.note-editor .note-task-ref{display:inline-flex;align-items:center;gap:4px;background:var(--md-secondary-container);color:var(--md-on-secondary-container);border-radius:6px;padding:1px 8px;font-size:12px;font-weight:600;margin:0 2px;cursor:pointer;user-select:none}
+.note-editor .note-task-ref{display:inline-flex;align-items:center;gap:4px;background:var(--md-secondary-container);color:var(--md-on-secondary-container);border-radius:6px;padding:1px 8px;font-size:12px;font-weight:600;margin:0 2px;cursor:pointer;user-select:none;vertical-align:baseline}
+.note-editor .note-task-ref:hover{filter:brightness(.96)}
 .note-editor .note-web-ref{display:inline-flex;align-items:center;gap:4px;background:var(--green-bg);color:var(--green-t);border:1px solid rgba(42,123,86,.24);border-radius:9999px;padding:1px 9px;font-size:12px;font-weight:600;margin:0 2px;text-decoration:none;cursor:pointer;user-select:none;vertical-align:baseline}
 .note-editor .note-web-ref:hover{filter:brightness(.96);text-decoration:underline}
 /* Notion/Loop Database Block */
@@ -1972,7 +1987,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:3,minor:5,build:'20261215.560'};
+const APP_VER={significant:6,major:3,minor:9,build:'20261215.660'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -3981,7 +3996,16 @@ function noteToolbarHtml(){
       <button type="button" class="tb-btn" data-cmd="bold" title="Bold"><b>B</b></button>
       <button type="button" class="tb-btn" data-cmd="italic" title="Italic"><i>I</i></button>
       <button type="button" class="tb-btn" data-cmd="underline" title="Underline"><u>U</u></button>
+      <button type="button" class="tb-btn" data-cmd="strike" title="Strikethrough"><s>S</s></button>
+      <button type="button" class="tb-btn" data-cmd="subscript" title="Subscript">X₂</button>
+      <button type="button" class="tb-btn" data-cmd="superscript" title="Superscript">X²</button>
       <button type="button" class="tb-btn" data-act="clear" title="Clear formatting" aria-label="Clear format">${ico('clearFmt',16)}</button>
+    </span>
+    <span class="sep" aria-hidden="true"></span>
+    <span class="tb-group">
+      <button type="button" class="tb-btn" data-align="left" title="Align left">≡</button>
+      <button type="button" class="tb-btn" data-align="center" title="Align center">☰</button>
+      <button type="button" class="tb-btn" data-align="right" title="Align right">≡</button>
     </span>
     <span class="sep" aria-hidden="true"></span>
     <span class="tb-hl-group" data-color-group="fg" title="Font color">
@@ -4918,7 +4942,7 @@ async function renderDetailPane(host){
             <input class="sl-chip" id="dt-tag-in" placeholder="+ tag" style="width:68px;min-height:24px;padding:2px 8px;font-size:11px;outline:none"/>
           </div>
         </div>
-        ${task.noteMode==='md'?'':noteToolbarHtml()}
+        ${task.noteMode==='md'?'':noteToolbarHtml()}<div class="note-tiptap-table-bar" id="dt-table-bar" hidden><button type="button" data-tact="row-before">+ Row ↑</button><button type="button" data-tact="row-after">+ Row ↓</button><button type="button" data-tact="row-del">− Row</button><button type="button" data-tact="col-before">+ Col ←</button><button type="button" data-tact="col-after">+ Col →</button><button type="button" data-tact="col-del">− Col</button><button type="button" data-tact="header">Header</button><button type="button" data-tact="tbl-del">Delete table</button></div>
         ${atts.length?`<div class="att-bar">${atts.map(a=>`<div class="att-chip">${ico('clip',12)} <span>${esc(a.name)}</span><button type="button" data-att-open="${a.id}">↗</button><button type="button" data-att-rm="${a.id}">✕</button></div>`).join('')}</div>`:''}
         <input type="file" id="dt-att-in" multiple hidden/>
         <div class="note-editor" id="dt-ed" ${task.noteMode==='md'?'hidden':''} data-placeholder="Write rich notes… Type / for commands (headings, lists, /step, /note, /website, /table…)" data-editor="tiptap"></div>
@@ -4991,6 +5015,23 @@ async function renderDetailPane(host){
               cl();sched();
             }
           });return}
+        if(cmd==='image'){
+          openModal('Insert image',`<div class="field"><label>Image URL</label><input class="inp" id="img-url" placeholder="https://… or data:…"/></div><div class="field"><label>Alt text</label><input class="inp" id="img-alt" placeholder="Description"/></div>`,{
+            saveLabel:'Insert',center:true,
+            onSave:(m,cl)=>{
+              const src=(m.querySelector('#img-url')?.value||'').trim();if(!src){toast('Enter image URL');return}
+              const alt=(m.querySelector('#img-alt')?.value||'').trim();
+              tip.insertImage(src,alt);cl();sched();
+            }
+          });return}
+        if(cmd==='youtube'){
+          openModal('YouTube embed',`<div class="field"><label>YouTube URL</label><input class="inp" id="yt-url" placeholder="https://www.youtube.com/watch?v=…"/></div>`,{
+            saveLabel:'Embed',center:true,
+            onSave:(m,cl)=>{
+              const src=(m.querySelector('#yt-url')?.value||'').trim();if(!src){toast('Enter YouTube URL');return}
+              tip.insertYoutube(src);cl();sched();
+            }
+          });return}
         if(cmd==='att'||cmd==='attachment'){
           const inp=document.createElement('input');inp.type='file';inp.multiple=true;
           inp.onchange=async()=>{
@@ -5039,6 +5080,13 @@ async function renderDetailPane(host){
           S.wsView='all';S.wsTag='';S.activeId=nt.id;renderWorkspace();
           return;
         }
+        if(type==='task'&&(ds.taskId||ds.taskid)){
+          const tid=ds.taskId||ds.taskid;
+          const st=(S.allTasks||[]).find(x=>x.id===tid);
+          if(!st){toast('Sub-task not found');return}
+          S.activeId=st.id;renderWorkspace();
+          return;
+        }
         if(type==='att'&&ds.attId){
           (async()=>{
             const a=await dbGet('attachments',ds.attId);if(!a){toast('Attachment missing');return}
@@ -5063,7 +5111,7 @@ async function renderDetailPane(host){
     return ed.innerText||'';
   };
   if(mdEd)mdEd.value=task.noteMode==='md'?(task.mdText??htmlToMarkdown(ed)):(task.mdText??'');
-  const updWc=()=>{const txt=((task.noteMode==='md'?mdEd?.value:getEditorText())||'').trim();host.querySelector('#dt-wc').textContent=(txt?txt.split(/\s+/).length:0)+' words'};updWc();
+  const updWc=()=>{const el=host.querySelector('#dt-wc');if(!el)return;if(S._tipTapNote&&task.noteMode!=='md'){const c=S._tipTapNote.getCharacterCount();el.textContent=(c.words||0)+' words · '+(c.characters||0)+' chars';return}const txt=((task.noteMode==='md'?mdEd?.value:getEditorText())||'').trim();el.textContent=(txt?txt.split(/\s+/).length:0)+' words'};updWc();
   const setSaveSt=(state)=>{const el=host.querySelector('#dt-save-st');if(!el)return;el.className='save-st '+(state==='error'?'error':state);el.textContent=state==='saving'?'Saving…':(state==='error'?'⚠ Not saved':'✓ Saved')};
   S.noteHist=S.noteHist||{};
   if(!S.noteHist[task.id])S.noteHist[task.id]={undo:[getEditorHtml()],redo:[]};
@@ -5176,34 +5224,257 @@ async function renderDetailPane(host){
     bindTip('[data-cmd="insertOrderedList"]',()=>tip.actions.orderedList());
     bindTip('[data-act="callout"]',()=>tip.actions.callout());
     bindTip('[data-act="tbl-norm"]',()=>tip.actions.table());
+    bindTip('[data-cmd="strike"]',()=>tip.actions.strike());
+    bindTip('[data-cmd="subscript"]',()=>tip.actions.subscript());
+    bindTip('[data-cmd="superscript"]',()=>tip.actions.superscript());
+    bindTip('[data-align="left"]',()=>tip.actions.alignLeft());
+    bindTip('[data-align="center"]',()=>tip.actions.alignCenter());
+    bindTip('[data-align="right"]',()=>tip.actions.alignRight());
+    const tblBar=host.querySelector('#dt-table-bar');
+    const syncTableBar=()=>{
+      if(!tblBar)return;
+      const on=!!tip.isInTable();
+      tblBar.hidden=!on;
+      tblBar.classList.toggle('show',on);
+    };
+    tip.editor.on('selectionUpdate',syncTableBar);
+    tip.editor.on('transaction',syncTableBar);
+    syncTableBar();
+    if(tblBar){
+      tblBar.querySelectorAll('[data-tact]').forEach(b=>{
+        b.onmousedown=e=>{
+          e.preventDefault();
+          const a=b.dataset.tact;
+          if(a==='row-before')tip.actions.addRowBefore();
+          else if(a==='row-after')tip.actions.addRowAfter();
+          else if(a==='row-del')tip.actions.deleteRow();
+          else if(a==='col-before')tip.actions.addColumnBefore();
+          else if(a==='col-after')tip.actions.addColumnAfter();
+          else if(a==='col-del')tip.actions.deleteColumn();
+          else if(a==='header')tip.actions.toggleHeaderRow();
+          else if(a==='tbl-del')tip.actions.deleteTable();
+          sched();syncTableBar();
+        };
+      });
+    }
+
+    /* Preserve ProseMirror selection across toolbar/popover clicks */
+    const saveTipSel=()=>{
+      const s=tip.editor.state.selection;
+      return {from:s.from,to:s.to};
+    };
+    const withTipSel=(sel,fn)=>{
+      const chain=tip.editor.chain().focus();
+      if(sel&&typeof sel.from==='number')chain.setTextSelection({from:sel.from,to:sel.to});
+      fn(chain);
+      try{chain.run()}catch(e){console.warn('tip cmd',e)}
+      sched();
+    };
+    const applyTipHighlight=(color,sel)=>{
+      withTipSel(sel||saveTipSel(),chain=>{
+        if(!color||color==='transparent')chain.unsetHighlight();
+        else chain.setHighlight({color});
+      });
+    };
+    const applyTipColor=(color,sel)=>{
+      withTipSel(sel||saveTipSel(),chain=>{
+        if(!color||color==='transparent'||color==='inherit')chain.unsetColor();
+        else chain.setColor(color);
+      });
+    };
     host.querySelectorAll('[data-hl]').forEach(b=>{
-      b.onmousedown=e=>{e.preventDefault();tip.actions.highlight(b.dataset.hl);sched()};
+      b.onmousedown=e=>{
+        e.preventDefault();e.stopPropagation();
+        const sel=saveTipSel();
+        applyTipHighlight(b.getAttribute('data-hl')||b.dataset.hl,sel);
+      };
     });
     host.querySelectorAll('[data-fg]').forEach(b=>{
-      b.onmousedown=e=>{e.preventDefault();tip.actions.setColor(b.dataset.fg);sched()};
+      b.onmousedown=e=>{
+        e.preventDefault();e.stopPropagation();
+        const sel=saveTipSel();
+        applyTipColor(b.getAttribute('data-fg')||b.dataset.fg,sel);
+      };
     });
     const openFgPalette=()=>{
+      const sel=saveTipSel();
       const sw=['#22252A','#006A6A','#D94B38','#2A7B56','#B8531E','#6750A4','#1D4ED8','#9CA3AF'];
-      openModal('Font color',`<div class="color-row" style="display:flex;flex-wrap:wrap;gap:10px;padding:4px 0">${sw.map(c=>`<button type="button" class="tb-dot" data-pick-fg="${c}" style="width:28px;height:28px;background:${c}"></button>`).join('')}</div><div class="field" style="margin-top:12px"><label>Custom</label><input class="inp" id="fg-custom" type="color" value="#22252A"/></div>`,{
-        saveLabel:'Apply custom',center:true,
-        onSave:(m,cl)=>{const c=m.querySelector('#fg-custom')?.value;if(c)tip.actions.setColor(c);cl();sched()}
-      });
-      document.querySelectorAll('[data-pick-fg]').forEach(b=>b.onclick=()=>{tip.actions.setColor(b.dataset.pickFg);sched();document.querySelector('.modal-back')?.remove?.();try{closeModal&&closeModal()}catch{}const mb=document.querySelector('.modal-back');if(mb)mb.click()});
+      const pop=document.getElementById('inapp-pop');
+      if(pop){
+        pop.innerHTML=`<div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:8px">Font color</div>
+          <div class="pop-swatches" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px">${sw.map(c=>`<button type="button" class="tb-dot" data-pc="${c}" style="width:26px;height:26px;background:${c}"></button>`).join('')}<button type="button" class="tb-dot trans" data-pc="transparent" title="Clear" style="width:26px;height:26px;background:conic-gradient(#ccc 0 25%,#fff 0 50%,#ccc 0 75%,#fff 0)"></button></div>
+          <div style="display:flex;gap:6px"><input class="inp" id="cp-hex" value="#22252A" style="min-height:28px;font-size:12px;flex:1"/><button type="button" class="btn btn-p btn-sm" id="cp-apply">Apply</button></div>`;
+        const anchor=host.querySelector('[data-fg-menu]')||host.querySelector('[data-fg-pop]')||host;
+        const r=anchor.getBoundingClientRect();
+        pop.style.left=Math.min(window.innerWidth-280,Math.max(8,r.left))+'px';
+        pop.style.top=Math.min(window.innerHeight-220,r.bottom+6)+'px';
+        pop.hidden=false;
+        pop.querySelectorAll('[data-pc]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();pop.hidden=true;applyTipColor(b.getAttribute('data-pc'),sel)});
+        pop.querySelector('#cp-apply').onclick=ev=>{ev.stopPropagation();const v=pop.querySelector('#cp-hex').value.trim();if(/^#[0-9A-Fa-f]{3,8}$/.test(v)){pop.hidden=true;applyTipColor(v,sel)}else toast('Enter valid hex')};
+      }
     };
     const openHlPalette=()=>{
+      const sel=saveTipSel();
       const sw=['#FEF08A','#FDE68A','#BBF7D0','#A5F3FC','#DDD6FE','#FECACA','#FED7AA','#E5E7EB'];
-      openModal('Highlight',`<div class="color-row" style="display:flex;flex-wrap:wrap;gap:10px;padding:4px 0">${sw.map(c=>`<button type="button" class="tb-dot" data-pick-hl="${c}" style="width:28px;height:28px;background:${c}"></button>`).join('')}</div><div class="field" style="margin-top:12px"><label>Custom</label><input class="inp" id="hl-custom" type="color" value="#FEF08A"/></div>`,{
-        saveLabel:'Apply custom',center:true,
-        onSave:(m,cl)=>{const c=m.querySelector('#hl-custom')?.value;if(c)tip.actions.highlight(c);cl();sched()}
-      });
-      document.querySelectorAll('[data-pick-hl]').forEach(b=>b.onclick=()=>{tip.actions.highlight(b.dataset.pickHl);sched();const mb=document.querySelector('.modal-back');if(mb)mb.click()});
+      const pop=document.getElementById('inapp-pop');
+      if(!pop)return;
+      pop.innerHTML=`<div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:8px">Highlight</div>
+        <div class="pop-swatches" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px">${sw.map(c=>`<button type="button" class="tb-dot" data-pc="${c}" style="width:26px;height:26px;background:${c}"></button>`).join('')}<button type="button" class="btn btn-g btn-sm" data-pc="transparent" style="min-height:26px">Clear</button></div>
+        <div style="display:flex;gap:6px"><input class="inp" id="cp-hex" value="#FEF08A" style="min-height:28px;font-size:12px;flex:1"/><button type="button" class="btn btn-p btn-sm" id="cp-apply">Apply</button></div>`;
+      const anchor=host.querySelector('[data-hl-menu]')||host.querySelector('[data-hl-pop]')||host;
+      const r=anchor.getBoundingClientRect();
+      pop.style.left=Math.min(window.innerWidth-280,Math.max(8,r.left))+'px';
+      pop.style.top=Math.min(window.innerHeight-220,r.bottom+6)+'px';
+      pop.hidden=false;
+      pop.querySelectorAll('[data-pc]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();pop.hidden=true;applyTipHighlight(b.getAttribute('data-pc'),sel)});
+      pop.querySelector('#cp-apply').onclick=ev=>{ev.stopPropagation();const v=pop.querySelector('#cp-hex').value.trim();if(/^#[0-9A-Fa-f]{3,8}$/.test(v)){pop.hidden=true;applyTipHighlight(v,sel)}else toast('Enter valid hex')};
     };
     host.querySelectorAll('[data-fg-pop],[data-fg-menu]').forEach(el=>{
-      el.onmousedown=e=>{e.preventDefault();openFgPalette()};
+      el.onmousedown=e=>{e.preventDefault();e.stopPropagation();openFgPalette()};
     });
     host.querySelectorAll('[data-hl-pop],[data-hl-menu]').forEach(el=>{
-      el.onmousedown=e=>{e.preventDefault();openHlPalette()};
+      el.onmousedown=e=>{e.preventDefault();e.stopPropagation();openHlPalette()};
     });
+
+    /* Unified selection bubble (merge ed-sel-bubble + tip tools) */
+    let selBubble=document.getElementById('ed-sel-bubble');
+    if(!selBubble){
+      selBubble=document.createElement('div');
+      selBubble.id='ed-sel-bubble';
+      selBubble.className='ed-sel-bubble';
+      selBubble.hidden=true;
+      document.body.appendChild(selBubble);
+    }
+    /* Hide legacy note-sel-pop if present */
+    const legacyPop=document.getElementById('note-sel-pop');
+    if(legacyPop){legacyPop.hidden=true;legacyPop.remove()}
+    const hideSelBubble=()=>{selBubble.hidden=true};
+    const paintSelBubble=()=>{
+      const {from,to,empty}=tip.editor.state.selection;
+      if(empty||from===to){hideSelBubble();return}
+      const quote=(tip.editor.state.doc.textBetween(from,to,' ')||'').trim();
+      if(!quote){hideSelBubble();return}
+      const hl=['#FEF08A','#BBF7D0','#A5F3FC','#FECACA','#DDD6FE'];
+      selBubble.innerHTML=`
+        <span class="ed-sel-hls">${hl.map(c=>`<button type="button" data-sb="hl" data-hl="${c}" title="Highlight" style="background:${c};width:18px;height:18px;min-width:18px;padding:0;border-radius:50%;border:1px solid rgba(0,0,0,.12)"></button>`).join('')}</span>
+        <button type="button" data-sb="bold" title="Bold"><b>B</b></button>
+        <button type="button" data-sb="link" title="Link">🔗</button>
+        <button type="button" data-sb="sub" title="Add sub-task">${ico('checkSq',13)}</button>
+        <button type="button" data-sb="cmt" title="Add comment">${ico('comment',13)}</button>
+        <button type="button" data-sb="clear" title="Clear marks">✕</button>`;
+      try{
+        const c1=tip.editor.view.coordsAtPos(from);
+        const c2=tip.editor.view.coordsAtPos(to);
+        const left=Math.max(8,Math.min(window.innerWidth-280,(c1.left+c2.left)/2-120));
+        const top=Math.max(8,Math.min(c1.top,c2.top)-44);
+        selBubble.style.left=left+'px';
+        selBubble.style.top=top+'px';
+        selBubble.hidden=false;
+      }catch{hideSelBubble();return}
+      const sel={from,to};
+      selBubble.onmousedown=e=>e.preventDefault();
+      selBubble.onclick=e=>{
+        const btn=e.target.closest('[data-sb]');if(!btn)return;
+        e.preventDefault();e.stopPropagation();
+        const act=btn.dataset.sb;
+        if(act==='hl'){
+          applyTipHighlight(btn.getAttribute('data-hl')||'#FEF08A',sel);
+          hideSelBubble();return;
+        }
+        if(act==='bold'){
+          withTipSel(sel,chain=>chain.toggleBold());
+          hideSelBubble();return;
+        }
+        if(act==='link'){
+          hideSelBubble();
+          const prev=tip.editor.getAttributes('link').href||'https://';
+          openModal('Link',`<div class="field"><label>URL</label><input class="inp" id="sel-link-url" value="${esc(prev)}"/></div>`,{
+            saveLabel:'Apply',center:true,
+            onSave:(m,cl)=>{
+              const href=(m.querySelector('#sel-link-url')?.value||'').trim();
+              withTipSel(sel,chain=>{
+                if(!href)chain.extendMarkRange('link').unsetLink();
+                else chain.extendMarkRange('link').setLink({href});
+              });
+              cl();
+            }
+          });
+          return;
+        }
+        if(act==='clear'){
+          withTipSel(sel,chain=>chain.unsetAllMarks());
+          hideSelBubble();return;
+        }
+        if(act==='sub'){
+          hideSelBubble();
+          const title=quote.slice(0,120)||'Sub-task';
+          const pop=document.getElementById('inapp-pop');if(!pop)return;
+          pop.innerHTML=`<div style="width:min(280px,82vw);display:grid;gap:7px">
+            <div style="font-size:11.5px;font-weight:700;color:var(--text2)">${ico('checkSq',12)} Add Sub-task</div>
+            <input class="ch-field" id="ns-txt" value="${esc(title)}" placeholder="Sub-task title…"/>
+            <div style="display:flex;gap:6px"><input type="datetime-local" class="ch-field" id="ns-due" style="flex:1;font-size:11.5px"/><button type="button" class="btn btn-p btn-sm" id="ns-add">Add</button></div>
+          </div>`;
+          const r=selBubble.getBoundingClientRect();
+          pop.hidden=false;
+          if(typeof positionInlinePop==='function')positionInlinePop(pop,r,292,140);
+          else{pop.style.left=Math.min(window.innerWidth-300,Math.max(8,r.left))+'px';pop.style.top=Math.min(window.innerHeight-160,r.bottom+6)+'px'}
+          const inp=pop.querySelector('#ns-txt');inp?.focus();inp?.select();
+          const close=()=>{pop.hidden=true};
+          pop.querySelector('#ns-add').onclick=async ev=>{
+            ev.stopPropagation();
+            const ttl=inp.value.trim();if(!ttl){toast('Enter a sub-task');return}
+            const rawDue=pop.querySelector('#ns-due')?.value||'';
+            const dueDate=rawDue?rawDue.replace('T',' '):'';
+            const stid=uid('task');
+            await dbPut('tasks',{id:stid,projectId:task.projectId,title:ttl,parentTaskId:task.id,fields:{status:'01. Todo',dueDate,tags:'',modified:now().replace('T',' ').slice(0,16)}});
+            /* Replace selection with inline sub-task chip (same pattern as note/flow/att) */
+            if(typeof tip.replaceSelectionWithTaskRef==='function'){
+              tip.replaceSelectionWithTaskRef(stid,ttl,sel);
+            }else if(typeof tip.insertTaskRef==='function'){
+              withTipSel(sel,chain=>chain.deleteSelection());
+              tip.insertTaskRef(stid,ttl);
+            }
+            close();
+            await refreshWorkspaceData();
+            await saveTask(true);
+            toast('Sub-task added');
+          };
+          return;
+        }
+        if(act==='cmt'){
+          hideSelBubble();
+          const pop=document.getElementById('inapp-pop');if(!pop)return;
+          const cid=uid('cmt');
+          pop.innerHTML=`<div style="width:min(280px,82vw);display:grid;gap:7px">
+            <div style="font-size:11.5px;font-weight:700;color:var(--text2)">${ico('comment',12)} Add Comment</div>
+            <div class="cmt-quote" style="margin:0;max-height:48px;overflow:hidden;text-overflow:ellipsis">“${esc(quote)}”</div>
+            <textarea class="ch-field" id="nc-txt" rows="2" placeholder="Write a comment… (Enter to post)"></textarea>
+            <div style="display:flex;justify-content:flex-end;gap:6px"><button type="button" class="btn btn-s btn-sm" id="nc-cancel">Cancel</button><button type="button" class="btn btn-p btn-sm" id="nc-post">Post</button></div>
+          </div>`;
+          const r=selBubble.getBoundingClientRect();
+          pop.hidden=false;
+          if(typeof positionInlinePop==='function')positionInlinePop(pop,r,292,175);
+          else{pop.style.left=Math.min(window.innerWidth-300,Math.max(8,r.left))+'px';pop.style.top=Math.min(window.innerHeight-180,r.bottom+6)+'px'}
+          const ta=pop.querySelector('#nc-txt');ta?.focus();
+          const close=()=>{pop.hidden=true};
+          pop.querySelector('#nc-cancel').onclick=ev=>{ev.stopPropagation();close()};
+          const submit=async()=>{
+            const txt=ta.value.trim();if(!txt){toast('Enter a comment');return}
+            withTipSel(sel,chain=>chain.setHighlight({color:'rgba(238,130,73,.35)'}));
+            task.comments=task.comments||[];
+            task.comments.push({id:cid,quote:quote||'(Note)',text:txt,author:S.settings.name||'User',createdAt:now().slice(0,16).replace('T',' '),replies:[]});
+            close();
+            await saveTask(true);
+            if(S.commentsOpen&&typeof renderCommentsHub==='function')await renderCommentsHub();
+            toast('Comment posted');
+          };
+          pop.querySelector('#nc-post').onclick=ev=>{ev.stopPropagation();submit()};
+          ta.onkeydown=ev=>{if(ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();submit()}else if(ev.key==='Escape')close()};
+        }
+      };
+    };
+    tip.editor.on('selectionUpdate',()=>{requestAnimationFrame(paintSelBubble)});
+    tip.editor.on('blur',()=>{setTimeout(()=>{if(!selBubble.matches(':hover')&&!document.getElementById('inapp-pop')?.contains(document.activeElement))hideSelBubble()},160)});
   }
 
   // In-app Date Picker for Action Due Date
@@ -5547,7 +5818,8 @@ async function renderDetailPane(host){
     },'Move to Bin');
   });
 
-  // Contextual Selection Bubble
+  // Contextual Selection Bubble (classic contenteditable only — Tiptap uses unified bubble above)
+  if(!S._tipTapNote){
   let selBubble=document.getElementById('ed-sel-bubble');
   if(!selBubble){
     selBubble=document.createElement('div');selBubble.id='ed-sel-bubble';selBubble.className='ed-sel-bubble';selBubble.hidden=true;
@@ -5577,6 +5849,10 @@ async function renderDetailPane(host){
     else if(act==='cmt'){addCommentFromSelection(task,ed,saveTask,btn.getBoundingClientRect())}
     selBubble.hidden=true;
   };
+  } else {
+    /* Ensure legacy second bubble stays hidden while Tiptap owns selection UI */
+    const lb=document.getElementById('note-sel-pop');if(lb){lb.hidden=true}
+  }
 
   // Image sizing pills (S/M/L/Full) & Drag-and-Drop image
   ed.addEventListener('click',e=>{
