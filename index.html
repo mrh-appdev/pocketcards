@@ -414,6 +414,11 @@ html[data-theme="dark"] .dash-metric .m-ico,html[data-theme="dark"] .dash-metric
 }
 
 
+
+.fl-host{isolation:isolate}
+.fl-tr .btn-ico{min-width:32px;padding:0 8px}
+.fl-dock .sep:first-child,.fl-dock .sep:last-child{display:none}
+
 /* ===== Global UI consistency polish ===== */
 .dash-card,.sl-side,.sl-list-pane,.sl-det,.set-inset-group,.user-menu,.cmd-box{
   border-radius:16px;
@@ -991,7 +996,7 @@ body.kb-open .sl-detail{bottom:0!important}
 .global-side-sheet{position:fixed;top:0;right:0;bottom:0;width:min(380px,92vw);z-index:250;background:var(--md-surface);border-left:1px solid var(--line);border-radius:24px 0 0 24px;box-shadow:var(--md-elev-3);display:flex;flex-direction:column;transform:translateX(105%);transition:transform .22s var(--ease)}.global-side-sheet.open{transform:translateX(0)}
 .fl-sub-float-btn{position:absolute;right:12px;bottom:14px;z-index:25;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:3px 7px;min-height:26px;min-width:28px;box-sizing:border-box;border-radius:9999px;background:var(--md-primary-container);color:var(--md-on-primary-container);border:1px solid var(--accent);box-shadow:var(--md-elev-2);font-size:12px;font-weight:600;cursor:pointer;transition:background .14s var(--ease),color .14s var(--ease)}.fl-sub-float-btn:hover{background:var(--md-primary);color:var(--md-on-primary)}.fl-sub-float-btn svg{width:13px;height:13px;flex-shrink:0}.fl-sub-float-btn .dt-sub-cnt{font-variant-numeric:tabular-nums}
 .fl-sub-float-pop{position:absolute;right:12px;bottom:58px;z-index:26;width:min(340px,88vw);max-height:300px;overflow:auto;background:var(--md-surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--md-elev-3);padding:12px}
-.fl-chrome-hidden .fl-tl,.fl-chrome-hidden .fl-tr,.fl-chrome-hidden .fl-dock,.fl-chrome-hidden .fl-zoom,.fl-chrome-hidden .fl-align,.fl-chrome-hidden .fl-minimap,.fl-chrome-hidden .fl-fab-menu{display:none!important}
+.fl-chrome-hidden .fl-tl,.fl-chrome-hidden .fl-tr:not(.fl-tr-restore),.fl-chrome-hidden .fl-dock,.fl-chrome-hidden .fl-zoom,.fl-chrome-hidden .fl-align,.fl-chrome-hidden .fl-minimap,.fl-chrome-hidden .fl-fab-menu{display:none!important}
 /* Sub-task control stays available when toolbars are hidden */
 .fl-chrome-hidden .fl-sub-float-btn{display:inline-flex!important;z-index:32}
 .fl-chrome-hidden .fl-sub-float-pop{z-index:33}
@@ -1010,6 +1015,17 @@ body.kb-open .sl-detail{bottom:0!important}
   }
 }
 .fl-show-ui{position:absolute;top:12px;right:12px;z-index:28;box-shadow:var(--shadow2)}
+
+.fl-tr-sep{width:1px;height:18px;background:var(--line);margin:2px 2px;flex-shrink:0;align-self:center}
+.fl-tr-restore{
+  /* Minimal top-right toolbar when chrome is hidden — only Show */
+  display:inline-flex!important;
+  z-index:30;
+}
+.fl-tr-restore .btn{min-height:32px;padding:0 12px;gap:6px}
+.fl-tr-restore-lbl{font-size:12px;font-weight:600}
+.fl-chrome-hidden .fl-tr:not(.fl-tr-restore){display:none!important}
+
 
 /* Tablet portrait / narrow tablet: bnav visible under 860px; avoid dock overlap */
 @media(max-width:1024px) and (min-width:761px){
@@ -1840,7 +1856,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:2,minor:10,build:'20261215.095'};
+const APP_VER={significant:6,major:2,minor:11,build:'20261215.108'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -6531,7 +6547,6 @@ function renderFlows(){
       <button type="button" class="btn btn-d btn-ico" id="fl-del" title="Delete">${ico('trash',15)}</button>
       <span class="sep"></span>
       ${S.diagram?`<button type="button" class="btn ${S.diagram.locked!==false?'btn-p':'btn-g'} btn-ico" id="fl-lock" title="${S.diagram.locked!==false?'Unlock flow':'Lock flow'}" aria-label="Toggle lock">${ico(S.diagram.locked!==false?'lock':'unlock',15)}</button>`:''}
-      <button type="button" class="btn btn-g btn-ico" id="fl-hide-ui" title="Hide toolbars" aria-label="Hide toolbars">${ico('eyeOff',15)}</button>
       <span class="sep"></span>
       <div class="fl-dock-zoom" title="Zoom">
         <button type="button" class="btn btn-g btn-ico" id="fl-zout" title="Zoom out">−</button>
@@ -6542,8 +6557,22 @@ function renderFlows(){
       <input type="file" id="fl-img-in" accept="image/*" hidden/>
     </nav>
     <div class="fl-fab-menu" id="fl-fab-menu"></div>
-    <div class="fl-tr"><button type="button" class="btn btn-g btn-sm" id="fl-layers" title="Layers">${ico('layers',13)} Layers</button><span style="width:1px;height:18px;background:var(--line);margin:2px 2px"></span><button type="button" class="btn btn-g btn-sm" id="fl-snap" title="Snapshots">${ico('clock',13)} Snapshots</button><span style="width:1px;height:18px;background:var(--line);margin:2px 2px"></span><span class="m3-split" id="fl-exp-imp-split" style="margin:0;min-height:28px"><button type="button" class="m3-split-main" id="fl-print" style="padding:4px 10px;font-size:12px" title="Share &amp; Export Flow">${ico('share',13)} Share</button><span class="m3-split-sep"></span><button type="button" class="m3-split-more" id="fl-imp-md" style="padding:4px 10px;font-size:12px" title="Import Markdown or draw.io">${ico('upload',13)} Import</button></span><input type="file" id="fl-imp-md-in" accept=".md,.markdown,.drawio,.xml,text/markdown,text/xml,application/xml,text/plain" hidden/></div>
-    ${flow.hideChrome?`<button type="button" class="btn btn-p btn-sm fl-show-ui" id="fl-show-ui" title="Show toolbars">${ico('eye',14)} Show Toolbars</button>`:''}
+    ${flow.hideChrome?`<div class="fl-tr fl-tr-restore" role="toolbar" aria-label="Show toolbars">
+      <button type="button" class="btn btn-p btn-sm" id="fl-chrome-toggle" title="Show toolbars (T)" aria-label="Show toolbars">${ico('eye',14)}<span class="fl-tr-restore-lbl">Show</span></button>
+    </div>`:`<div class="fl-tr">
+      <button type="button" class="btn btn-g btn-sm" id="fl-layers" title="Layers">${ico('layers',13)} Layers</button>
+      <span class="fl-tr-sep"></span>
+      <button type="button" class="btn btn-g btn-sm" id="fl-snap" title="Snapshots">${ico('clock',13)} Snapshots</button>
+      <span class="fl-tr-sep"></span>
+      <span class="m3-split" id="fl-exp-imp-split" style="margin:0;min-height:28px">
+        <button type="button" class="m3-split-main" id="fl-print" style="padding:4px 10px;font-size:12px" title="Share &amp; Export Flow">${ico('share',13)} Share</button>
+        <span class="m3-split-sep"></span>
+        <button type="button" class="m3-split-more" id="fl-imp-md" style="padding:4px 10px;font-size:12px" title="Import Markdown or draw.io">${ico('upload',13)} Import</button>
+      </span>
+      <span class="fl-tr-sep"></span>
+      <button type="button" class="btn btn-g btn-sm btn-ico" id="fl-chrome-toggle" title="Hide toolbars (T)" aria-label="Hide toolbars">${ico('eyeOff',14)}</button>
+      <input type="file" id="fl-imp-md-in" accept=".md,.markdown,.drawio,.xml,text/markdown,text/xml,application/xml,text/plain" hidden/>
+    </div>`}
     <button type="button" class="fl-sub-float-btn" id="fl-sub-float" title="Sub-tasks in this Flow"></button>
     <div class="fl-sub-float-pop" id="fl-sub-pop" hidden></div>
     
@@ -6658,8 +6687,10 @@ function renderFlows(){
   root.querySelector('#fl-imp-md').onclick=()=>root.querySelector('#fl-imp-md-in').click();
   root.querySelector('#fl-imp-md-in').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;const txt=await f.text();if(/\.(drawio|xml)$/i.test(f.name)||/<(mxfile|mxGraphModel)\b/i.test(txt))await importDrawioToFlow(txt,f.name);else await importMarkdownToFlow(txt,f.name);e.target.value=''};
   root.querySelector('#fl-layers').onclick=e=>{e.stopPropagation();openLayersDock()};root.querySelector('#fl-snap').onclick=e=>{e.stopPropagation();openSnapsDock()};root.querySelector('#fl-print').onclick=e=>{e.stopPropagation();openPrintDock()};
-  root.querySelector('#fl-hide-ui')?.addEventListener('click',()=>{flow.hideChrome=true;renderFlows()});
-  root.querySelector('#fl-show-ui')?.addEventListener('click',()=>{flow.hideChrome=false;renderFlows()});
+  root.querySelectorAll('#fl-chrome-toggle').forEach(btn=>btn.addEventListener('click',()=>{
+    flow.hideChrome=!flow.hideChrome;
+    renderFlows();
+  }));
   root.querySelector('#fl-side-close').onclick=closeDrawer;
   const subBtn=root.querySelector('#fl-sub-float'),subPop=root.querySelector('#fl-sub-pop');
   const paintFlowSubTasks=()=>{
