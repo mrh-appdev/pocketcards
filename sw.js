@@ -1,35 +1,29 @@
 'use strict';
 
-const CACHE_NAME = 'pocketcards-pwa-v6.3.11';
+const CACHE_NAME = 'pocketcards-pwa-v6.4.32';
+/* Runtime precache only — no design source (icon-source) or oversized 1024px asset */
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './favicon.ico',
+  './styles/tokens.css',
+  './styles/components.css',
+  './src/ui-components.js',
+  './src/table-export.js',
   './vendor/tiptap-note-editor.js',
-  './icons/icon.svg',
-  './icons/icon-20.png',
-  './icons/icon-29.png',
   './icons/icon-32.png',
-  './icons/icon-40.png',
-  './icons/icon-58.png',
-  './icons/icon-60.png',
-  './icons/icon-76.png',
-  './icons/icon-80.png',
-  './icons/icon-87.png',
   './icons/icon-120.png',
   './icons/icon-152.png',
   './icons/icon-167.png',
   './icons/icon-180.png',
   './icons/icon-192.png',
-  './icons/icon-256.png',
   './icons/icon-512.png',
-  './icons/icon-1024.png',
   './icons/apple-touch-icon.png'
 ];
 
 self.addEventListener('install', (event) => {
-  // Take over as soon as possible so fixes are not stuck behind a waiting worker.
-  self.skipWaiting();
+  // Wait for user confirmation via SKIP_WAITING message to avoid half-old/half-new state.
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then((cache) => cache.addAll(APP_SHELL.map((u) => new Request(u, { cache: 'reload' }))))

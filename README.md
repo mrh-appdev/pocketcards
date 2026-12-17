@@ -1,6 +1,6 @@
-# PocketCards — Hubs & Flows (v6.2.0)
+# PocketCards — Hubs & Flows (v6.3.0)
 
-**PocketCards** (formerly PocketScope) is a local-first, offline-ready **Progressive Web App (PWA)** built with zero external or commercial libraries. It unifies **Actions & Notes (Hubs)**, **Process Walkthrough Diagrams (Flows)**, **IndexedDB storage**, and **AES-256-GCM encrypted backups** into a single Paper / Ink / Brand workspace (AA-first design system).
+**PocketCards** (formerly PocketScope) is a local-first, offline-ready **Progressive Web App (PWA)** local-first, with an MIT-licensed Tiptap notes editor (no commercial libraries or SaaS required). It unifies **Actions & Notes (Hubs)**, **Process Walkthrough Diagrams (Flows)**, **IndexedDB storage**, and **AES-256-GCM encrypted backups** into a single Paper / Ink / Brand workspace (AA-first design system).
 
 ---
 
@@ -118,7 +118,7 @@ npm run preflight    # version lock-step, banned patterns, CDN/debug checks
 
 ## Standards & Compliance
 - **100% Standard Web Platform**: Valid HTML5, CSS3, and ES2022+ JavaScript.
-- **Zero Commercial / Third-Party Libraries**: No external CDNs, frameworks, or `document.execCommand`.
+- **Zero Commercial Libraries / MIT-Only Open-Source Dependencies**: Only MIT-licensed open-source dependencies are used (such as **Tiptap** and **ProseMirror** in `vendor/tiptap-note-editor.js`); no external CDNs, commercial libraries, or `document.execCommand`.
 - **Offline-First**: All data persists locally in IndexedDB (`audithub_v3`) and assets are cached via `sw.js`.
 
 ---
