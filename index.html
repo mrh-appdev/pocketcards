@@ -1987,7 +1987,8 @@ function dbAtomicRestore({clear=false,writes=[]}={}){
     try{
       if(clear)names.forEach(n=>tx.objectStore(n).clear());
       for(const w of writes){
-        const rec={...w.rec,updatedAt:now(),createdAt:w.rec.createdAt||now()};
+        if(!w||!w.store||!w.rec||w.rec.id==null||w.rec.id==='')continue;
+        const rec={...w.rec,updatedAt:w.rec.updatedAt||now(),createdAt:w.rec.createdAt||now()};
         tx.objectStore(w.store).put(rec);
       }
     }catch(err){
@@ -2009,7 +2010,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:4,minor:32,build:'20261217.1200'};
+const APP_VER={significant:6,major:4,minor:33,build:'20261217.1300'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -2253,17 +2254,27 @@ async function backfillReminderFields(tasks){
   const list=tasks||S.allTasks||[];
   const toSave=[];
   for(const t of list){
-    if(isTaskDone(t))continue;
+    if(!t||!t.id||isTaskDone(t))continue;
     const before=JSON.stringify({n:t.nextRemindAt,f:t.focus,s:t.remindState,fu:t.followUpAt});
     ensureRemindFields(t);
     const after=JSON.stringify({n:t.nextRemindAt,f:t.focus,s:t.remindState,fu:t.followUpAt});
-    if(before!==after)toSave.push(t);
+    if(before!==after){
+      toSave.push({id:t.id,nextRemindAt:t.nextRemindAt,focus:t.focus,remindState:t.remindState,followUpAt:t.followUpAt});
+    }
   }
   if(!toSave.length)return 0;
-  /* chunk writes to avoid blocking */
+  /* chunk writes to avoid blocking; merge only reminder fields onto fresh DB record by id */
   for(let i=0;i<toSave.length;i+=20){
     const chunk=toSave.slice(i,i+20);
-    await Promise.all(chunk.map(t=>dbPut('tasks',t)));
+    await Promise.all(chunk.map(async patch=>{
+      const fresh=await dbGet('tasks',patch.id);
+      if(!fresh)return;
+      fresh.nextRemindAt=patch.nextRemindAt;
+      fresh.focus=patch.focus;
+      fresh.remindState=patch.remindState;
+      if(patch.followUpAt!==undefined)fresh.followUpAt=patch.followUpAt;
+      await dbPut('tasks',fresh);
+    }));
   }
   return toSave.length;
 }
@@ -3228,6 +3239,14 @@ async function applyImportedData(data,{wipeBeforeImport=false,onProgress=null,si
   if(signal?.aborted)throw new Error('Restore cancelled by user — your existing workspace was left untouched');
   try{
     if(onProgress)onProgress({done:total,total,percent:90});
+    if(S._noteSaveTm){try{clearTimeout(S._noteSaveTm)}catch{} S._noteSaveTm=null}
+    S._detRenderSeq=(S._detRenderSeq||0)+1;
+    if(S._tipTapNote&&typeof S._tipTapNote.destroy==='function'){
+      try{S._tipTapNote.destroy()}catch{}
+    }
+    S._tipTapNote=null;
+    S._tipTapNoteTaskId=null;
+    S.noteHist={};
     await dbAtomicRestore({clear:wipeBeforeImport,writes});
   }catch(err){
     console.error('applyImportedData',err);
@@ -3242,7 +3261,9 @@ async function applyImportedData(data,{wipeBeforeImport=false,onProgress=null,si
     await saveTags();
   }
   await migrateNotesToUnifiedTasks();
-  await refreshProjects();await refreshWorkspaceData();await refreshFlow();await refreshSnapshots();await loadSettings();
+  await refreshProjects();await refreshWorkspaceData();
+  if(wipeBeforeImport||!S.allTasks.some(t=>t.id===S.activeId))S.activeId=null;
+  await refreshFlow();await refreshSnapshots();await loadSettings();
   if(S.module==='settings')renderSettings();
   await render();
   toast(data.scope==='flow'?`Flow "${data.diagramTitle||''}" imported (${total} items)`:(data.scope==='project'?`Project ${data.projectCode||''} imported (${total} items)`:`Backup restored (${total} items)`));
@@ -5809,12 +5830,17 @@ function markdownToHtml(md){
 /* Unified Detail Pane (Merged Action + Note, No 'X' button, Redesigned Function Bar) */
 async function renderDetailPane(host){
   if(!host)return;hideInlinePop();closeInAppPop();
+  S._detRenderSeq=(S._detRenderSeq||0)+1;
+  const detSeq=S._detRenderSeq;
+  if(S._noteSaveTm){try{clearTimeout(S._noteSaveTm)}catch(_){} S._noteSaveTm=null}
   if(!S.activeId){host.innerHTML='<div>Select an item from the list to view details, notes, cover &amp; attachments</div>';return}
 
   const task=S.allTasks.find(t=>t.id===S.activeId);if(!task){host.innerHTML='';return}
+  const taskId=task.id;
   const done=isTaskDone(task),od=isTaskOverdue(task),src=taskSource(task);
   const subs=S.allTasks.filter(s=>s.parentTaskId===task.id);
   const atts=await dbBy('attachments','noteId',task.id);
+  if(detSeq!==S._detRenderSeq||S.activeId!==taskId)return;
   const tags=(task.fields?.tags||'').split(',').map(s=>s.trim()).filter(Boolean);
   const owners=parseOwners(task.fields?.owner);
   const isFs=host.id==='dt-popout-host';
@@ -6062,8 +6088,9 @@ async function renderDetailPane(host){
     /* Prefer richJson (Tiptap/ProseMirror), fall back to richHtml for older records */
     if(task.richJson&&typeof task.richJson==='object')S._tipTapNote.load(task.richJson);
     else if(initialHtml)S._tipTapNote.load(initialHtml);
-    S._tipTapNoteTaskId=task.id;
+    S._tipTapNoteTaskId=taskId;
   }
+  let _isLoadingEditor=false;
   const getEditorHtml=()=>{
     if(S._tipTapNote)return S._tipTapNote.getHTML();
     return '';
@@ -6085,34 +6112,42 @@ async function renderDetailPane(host){
   const pushNoteHist=()=>{const snap=getEditorHtml();if(nHist.undo[nHist.undo.length-1]!==snap){nHist.undo.push(snap);if(nHist.undo.length>50)nHist.undo.shift();nHist.redo=[]}};
   let _savingTask=false;
   const saveTask=async(rerender=false)=>{
-    if(_savingTask)return;
+    if(_savingTask||_isLoadingEditor)return;
+    if(detSeq!==S._detRenderSeq||S.activeId!==taskId){
+      console.warn('saveTask aborted stale save for',taskId,'active is',S.activeId);
+      return;
+    }
     _savingTask=true;
     setSaveSt('saving');
     try{
     task.title=q('#dt-title').value.trim()||task.title;const _pid=host.querySelector('#dt-proj').value;task.projectId=_pid||null;
+    let bodyMatchesTask=false;
     if(task.noteMode==='md'&&mdEd){
       task.mdText=mdEd.value;
       if(rerender)task.richHtml=markdownToHtml(mdEd.value);
-    }else if(S._tipTapNote&&S._tipTapNoteTaskId===task.id){
+      bodyMatchesTask=true;
+    }else if(S._tipTapNote&&S._tipTapNoteTaskId===taskId){
       const h=getEditorHtml();
       const j=getEditorJSON();
       const empty=!h||h==='<p></p>'||h==='';
       if(empty&&task.richHtml&&task.richHtml!=='<p></p>'&&task.richHtml!==''){
-        console.warn('saveTask skipped empty overwrite for',task.id);
+        console.warn('saveTask skipped empty overwrite for',taskId);
       }else{
         task.richHtml=h;
         task.richJson=j;
       }
-    }else if(S._tipTapNote&&S._tipTapNoteTaskId&&S._tipTapNoteTaskId!==task.id){
+      bodyMatchesTask=true;
+    }else if(S._tipTapNote&&S._tipTapNoteTaskId&&S._tipTapNoteTaskId!==taskId){
       /* Tip is bound to another note — do not write its body onto this task */
-      console.warn('saveTask skipped cross-note tip write',S._tipTapNoteTaskId,'->',task.id);
+      console.warn('saveTask skipped cross-note tip write',S._tipTapNoteTaskId,'->',taskId);
     }else{
       const h=(ed&&ed.innerHTML)||'';
       if(!(!h||h==='<p></p>')||!task.richHtml){
         task.richHtml=h;
       }
+      bodyMatchesTask=true;
     }
-    const plain=((task.noteMode==='md'?mdEd?.value:getEditorText())||'').trim();
+    const plain=bodyMatchesTask?((task.noteMode==='md'?mdEd?.value:getEditorText())||'').trim():(task.fields?.notes||'');
     const stVal=host.querySelector('#dt-status')?.value||task.fields?.status||'';
     const dueTimeVal=(task.fields?.dueTime||'').slice(0,5)||null;
     const followVal=host.querySelector('#dt-follow-up')?.value||'';
@@ -6131,7 +6166,7 @@ async function renderDetailPane(host){
     scheduleReminderScan(true);
     // Keep in-memory list in sync without full workspace reload (major jank source while typing)
     if(Array.isArray(S.allTasks)){
-      const ix=S.allTasks.findIndex(t=>t.id===task.id);
+      const ix=S.allTasks.findIndex(t=>t.id===taskId);
       if(ix>=0)S.allTasks[ix]=task; else S.allTasks.push(task);
     }
     await syncTaskToWalkTodos(task);
@@ -6160,6 +6195,7 @@ async function renderDetailPane(host){
     if(task.noteMode!=='md')pushNoteHist();
   };
   const sched=()=>{
+    if(_isLoadingEditor||detSeq!==S._detRenderSeq||S.activeId!==taskId)return;
     // Idle history + deferred disk write — avoid O(document) work on every key/format click
     if(task.noteMode!=='md'&&!S._tipTapNote){clearTimeout(histTm);histTm=setTimeout(()=>{histTm=null;pushNoteHist()},900)}
     updWc();
@@ -6178,15 +6214,20 @@ async function renderDetailPane(host){
   };
   const applyHtmlToEditor=(html)=>{
     if(S._tipTapNote){
-      if(html&&typeof html==='object')S._tipTapNote.setJSON(html);
-      else S._tipTapNote.setHTML(html||'<p></p>');
+      _isLoadingEditor=true;
+      try{
+        if(html&&typeof html==='object')S._tipTapNote.setJSON(html);
+        else S._tipTapNote.setHTML(html||'<p></p>');
+      }finally{
+        _isLoadingEditor=false;
+      }
       return;
     }
   };
   const doNoteUndo=()=>{if(!S._tipTapNote)return;S._tipTapNote.actions.undo();updWc();sched()};
   const doNoteRedo=()=>{if(!S._tipTapNote)return;S._tipTapNote.actions.redo();updWc();sched()};
   if(S._tipTapNote){
-    S._tipTapNote.editor.on('update',()=>{sched()});
+    S._tipTapNote.editor.on('update',()=>{if(!_isLoadingEditor)sched()});
     const tipBind=(sel,fn)=>{
       host.querySelectorAll(sel).forEach(el=>{
         el.addEventListener('mousedown',e=>{e.preventDefault();e.stopPropagation();fn()});
