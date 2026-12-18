@@ -482,14 +482,18 @@
       height: var(--pc-btn-h-sm);
     }
     .pc-plus-main {
+      position: relative;
       height: var(--pc-btn-h-sm);
       padding-inline: 10px 8px;
       gap: 6px;
       font-size: 13px;
+      &::after { content: ''; position: absolute; inset: -6px 0; }
     }
     .pc-plus-caret {
+      position: relative;
       height: var(--pc-btn-h-sm);
       padding-inline: 7px;
+      &::after { content: ''; position: absolute; inset: -6px -4px; }
     }
   }
 
@@ -565,7 +569,7 @@
   }
 
   .sl-shell, .fl-shell {
-    contain: layout style;
+    contain: style;
   }
 
   /* 12. Today Flat Stream */

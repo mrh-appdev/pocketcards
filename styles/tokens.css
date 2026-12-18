@@ -80,7 +80,7 @@
     /* Core OKLCH Palette — Day (Light) AA-first */
     --pc-ink: oklch(21% 0.014 162);         /* #161A18 */
     --pc-ink-2: oklch(42% 0.018 162);       /* #4C5551 */
-    --pc-ink-3: oklch(53% 0.016 162);       /* #6B756F (>= 4.5:1 on white) */
+    --pc-ink-3: oklch(47% 0.016 162);       /* #5B645F (>= 4.5:1 on paper/surface-med) */
     --pc-text-primary: var(--pc-ink);
     --pc-text-secondary: var(--pc-ink-2);
     --pc-paper: oklch(98.5% 0.005 110);     /* #FAFAF7 */
