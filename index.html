@@ -20,12 +20,12 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=6.4.40" />
-<script src="./vendor/tiptap-note-editor.js?v=6.4.40" defer></script>
-<script src="./src/ui-components.js?v=6.4.40" defer></script>
-<script src="./src/table-export.js?v=6.4.40" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=6.4.40" />
-<link rel="stylesheet" href="./styles/components.css?v=6.4.40" />
+<link rel="manifest" href="./manifest.webmanifest?v=6.4.42" />
+<script src="./vendor/tiptap-note-editor.js?v=6.4.42" defer></script>
+<script src="./src/ui-components.js?v=6.4.42" defer></script>
+<script src="./src/table-export.js?v=6.4.42" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=6.4.42" />
+<link rel="stylesheet" href="./styles/components.css?v=6.4.42" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -575,9 +575,20 @@ html[data-theme="dark"] .dash-metric .m-ico,html[data-theme="dark"] .dash-metric
 .sl-row{display:flex;align-items:flex-start;gap:10px;padding:11px 14px;border-radius:var(--radius-md);border:1px solid var(--line);background:var(--surface);box-shadow:none;cursor:pointer;margin-bottom:6px;transition:background .14s var(--ease),border-color .14s var(--ease);position:relative}
 .sl-row:hover{border-color:color-mix(in srgb, var(--brand) 30%, var(--line));background:var(--paper)}
 .sl-row:active{transform:none}
-.sl-row.on{background:var(--brand-soft);border-color:transparent;color:var(--text);box-shadow:none}
-.sl-row.on::before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:2px;background:var(--brand);border-radius:1px}
+.sl-row.on{background:var(--brand-soft);border-color:var(--brand);outline:1.5px solid var(--brand);outline-offset:-1.5px;color:var(--text);box-shadow:none}
+.sl-row.is-waiting,.rem-hub-row.is-waiting,.cmd-item.is-waiting{position:relative;overflow:hidden;background:color-mix(in srgb,#6D5BD0 6%,var(--surface));box-shadow:inset 5px 0 0 #6D5BD0}
+.sl-row.is-waiting{padding-left:16px}
+.sl-row.is-waiting.on{background:color-mix(in srgb,#6D5BD0 10%,var(--brand-soft));border-color:var(--brand);outline:1.5px solid var(--brand);outline-offset:-1.5px}
+.rem-hub-row.is-waiting{padding-left:12px;border-radius:8px}
+.cmd-item.is-waiting{padding-left:16px}
+.pc-wait-ico{position:relative;display:inline-flex;align-items:center;justify-content:center;color:#6D5BD0;flex-shrink:0;width:20px;height:20px}
+.pc-wait-dot{position:absolute;top:0;right:0;width:7px;height:7px;border-radius:50%;background:var(--pc-amber,#D97706);border:1.5px solid var(--surface,#fff)}
+.pc-wait-ico.is-overdue .pc-wait-dot{background:var(--pc-clay,#D94F45)}
+.pill-waiting{background:color-mix(in srgb,#6D5BD0 14%,transparent);color:#5B46C4;border:1px solid color-mix(in srgb,#6D5BD0 28%,transparent)}
+[data-theme="dark"] .pill-waiting{color:#C4B8FF}
+[data-theme="dark"] .pc-wait-ico{color:#B7A8FF}
 .sl-row.is-sub{margin-left:22px;padding:10px 12px;border-left:2px solid var(--brand);border-radius:var(--radius-md)}
+.sl-row.is-sub.is-waiting{border-left:none;box-shadow:inset 5px 0 0 #6D5BD0;padding-left:16px}
 .sl-chk{width:19px;height:19px;border-radius:50%;border:1.8px solid var(--border);flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;transition:.12s;background:var(--card)}
 .sl-chk:hover{border-color:var(--accent)}.sl-chk.done{background:var(--green);border-color:var(--green)}
 .sl-row-main{flex:1;min-width:0}
@@ -1717,6 +1728,7 @@ const ICONS={
   check:'<polyline points="20 6 9 17 4 12"/>',
   flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>',
   lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  hourglass:'<path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.17a2 2 0 0 0-.59-1.41L12 12l-4.41 4.42A2 2 0 0 0 7 17.83V22"/><path d="M7 2v4.17a2 2 0 0 0 .59 1.41L12 12l4.41-4.42A2 2 0 0 0 17 6.17V2"/>',
   tag:'<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>',
   clearFmt:'<path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/><line x1="4" y1="20" x2="20" y2="4"/>',
   star:'<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
@@ -1783,20 +1795,20 @@ function bindAdaptiveLayout(){
   }
 }
 
-const parseOwners=s=>String(s||'').split(/[;,]+/).map(x=>x.trim()).filter(Boolean);
+const parseOwners=s=>Array.isArray(s)?s.map(x=>String(x||'').trim()).filter(Boolean):String(s||'').split(/[;,，、]+/).map(x=>x.trim()).filter(Boolean);
+const parseTagList=s=>Array.isArray(s)?s.map(x=>String(x||'').replace(/^#/,'').trim()).filter(Boolean):String(s||'').split(/[,;，、]+/).map(x=>x.replace(/^#/,'').trim()).filter(Boolean);
 
 const DEFAULT_NOTE_STATUSES=['01. Todo','02. In progress','03. Review','04. Blocked','05. Done'];
 /* Unified status model — single source for label, sort weight, chip colour, filters, export.
-   Canonical keys keep numbered workflow + waiting/delegated. Legacy free-text maps via regex. */
+   Canonical keys keep numbered workflow + single system status 'waiting'. Legacy 'delegated' maps to 'waiting'. */
 const Status={
-  EXTRA:[{v:'waiting',l:'Waiting',w:45,c:'pill-o'},{v:'delegated',l:'Delegated',w:46,c:'pill-o'}],
+  EXTRA:[{v:'waiting',l:'Waiting',w:45,c:'pill-waiting'}],
   _weightBase(i,total){return (i+1)*10},
   normalize(raw){
     const s=String(raw||'').trim();
     if(!s)return '01. Todo';
     const low=s.toLowerCase();
-    if(low==='waiting'||/\bwaiting\b/i.test(s))return 'waiting';
-    if(low==='delegated'||/\bdelegat/i.test(s))return 'delegated';
+    if(low==='waiting'||/\bwaiting\b/i.test(s)||low==='delegated'||/\bdelegat/i.test(s))return 'waiting';
     if(/\b(done|completed|closed)\b/i.test(s)||s==='05. Done')return this.doneKey();
     const list=this.workflowKeys();
     const hit=list.find(v=>v===s||v.toLowerCase()===low);
@@ -1804,7 +1816,7 @@ const Status={
   },
   workflowKeys(){
     const list=S?.settings?.noteStatuses?.length?S.settings.noteStatuses:DEFAULT_NOTE_STATUSES;
-    return list.slice();
+    return list.filter(v=>!/^(waiting|delegated)$/i.test(String(v||'').trim()));
   },
   doneKey(){
     const list=this.workflowKeys();
@@ -1825,7 +1837,7 @@ const Status={
       return{v:key,l:key,w:this._weightBase(wi,wf.length),c,done:isLast,waiting:false,delegated:false};
     }
     const ex=this.EXTRA.find(x=>x.v===key);
-    if(ex)return{v:ex.v,l:ex.l,w:ex.w,c:ex.c,done:false,waiting:ex.v==='waiting',delegated:ex.v==='delegated'};
+    if(ex)return{v:ex.v,l:ex.l,w:ex.w,c:ex.c,done:false,waiting:ex.v==='waiting',delegated:false};
     /* unknown legacy string */
     const done=/\b(done|completed|closed)\b/i.test(key);
     return{v:key,l:key,w:done?90:50,c:done?'pill-g':'pill-n',done,waiting:false,delegated:false};
@@ -1834,9 +1846,27 @@ const Status={
   sortWeight(raw){return this.meta(raw).w},
   chipClass(raw){return this.meta(raw).c},
   isDone(raw){return this.meta(raw).done},
-  isWaiting(raw){return this.meta(raw).waiting||this.meta(raw).delegated},
+  isWaiting(raw){return this.meta(raw).waiting},
   isOpen(raw){return !this.isDone(raw)}
 };
+function waitingMetaInfo(t){
+  const isW=Status.isWaiting(t?.fields?.status);
+  if(!isW)return{isWaiting:false,waitingFor:'',followUp:'',dueToday:false,overdue:false,label:''};
+  const wf=String(t?.waitingFor||t?.fields?.waitingFor||'').trim();
+  const fu=String(t?.followUpAt||'').slice(0,10);
+  const td=now().slice(0,10);
+  const overdue=!!(fu&&fu<td);
+  const dueToday=!!(fu&&fu===td);
+  const parts=[wf?`Waiting for ${wf}`:'Waiting'];
+  if(fu)parts.push(`Follow-up ${fu}`);
+  return{isWaiting:true,waitingFor:wf,followUp:fu,dueToday,overdue,label:parts.join(' · ')};
+}
+function waitingIconHtml(t,size=18){
+  const info=waitingMetaInfo(t);
+  if(!info.isWaiting)return '';
+  const cls=info.overdue?'is-overdue':(info.dueToday?'is-due':'');
+  return `<span class="pc-wait-ico ${cls}" title="${esc(info.label)}" aria-label="${esc(info.label)}">${ico('hourglass',size)}${(info.dueToday||info.overdue)?'<span class="pc-wait-dot" aria-hidden="true"></span>':''}</span>`;
+}
 function getNoteStatuses(){
   return Status.allOptions().map(v=>{
     const m=Status.meta(v);
@@ -2191,7 +2221,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:4,minor:40,build:'20261218.0300'};
+const APP_VER={significant:6,major:4,minor:42,build:'20261218.0420'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -2218,7 +2248,7 @@ function applyTheme(t){
 const flow={panX:40,panY:40,zoom:1,mode:'pan',connect:null,drag:null,dragMulti:null,dragOff:null,resize:null,marquee:null,pan:false,pan0:null,snapTo:null,spacePan:false,fromSide:null,inkTool:'pen',inkColor:'#22252A',inkWidth:3,pencilOnly:false,drawing:null};
 
 /* In-App Popovers: Date Picker, Color Picker, Tag Picker */
-function closeInAppPop(){const p=document.getElementById('inapp-pop');if(p)p.hidden=true}
+function closeInAppPop(){const p=document.getElementById('inapp-pop');if(p&&!p.hidden){p.hidden=true;const cb=window._inAppPopOnClose;window._inAppPopOnClose=null;if(typeof cb==='function')cb()}}
 function openDatePopover(anchorEl,curVal,onPick){
   const pop=document.getElementById('inapp-pop');
   const parts=String(curVal||'').trim().split(/\s+/);
@@ -2337,8 +2367,9 @@ async function ensureTag(name){await loadTags();const n=name.replace(/^#/,'').tr
 
 function taskSource(t){if(t.walkthroughNodeId||t.walkthroughTodoId)return'flows';if(t.isNote||t.fields?.category==='Note')return'notes';return'manual'}
 function isTaskDone(t){return Status.isDone(t?.fields?.status)}
-function isTaskOverdue(t){if(isTaskDone(t))return false;const d=(t.fields?.dueDate||'').slice(0,10);return d&&d<now().slice(0,10)}
-function isTaskTodayOrOver(t){if(isTaskDone(t))return false;const d=(t.fields?.dueDate||'').slice(0,10);return d&&d<=now().slice(0,10)}
+function taskEffectiveDueDate(t){if(!t)return'';if(isWaitingOrDelegated(t))return String(t.followUpAt||'').slice(0,10);return String(t.fields?.dueDate||'').slice(0,10)}
+function isTaskOverdue(t){if(isTaskDone(t))return false;const d=taskEffectiveDueDate(t);return !!(d&&d<now().slice(0,10))}
+function isTaskTodayOrOver(t){if(isTaskDone(t))return false;const d=taskEffectiveDueDate(t);return !!(d&&d<=now().slice(0,10))}
 function statusPill(v){const m=Status.meta(v);return`<span class="pill ${m.c}">${esc(m.l)}</span>`}
 
 /* One-time migration: merge legacy 'notes' store into unified 'tasks' store */
@@ -2431,9 +2462,25 @@ function taskDueISO(t){
   const pad=n=>String(n).padStart(2,'0');
   return `${local.getFullYear()}-${pad(local.getMonth()+1)}-${pad(local.getDate())}T${pad(local.getHours())}:${pad(local.getMinutes())}:00`;
 }
+function followUpLocalISO(followUpAt){
+  const d=String(followUpAt||'').slice(0,10);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return null;
+  const [y,m,day]=d.split('-').map(Number);
+  const local=new Date(y,m-1,day,9,0,0,0);
+  if(Number.isNaN(local.getTime()))return d+'T09:00:00';
+  const pad=n=>String(n).padStart(2,'0');
+  return `${local.getFullYear()}-${pad(local.getMonth()+1)}-${pad(local.getDate())}T09:00:00`;
+}
+function taskNextRemindAtForSave(t){
+  if(!t||isTaskDone(t))return null;
+  if(t.remindState==='snoozed'&&t.snoozeUntil)return t.snoozeUntil;
+  if(isWaitingOrDelegated(t)&&t.followUpAt)return followUpLocalISO(t.followUpAt);
+  return taskDueISO(t)||null;
+}
 function taskNextRemindISO(t){
   if(t.snoozeUntil)return t.snoozeUntil;
   if(t.nextRemindAt)return t.nextRemindAt;
+  if(isWaitingOrDelegated(t)&&t.followUpAt)return followUpLocalISO(t.followUpAt);
   return taskDueISO(t);
 }
 function isWaitingOrDelegated(t){return Status.isWaiting(t?.fields?.status)}
@@ -2442,10 +2489,13 @@ function ensureRemindFields(t){
   /* optional fields — never required; old records remain valid */
   if(t.remindState==null)t.remindState='none';
   if(t.focus==null)t.focus=!!(t.fields?.focus||t.fields?.priority==='high');
-  /* backfill nextRemindAt from dueDate/dueTime when missing and not done */
-  if(!t.nextRemindAt && !isTaskDone(t) && (t.fields?.dueDate||t.snoozeUntil)){
+  /* backfill nextRemindAt from snooze, followUpAt (waiting), or dueDate/dueTime when missing and not done */
+  if(!t.nextRemindAt && !isTaskDone(t)){
     if(t.snoozeUntil)t.nextRemindAt=t.snoozeUntil;
-    else{
+    else if(isWaitingOrDelegated(t)&&t.followUpAt){
+      const fIso=followUpLocalISO(t.followUpAt);
+      if(fIso){t.nextRemindAt=fIso;if(t.remindState==='none')t.remindState='scheduled'}
+    }else if(t.fields?.dueDate){
       const iso=taskDueISO(t);
       if(iso){t.nextRemindAt=iso;if(t.remindState==='none')t.remindState='scheduled'}
     }
@@ -2562,17 +2612,30 @@ const RemHub={
   timer:null,
   lastScan:0,
   unread:0,
+  bootSummaryShown:false,
   notifiedIds:new Set(),
+  notifiedKeys:new Set(),
   bc:null,
   init(){
+    try{if(sessionStorage.getItem('pc_rem_boot_shown')==='1')this.bootSummaryShown=true}catch{}
     try{this.bc=new BroadcastChannel('pc-reminders')}catch{}
     if(this.bc)this.bc.onmessage=ev=>{
-      if(ev?.data?.type==='remind-ack'&&ev.data.id)this.notifiedIds.add(ev.data.id);
+      if(ev?.data?.type==='remind-ack'){
+        if(ev.data.id)this.notifiedIds.add(ev.data.id);
+        if(ev.data.key)this.notifiedKeys.add(ev.data.key);
+      }
+      if(ev?.data?.type==='remind-boot-ack'){
+        this.bootSummaryShown=true;
+        try{sessionStorage.setItem('pc_rem_boot_shown','1')}catch{}
+      }
       if(ev?.data?.type==='remind-scan')this.scan({fromPeer:true});
     };
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')this.scan({reason:'visible'})});
     window.addEventListener('focus',()=>this.scan({reason:'focus'}));
-    this.scan({reason:'boot'});
+    this.scanOnBoot();
+  },
+  scanOnBoot(){
+    return this.scan({reason:'boot',force:true});
   },
   clearTimer(){if(this.timer){clearTimeout(this.timer);this.timer=null}},
   scheduleNext(ms){
@@ -2590,6 +2653,7 @@ const RemHub={
     try{
       const tasks=(Array.isArray(S.allTasks)&&S.allTasks.length&&!opts.cold)?S.allTasks:await dbAll('tasks');
       const nowISO=now();
+      const today=nowISO.slice(0,10);
       const dueItems=[];
       let nextAt=null;
       for(const t of tasks){
@@ -2600,32 +2664,70 @@ const RemHub={
           if(!nextAt||snooze<nextAt)nextAt=snooze;
           continue;
         }
-        const follow=t.followUpAt;
-        if(follow&&follow<=nowISO&&isWaitingOrDelegated(t)){
-          dueItems.push({task:t,kind:'followup',at:follow});
+        if(snooze&&snooze<=nowISO){
+          dueItems.push({task:t,kind:'snooze',at:snooze});
           continue;
         }
-        if(follow&&follow>nowISO){if(!nextAt||follow<nextAt)nextAt=follow}
+        const followDate=String(t.followUpAt||'').slice(0,10);
+        if(isWaitingOrDelegated(t)){
+          if(followDate){
+            if(followDate<=today){
+              dueItems.push({task:t,kind:'followup',at:followDate});
+            }else{
+              const fIso=followUpLocalISO(followDate);
+              if(fIso&&(!nextAt||fIso<nextAt))nextAt=fIso;
+            }
+          }
+          continue;
+        }
         const dueISO=taskNextRemindISO(t);
         if(!dueISO)continue;
         if(dueISO<=nowISO){
-          dueItems.push({task:t,kind:snooze?'snooze':'due',at:dueISO});
+          dueItems.push({task:t,kind:'due',at:dueISO});
         }else{
           if(!nextAt||dueISO<nextAt)nextAt=dueISO;
         }
       }
       this.unread=dueItems.length;
       this.updateBadge();
-      /* fire at most one system notification for newly due (dedupe multi-tab) */
-      if(dueItems.length&&S.settings.notificationsEnabled!==false&&typeof Notification!=='undefined'&&Notification.permission==='granted'){
-        const fresh=dueItems.filter(it=>!this.notifiedIds.has(it.task.id));
-        if(fresh.length&&!opts.fromPeer){
-          const top=fresh[0];
-          try{
-            new Notification('PocketCards',{body:(top.task.title||'Action')+(fresh.length>1?` · +${fresh.length-1} more`:'')+' due',tag:'pc-rem-hub'});
-            fresh.forEach(it=>this.notifiedIds.add(it.task.id));
-            try{this.bc?.postMessage({type:'remind-ack',id:top.task.id})}catch{}
-          }catch{}
+
+      const itemKey=it=>`${it.task.id}|${it.kind}|${it.at||''}`;
+      if(opts.reason==='boot'){
+        let alreadyBoot=this.bootSummaryShown;
+        try{if(sessionStorage.getItem('pc_rem_boot_shown')==='1')alreadyBoot=true}catch{}
+        if(!alreadyBoot&&!opts.fromPeer){
+          this.bootSummaryShown=true;
+          try{sessionStorage.setItem('pc_rem_boot_shown','1')}catch{}
+          try{this.bc?.postMessage({type:'remind-boot-ack'})}catch{}
+          /* Mark current due items as acknowledged so ordinary overdue doesn't re-pop later */
+          dueItems.forEach(it=>{
+            const k=itemKey(it);
+            this.notifiedKeys.add(k);
+            this.notifiedIds.add(it.task.id);
+            try{this.bc?.postMessage({type:'remind-ack',id:it.task.id,key:k})}catch{}
+          });
+          if(dueItems.length){
+            await renderRemBarSummary();
+          }
+        }
+      }else{
+        /* Non-boot scans: NEVER re-pop #rem-bar for ordinary dueDate overdue.
+           Only show once for newly-due snoozeUntil or followUpAt, deduped across tabs. */
+        const freshAlerts=dueItems.filter(it=>(it.kind==='snooze'||it.kind==='followup')&&!this.notifiedKeys.has(itemKey(it)));
+        if(freshAlerts.length&&!opts.fromPeer){
+          freshAlerts.forEach(it=>{
+            const k=itemKey(it);
+            this.notifiedKeys.add(k);
+            this.notifiedIds.add(it.task.id);
+            try{this.bc?.postMessage({type:'remind-ack',id:it.task.id,key:k})}catch{}
+          });
+          await renderRemBarSummary(freshAlerts[0]);
+          if(S.settings.notificationsEnabled!==false&&typeof Notification!=='undefined'&&Notification.permission==='granted'){
+            const top=freshAlerts[0];
+            try{
+              new Notification('PocketCards',{body:(top.task.title||'Action')+(freshAlerts.length>1?` · +${freshAlerts.length-1} more`:'')+(top.kind==='followup'?' follow-up due':' snooze due'),tag:'pc-rem-hub'});
+            }catch{}
+          }
         }
       }
       if(nextAt){
@@ -2634,8 +2736,8 @@ const RemHub={
       }else{
         this.scheduleNext(60000);
       }
-      /* keep summary bar in sync if open */
-      if(document.getElementById('rem-bar')?.classList.contains('show'))renderRemBarSummary();
+      /* keep summary bar in sync only if already visible */
+      if(document.getElementById('rem-bar')?.classList.contains('show'))await renderRemBarSummary();
     }catch(err){console.warn('RemHub.scan',err);this.scheduleNext(60000)}
   },
   updateBadge(){
@@ -2663,6 +2765,7 @@ const RemHub={
   }
 };
 function scheduleReminderScan(force){RemHub.scan({force:!!force,reason:force?'force':'manual'})}
+window.RemHub=RemHub;
 
 function tasksDueWithin(days,taskList){
   const nowD=new Date();nowD.setHours(0,0,0,0);const end=new Date(nowD);end.setDate(end.getDate()+days);const items=[];
@@ -2702,26 +2805,28 @@ async function collectHubGroups(taskList){
   for(const t of tasks){
     ensureRemindFields(t);
     const due=(t.fields?.dueDate||'').slice(0,10);
+    const effDue=taskEffectiveDueDate(t);
     const snooze=t.snoozeUntil;
-    const follow=t.followUpAt;
+    const followDate=String(t.followUpAt||'').slice(0,10);
     const snoozeDue=snooze&&snooze<=nowISO;
-    const followDue=follow&&follow<=nowISO&&isWaitingOrDelegated(t);
-    const isOd=due&&due<today;
+    const followDue=!!(followDate&&followDate<=today&&isWaitingOrDelegated(t));
+    const isOd=effDue&&effDue<today;
     const created=(t.createdAt||'').slice(0,10);
-    if(t.focus)allFocus.push({task:t,reason:isOd?'overdue':(due===today?'today':'focus')});
-    if(!t.focus&&(isOd||due===today||(created&&created<today&&!isTaskDone(t)))){
-      suggestions.push({task:t,reason:isOd?'overdue':(due===today?'today':'planned')});
-    }
-    if(isOd){
-      overdue.push({task:t,reason:'overdue'});
-      continue;
+    if(t.focus)allFocus.push({task:t,reason:isOd?'overdue':(effDue===today?'today':'focus')});
+    if(!t.focus&&(isOd||effDue===today||(created&&created<today&&!isTaskDone(t)))){
+      suggestions.push({task:t,reason:isOd?'overdue':(effDue===today?'today':'planned')});
     }
     if(snoozeDue||followDue){
-      todayDue.push({task:t,reason:snoozeDue?'snooze':'followup'});
+      if(followDate&&followDate<today&&isWaitingOrDelegated(t))overdue.push({task:t,overdue:true,reason:'followup'});
+      else todayDue.push({task:t,reason:snoozeDue?'snooze':'followup'});
       continue;
     }
-    if(isWaitingOrDelegated(t)&&follow&&follow>nowISO){
-      waiting.push({task:t,follow});
+    if(isWaitingOrDelegated(t)){
+      waiting.push({task:t,follow:followDate||''});
+      continue;
+    }
+    if(isOd){
+      overdue.push({task:t,overdue:true,reason:'overdue'});
       continue;
     }
     if(due===today||(t.focus&&(!due||due<=end7))){
@@ -2870,14 +2975,21 @@ function hubRowHtml(it,opts={}){
   const isOdRow=!!it.overdue;
   const isTodayChip=!isOdRow&&(due===todayStr||reason==='today');
   const dueChipCls=isOdRow?'rem-hub-chip--od':(isTodayChip?'rem-hub-chip--today':'');
+  const isWait=!isFlow&&isWaitingOrDelegated(t);
+  const waitInfo=isWait?waitingMetaInfo(t):{isWaiting:false};
+  const waitIco=isWait?waitingIconHtml(t,18):'';
   if(isFlow){
     if(proj?.code||proj?.title)metaChips.push(`<span class="rem-hub-chip">${ico('folder',10)}<span class="rem-hub-chip-txt">${esc(proj.code||proj.title)}</span></span>`);
     metaChips.push(`<span class="rem-hub-chip">${esc(it.diagram?.title||'Flow')}</span>`);
     if(indRef)metaChips.push(`<span class="rem-hub-chip">${esc(indRef)}</span>`);
   }else{
     if(proj&&(proj.code||proj.title))metaChips.push(`<span class="rem-hub-chip">${ico('folder',10)}<span class="rem-hub-chip-txt">${esc(proj.code||proj.title)}</span></span>`);
+    if(waitInfo.isWaiting){
+      if(waitInfo.waitingFor)metaChips.push(`<span class="rem-hub-chip pill-waiting">${ico('user',10)}<span>${esc(waitInfo.waitingFor)}</span></span>`);
+      if(waitInfo.followUp)metaChips.push(`<span class="rem-hub-chip ${waitInfo.overdue?'rem-hub-chip--od':(waitInfo.dueToday?'rem-hub-chip--today':'')}">${ico('cal',10)}<span>Follow-up ${esc(waitInfo.followUp)}</span></span>`);
+    }
     const dueDisp=due?(due+(tm?' '+tm:'')):'No due date';
-    metaChips.push(`<span class="rem-hub-chip ${dueChipCls}">${ico('cal',10)}<span>${esc(dueDisp)}</span></span>`);
+    if(!waitInfo.isWaiting||due)metaChips.push(`<span class="rem-hub-chip ${dueChipCls}">${ico('cal',10)}<span>${esc(dueDisp)}</span></span>`);
   }
   const openAttr=isFlow?`data-hub-flow="${esc(it.node?.projectId||'')}|${esc(it.node?.diagramId||'')}|${esc(t.id)}"`:`data-hub-open="${esc(t.id)}"`;
   const moreBtn=isFlow?'':`<button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" data-hub-more="${esc(t.id)}" title="More options" aria-label="More options for ${esc(t.title||'task')}" aria-haspopup="menu">${ico('more',16)}</button>`;
@@ -2885,14 +2997,16 @@ function hubRowHtml(it,opts={}){
     ? `<button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" data-hub-add-focus="${esc(t.id)}" title="Add to Today's Focus" aria-label="Add to Today's Focus" style="flex-shrink:0;white-space:nowrap">+ Focus</button>${moreBtn}`
     : moreBtn;
   const odBadge=isOdRow?`<span class="rem-hub-od-tag" aria-label="Overdue"><span aria-hidden="true">!</span><span>Overdue</span></span>`:'';
-  return `<div class="pc-list-row rem-hub-row ${isOdRow?'rem-hub-row--overdue':''}" data-hub-id="${esc(t.id)}">
+  const rowAria=`Open ${t.title||'Untitled'}${isOdRow?' (Overdue)':''}${waitInfo.isWaiting?' · '+waitInfo.label:''}`;
+  return `<div class="pc-list-row rem-hub-row ${isOdRow?'rem-hub-row--overdue':''} ${waitInfo.isWaiting?'is-waiting':''}" data-hub-id="${esc(t.id)}">
     <div class="rem-hub-row-top">
       ${isFlow?`<span class="pc-icon-btn" aria-hidden="true" style="color:var(--pc-brand)">${ico('flow',16)}</span>`:`<button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" data-hub-done="${esc(t.id)}" title="Complete" aria-label="Complete ${esc(t.title||'task')}">${circleSvg}</button>`}
-      <div class="rem-hub-main" ${openAttr} tabindex="0" role="button" aria-label="Open ${esc(t.title||'Untitled')}${isOdRow?' (Overdue)':''}">
+      <div class="rem-hub-main" ${openAttr} tabindex="0" role="button" aria-label="${esc(rowAria)}" ${waitInfo.isWaiting?`title="${esc(waitInfo.label)}"`:''}>
         <div class="rem-hub-title">${odBadge}${esc(t.title||'Untitled')}</div>
         <div class="rem-hub-meta">${metaChips.join('')}</div>
       </div>
       <div class="rem-hub-actions">
+        ${waitIco}
         ${isSug?'':`<button type="button" class="pc-btn pc-btn--ghost pc-icon-btn rem-hub-focus ${t.focus?'on':''}" ${isFlow?`data-hub-flow-focus="${esc(t.id)}"`:`data-hub-focus="${esc(t.id)}"`} title="Focus" aria-label="Focus ${esc(t.title||'task')}" aria-pressed="${t.focus?'true':'false'}">${starSvg}</button>`}
         ${rightBtns}
       </div>
@@ -3041,7 +3155,7 @@ async function openReminderHub(){
       section('today','Today',groups.todayDue,false,'rem-hub-sec--today',ico('clock',14)),
       section('focus',"Today's Focus",groups.todayFocus,false,'',ico('star',14)),
       section('other','Other Today',groups.todayOther,true),
-      section('waiting','Waiting / Delegated',groups.waiting,true),
+      section('waiting','Waiting',groups.waiting,true, '', ico('hourglass',14)),
       section('upcoming','Upcoming 7 Days',groups.upcoming,true)
     ].join('');
     html+=`<div role="tabpanel" id="rh-panel-all">${allSecs||emptyHtml}</div>`;
@@ -3108,7 +3222,7 @@ async function openReminderHub(){
   const copyText=async()=>{
     const lines=[];
     const push=(title,items)=>{if(!items.length)return;lines.push(title);items.forEach(it=>{const t=it.task;const d=(t.fields?.dueDate||'').slice(0,10);lines.push(`- ${t.title||'Untitled'}${d?' ('+d+')':''}`)});lines.push('')};
-    push('Overdue',groups.overdue);push('Today',groups.todayDue);push("Today's Focus",groups.todayFocus);push('Other Today',groups.todayOther);push('Waiting / Delegated',groups.waiting);push('Upcoming 7 Days',groups.upcoming);
+    push('Overdue',groups.overdue);push('Today',groups.todayDue);push("Today's Focus",groups.todayFocus);push('Other Today',groups.todayOther);push('Waiting',groups.waiting);push('Upcoming 7 Days',groups.upcoming);
     const txt=lines.join('\n').trim()||'No pending reminders';
     try{await navigator.clipboard.writeText(txt);toast('Copied')}catch{toast('Copy failed','err')}
   };
@@ -3273,16 +3387,18 @@ async function openReminderHub(){
   body.querySelector('#rh-copy')?.addEventListener('click',copyText);
 }
 
-async function renderRemBarSummary(){
+async function renderRemBarSummary(focusItem){
   const bar=document.getElementById('rem-bar');if(!bar)return;
   const groups=await collectHubGroups(S.allTasks);
-  const top=groups.immediate[0]||groups.todayFocus[0]||null;
-  const count=groups.immediate.length+groups.todayFocus.length+groups.waiting.filter(x=>x.follow&&x.follow<=now()).length;
+  const todayStr=now().slice(0,10);
+  const top=focusItem||groups.immediate[0]||groups.todayFocus[0]||null;
+  const count=groups.immediate.length+groups.todayFocus.length+groups.waiting.filter(x=>x.follow&&x.follow.slice(0,10)<=todayStr).length;
   if(!top&&!count){bar.classList.remove('show');bar.innerHTML='';return}
   const t=top?.task;
+  const kindLbl=focusItem?.kind==='followup'?'Follow-up due':(focusItem?.kind==='snooze'?'Snooze due':'Reminder');
   let h=`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
     <div style="flex:1;min-width:0">
-      <div style="font-size:11px;opacity:.75">Reminder${count>1?` · ${count}`:''}</div>
+      <div style="font-size:11px;opacity:.75">${esc(kindLbl)}${count>1?` · ${count}`:''}</div>
       <div style="font-size:13px;font-weight:600;line-height:1.35;white-space:normal;overflow-wrap:anywhere;word-break:break-word">${t?esc(t.title||'Untitled'):'Open Hub'}</div>
     </div>
     ${t?`<button type="button" class="btn btn-s btn-sm" id="rem-sum-done" style="color:var(--text);min-height:40px">Done</button>
@@ -4036,13 +4152,14 @@ async function refreshFlow(targetDiagId){
   }
 }
 
-function openModal(title,body,{onSave,saveLabel='Save',hideSave=false,center=false}={}){
+function openModal(title,body,{onSave,onCancel,saveLabel='Save',hideSave=false,center=false}={}){
   const prevFocus=document.activeElement;
   const m=document.getElementById('modal');
   m.classList.toggle('center',!!center);
   m.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pc-modal-title" tabindex="-1"><div class="sheet-h"><h3 id="pc-modal-title">${esc(title)}</h3><button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="mx" aria-label="Close">${ico('x',16)}</button></div><div class="sheet-b">${body}</div><div class="sheet-f"><button type="button" class="pc-btn pc-btn--secondary" id="mc">Cancel</button>${hideSave?'':`<button type="button" class="pc-btn pc-btn--primary pc-btn--lg" id="ms">${esc(saveLabel)}</button>`}</div></div>`;
   m.hidden=false;
   const sheet=m.querySelector('.sheet');
+  let saved=false;
   const getFocusable=()=>[...sheet.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(el=>el.offsetParent!==null||el.getClientRects().length);
   const onKey=e=>{
     if(m.hidden)return;
@@ -4058,11 +4175,12 @@ function openModal(title,body,{onSave,saveLabel='Save',hideSave=false,center=fal
   const close=()=>{
     document.removeEventListener('keydown',onKey,true);
     m.hidden=true;m.classList.remove('center');m.innerHTML='';
+    if(!saved&&typeof onCancel==='function')try{onCancel()}catch(_){}
     if(prevFocus&&typeof prevFocus.focus==='function'&&document.contains(prevFocus))try{prevFocus.focus()}catch(_){}
   };
   document.addEventListener('keydown',onKey,true);
   m.querySelector('#mx').onclick=close;m.querySelector('#mc').onclick=close;m.onclick=e=>{if(e.target===m)close()};
-  if(!hideSave)m.querySelector('#ms').onclick=async()=>{if(onSave)await onSave(m,close);else close()};
+  if(!hideSave)m.querySelector('#ms').onclick=async()=>{saved=true;if(onSave)await onSave(m,close);else close()};
   requestAnimationFrame(()=>{
     const f=getFocusable().filter(el=>el.id!=='mx');
     (f[0]||sheet).focus();
@@ -4642,9 +4760,13 @@ async function openQuickJump(){
     </div>`;
     const rows=filtered.length?filtered.map((it,i)=>{
       const pinned=it.group!=='project'&&isShortcutPinned(it.key);
-      return`<div class="cmd-item ${i===idx?'on':''}" data-ci="${i}">
+      const isTaskObj=it.objectType==='note'&&it.obj&&!it.obj.parentTaskId;
+      const wInfo=isTaskObj?waitingMetaInfo(it.obj):{isWaiting:false};
+      const wIco=wInfo.isWaiting?waitingIconHtml(it.obj,18):'';
+      return`<div class="cmd-item ${i===idx?'on':''} ${wInfo.isWaiting?'is-waiting':''}" data-ci="${i}" ${wInfo.isWaiting?`title="${esc(wInfo.label)}" aria-label="${esc((it.label||'Untitled')+' · '+wInfo.label)}"`:''}>
         <span class="pill ${it.pill}">${esc(it.badge)}</span>
         <span class="cm-t">${esc(it.label)}</span>
+        ${wIco}
         <span class="cm-s">${esc(it.sub)}</span>
       </div>`;
     }).join(''):'<div style="padding:16px;color:var(--text3);text-align:center">No matches</div>';
@@ -4972,7 +5094,7 @@ function getFilteredHubItems(){
       if(S.wsStatus==='done'&&!isTaskDone(t))return false;
     }
     if(S.wsTag){
-      const tgs=(t.fields?.tags||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);
+      const tgs=parseTagList(t.fields?.tags).map(x=>x.toLowerCase());
       if(!tgs.includes(S.wsTag.toLowerCase()))return false;
     }
     if(q){
@@ -4986,7 +5108,7 @@ function getFilteredHubItems(){
     if(S.itemSort==='updatedAt')return String(b.updatedAt||'').localeCompare(String(a.updatedAt||''));
     if(S.itemSort==='createdAt')return String(b.createdAt||'').localeCompare(String(a.createdAt||''));
     if(S.itemSort==='author')return String(a.author||'User').localeCompare(String(b.author||'User'));
-    return (a.fields?.dueDate||'9999').localeCompare(b.fields?.dueDate||'9999')||String(b.updatedAt||'').localeCompare(String(a.updatedAt||''));
+    return (taskEffectiveDueDate(a)||'9999').localeCompare(taskEffectiveDueDate(b)||'9999')||String(b.updatedAt||'').localeCompare(String(a.updatedAt||''));
   });
 
   const HUB_SUB_COLLAPSE_KEY='pc_hub_sub_collapsed_v1';
@@ -5008,7 +5130,7 @@ function getFilteredHubItems(){
 
 function getGroupInfo(t,mode){
   if(mode==='due'){
-    const d=(t.fields?.dueDate||'').slice(0,10);
+    const d=taskEffectiveDueDate(t);
     if(!d)return{key:'nodue',label:'No Due Date',order:8,cls:''};
     const td=now().slice(0,10),tm=dayOff(1),w7=dayOff(7);
     if(d<td)return{key:'past',label:'Past due',order:1,cls:'overdue'};
@@ -5056,21 +5178,26 @@ function toggleCollapsedHubSub(id){
 }
 function renderHubRowHtml(t,depth,subCount=0){
   const on=S.activeId===t.id;const done=isTaskDone(t);const od=isTaskOverdue(t);
-  const todayStr=now().slice(0,10);const isTodayDue=!done&&!od&&(t.fields?.dueDate||'').slice(0,10)===todayStr;
+  const todayStr=now().slice(0,10);const isTodayDue=!done&&!od&&!isWaitingOrDelegated(t)&&(t.fields?.dueDate||'').slice(0,10)===todayStr;
   const p=S.projects.find(x=>x.id===t.projectId);
   const pr=PRIO.find(x=>x.v===(t.fields?.priority||''));
-  const tags=(t.fields?.tags||'').split(',').map(s=>s.trim()).filter(Boolean);
+  const tags=parseTagList(t.fields?.tags);
   const owners=parseOwners(t.fields?.owner);
   const dueStr=t.fields?.dueDate?(t.fields.dueDate+(t.fields.dueTime?' '+t.fields.dueTime.slice(0,5):'')):'';
+  const waitInfo=!done?waitingMetaInfo(t):{isWaiting:false};
+  const waitIco=waitInfo.isWaiting?waitingIconHtml(t,18):'';
   const subCollapsed=subCount>0&&!!getCollapsedHubSubs()[t.id];
   const subToggleHtml=subCount>0?`<button type="button" class="sl-sub-toggle" data-sub-toggle="${esc(t.id)}" aria-expanded="${subCollapsed?'false':'true'}" aria-label="${subCollapsed?'Show':'Hide'} ${subCount} sub-task${subCount>1?'s':''}" title="${subCollapsed?'Show':'Hide'} ${subCount} sub-task${subCount>1?'s':''}"><span aria-hidden="true">${subCollapsed?'▸':'▾'}</span><span>${subCount}</span></button>`:'';
-  return`<div class="sl-row ${on?'on':''} ${done?'done':''} ${depth?'is-sub':''}" data-open-task="${t.id}" role="button" tabindex="0">
+  const rowTitleAttr=waitInfo.isWaiting?`title="${esc(waitInfo.label)}" aria-label="${esc((t.title||'Untitled')+' · '+waitInfo.label)}"`:'';
+  return`<div class="sl-row ${on?'on':''} ${done?'done':''} ${depth?'is-sub':''} ${waitInfo.isWaiting?'is-waiting':''}" data-open-task="${t.id}" role="button" tabindex="0" ${rowTitleAttr}>
     <div class="sl-chk ${done?'done':''}" data-chk-task="${t.id}" role="checkbox" tabindex="0" aria-checked="${done?'true':'false'}" aria-label="Mark complete">${done?ico('check',12):''}</div>
     <div class="sl-row-main">
-      <div class="sl-row-t" style="display:flex;align-items:center;gap:6px">${depth?'<span style="color:var(--text3)">↳</span>':''}${pr?.cls?`<span class="prio-dot ${pr.cls}" title="${pr.l} priority"></span>`:''}${t.emoji?`<span>${esc(t.emoji)}</span>`:''}<span>${esc(t.title||'Untitled')}</span></div>
+      <div class="sl-row-t" style="display:flex;align-items:center;gap:6px">${depth?'<span style="color:var(--text3)">↳</span>':''}${pr?.cls?`<span class="prio-dot ${pr.cls}" title="${pr.l} priority"></span>`:''}${t.emoji?`<span>${esc(t.emoji)}</span>`:''}<span data-row-title style="flex:1;min-width:0">${esc(t.title||'Untitled')}</span>${waitIco}</div>
       <div class="sl-row-meta">
-        ${statusPill(t.fields?.status)}
-        ${dueStr?`<span style="color:${od?'var(--pc-clay,var(--orange))':(isTodayDue?'var(--pc-amber,var(--orange))':'inherit')};font-weight:${od||isTodayDue?'700':'500'};display:inline-flex;align-items:center;gap:3px">${od?'! Overdue · ':''}${isTodayDue?'Today · ':''}${ico('cal',11)} ${esc(dueStr)}</span>`:''}
+        ${waitInfo.isWaiting?'':statusPill(t.fields?.status)}
+        ${waitInfo.isWaiting&&waitInfo.waitingFor?`<span class="pill pill-waiting">${ico('user',10)} ${esc(waitInfo.waitingFor)}</span>`:''}
+        ${waitInfo.isWaiting&&waitInfo.followUp?`<span style="color:${waitInfo.overdue?'var(--pc-clay,var(--orange))':(waitInfo.dueToday?'var(--pc-amber,var(--orange))':'#5B46C4')};font-weight:${waitInfo.overdue||waitInfo.dueToday?'700':'600'};display:inline-flex;align-items:center;gap:3px">${ico('cal',11)} Follow-up ${esc(waitInfo.followUp)}</span>`:''}
+        ${dueStr?`<span style="color:${!waitInfo.isWaiting&&od?'var(--pc-clay,var(--orange))':(!waitInfo.isWaiting&&isTodayDue?'var(--pc-amber,var(--orange))':'inherit')};font-weight:${!waitInfo.isWaiting&&(od||isTodayDue)?'700':'500'};display:inline-flex;align-items:center;gap:3px">${!waitInfo.isWaiting&&od?'! Overdue · ':''}${!waitInfo.isWaiting&&isTodayDue?'Today · ':''}${ico('cal',11)} ${esc(dueStr)}</span>`:''}
         ${p?`<span class="pill pill-n">${ico('folder',11)} ${esc(p.code||p.title)}</span>`:''}
         ${t.focus?`<span class="pill pill-p" title="Focus">★ Focus</span>`:''}
         ${owners.length?`<span class="pill pill-b">${ico('user',10)} ${esc(owners[0])}${owners.length>1?' +'+(owners.length-1):''}</span>`:''}
@@ -5088,15 +5215,27 @@ function renderHubRowHtml(t,depth,subCount=0){
 async function advanceTaskStatus(id){
   const t=(S.allTasks||[]).find(x=>x.id===id);
   if(!t)return;
-  const list=getNoteStatuses();
+  const list=getNoteStatuses().filter(x=>!Status.isWaiting(x.v));
   const cur=t.fields?.status||list[0]?.v||'01. Todo';
   let idx=list.findIndex(s=>s.v===cur);
   if(idx<0)idx=0;
   const next=list[Math.min(idx+1,list.length-1)];
   if(!next||next.v===cur){toast('Already at final status');return}
-  t.fields={...t.fields,status:next.v,modified:now().replace('T',' ').slice(0,16)};
+  const nextFields={...t.fields,status:next.v,modified:now().replace('T',' ').slice(0,16)};
+  if(!Status.isWaiting(next.v)){
+    t.waitingFor='';
+    delete nextFields.waitingFor;
+    t.followUpAt=null;
+    if(t.remindState!=='snoozed'){
+      const iso=taskDueISO(t);
+      t.nextRemindAt=iso||null;
+      t.remindState=iso?'scheduled':'none';
+    }
+  }
+  t.fields=nextFields;
   await dbPut('tasks',t);
   await refreshWorkspaceData();
+  scheduleReminderScan(true);
   toast(`→ ${next.v}`);
   if(S.module==='workspace')await renderWorkspace();
   else if(S.module==='dashboard')await renderDashboard();
@@ -5109,7 +5248,7 @@ function updateHubListRowInPlace(task){
   if(!host)return;
   const row=host.querySelector(`.sl-row[data-open-task="${CSS.escape(task.id)}"]`);
   if(!row)return;
-  const ttlSpan=row.querySelector('.sl-row-t > span:last-child');
+  const ttlSpan=row.querySelector('.sl-row-t > span[data-row-title]')||row.querySelector('.sl-row-t > span:last-child');
   if(ttlSpan)ttlSpan.textContent=task.title||'Untitled';
 }
 
@@ -6564,8 +6703,9 @@ async function renderDetailPane(host){
   const subs=S.allTasks.filter(s=>s.parentTaskId===task.id);
   const atts=await dbBy('attachments','noteId',task.id);
   if(detSeq!==host._detRenderSeq||S.activeId!==taskId)return;
-  const tags=(task.fields?.tags||'').split(',').map(s=>s.trim()).filter(Boolean);
+  const tags=parseTagList(task.fields?.tags);
   const owners=parseOwners(task.fields?.owner);
+  const curStatusKey=Status.normalize(task.fields?.status||'01. Todo');
   const isFs=host.id==='dt-popout-host';
 
   host.innerHTML=`
@@ -6611,7 +6751,8 @@ async function renderDetailPane(host){
         </div>
         <div class="dt-meta-panel" id="dt-meta-panel">
           <div class="sl-meta-group" id="dt-people-tags">
-            <label class="sl-chip">● <select id="dt-status">${Status.allOptions().map(v=>`<option value="${esc(v)}" ${Status.normalize(task.fields?.status||'01. Todo')===v?'selected':''}>${esc(Status.label(v))}</option>`).join('')}</select></label>
+            <label class="sl-chip">● <select id="dt-status" data-prev="${esc(curStatusKey)}">${Status.allOptions().map(v=>`<option value="${esc(v)}" ${curStatusKey===v?'selected':''}>${esc(Status.label(v))}</option>`).join('')}</select></label>
+            <label class="sl-chip pill-waiting" id="dt-waitfor-wrap" style="${isWaitingOrDelegated(task)?'':'display:none'}" title="Waiting for">${ico('hourglass',13)} <input type="text" id="dt-wait-for" placeholder="Waiting for…" value="${esc(task.waitingFor||task.fields?.waitingFor||'')}" style="border:none;outline:none;background:transparent;color:inherit;width:120px;font-size:inherit"/></label>
             <label class="sl-chip" id="dt-follow-wrap" style="${isWaitingOrDelegated(task)?'':'display:none'}" title="Follow-up date">Follow-up <input type="date" id="dt-follow-up" value="${esc((task.followUpAt||'').slice(0,10))}"/></label>
             <span style="width:1px;height:16px;background:var(--line)"></span>
             ${owners.map((o,i)=>`<span class="owner-chip">${ico('user',14)} ${esc(o)}<button type="button" class="pc-inline-icon-btn pc-inline-icon-btn--danger" data-rm-own="${i}" title="Remove" aria-label="Remove owner">${ico('x',14)}</button></span>`).join('')}
@@ -6867,17 +7008,31 @@ async function renderDetailPane(host){
     const plain=bodyMatchesTask?((task.noteMode==='md'?mdEd?.value:getEditorText())||'').trim():(task.fields?.notes||'');
     const stVal=host.querySelector('#dt-status')?.value||task.fields?.status||'';
     const dueTimeVal=(task.fields?.dueTime||'').slice(0,5)||null;
-    const followVal=host.querySelector('#dt-follow-up')?.value||'';
-    task.fields={...task.fields,priority:task.fields?.priority||'',status:stVal,recurrence:task.fields?.recurrence||'',dueTime:dueTimeVal,notes:plain,modified:now().replace('T',' ').slice(0,16)};
+    const followVal=(host.querySelector('#dt-follow-up')?.value||'').slice(0,10);
+    const waitForEl=host.querySelector('#dt-wait-for');
+    const waitForVal=waitForEl?waitForEl.value.trim():String(task.waitingFor||task.fields?.waitingFor||'').trim();
+    const isW=Status.isWaiting(stVal);
+    const nextFields={...task.fields,priority:task.fields?.priority||'',status:stVal,recurrence:task.fields?.recurrence||'',dueTime:dueTimeVal,notes:plain,modified:now().replace('T',' ').slice(0,16)};
+    if(Array.isArray(nextFields.owner))nextFields.owner=parseOwners(nextFields.owner).join('; ');
+    if(Array.isArray(nextFields.tags))nextFields.tags=parseTagList(nextFields.tags).join(', ');
     task.focus=!!task.focus;
-    if(followVal){task.followUpAt=followVal+'T09:00:00'}
-    else if(isWaitingOrDelegated(task)){/* keep existing */}
-    else{task.followUpAt=null}
-    /* keep nextRemindAt aligned with due when not snoozed */
+    if(isW){
+      task.waitingFor=waitForVal;
+      nextFields.waitingFor=waitForVal;
+      if(followVal)task.followUpAt=followVal;
+      else if(task.followUpAt)task.followUpAt=String(task.followUpAt).slice(0,10);
+      else task.followUpAt=null;
+    }else{
+      task.waitingFor='';
+      delete nextFields.waitingFor;
+      task.followUpAt=null;
+    }
+    task.fields=nextFields;
+    /* keep nextRemindAt aligned with followUpAt (when Waiting) or dueDate (when non-Waiting) if not snoozed */
     if(task.remindState!=='snoozed'){
-      const iso=taskDueISO(task);
+      const iso=taskNextRemindAtForSave(task);
       task.nextRemindAt=iso||null;
-      if(iso)task.remindState=task.remindState==='done'?'done':'scheduled';
+      task.remindState=iso?(task.remindState==='done'?'done':'scheduled'):'none';
     }
     await dbPut('tasks',task);
     scheduleReminderScan(true);
@@ -6902,8 +7057,15 @@ async function renderDetailPane(host){
         recBtn.title=`Recurrence (${task.fields?.recurrence||'None'})`;
         recBtn.textContent=`↻${task.fields?.recurrence?' '+task.fields.recurrence:''} ▾`;
       }
+      const stEl=host.querySelector('#dt-status');
+      if(stEl)stEl.dataset.prev=Status.normalize(task.fields?.status||'01. Todo');
+      const wfw=host.querySelector('#dt-waitfor-wrap');
+      if(wfw)wfw.style.display=isWaitingOrDelegated(task)?'':'none';
+      if(waitForEl)waitForEl.value=task.waitingFor||'';
       const fw=host.querySelector('#dt-follow-wrap');
       if(fw)fw.style.display=isWaitingOrDelegated(task)?'':'none';
+      const fuEl=host.querySelector('#dt-follow-up');
+      if(fuEl)fuEl.value=(task.followUpAt||'').slice(0,10);
       const fBtn=host.querySelector('#dt-focus-btn');
       if(fBtn){
         fBtn.classList.toggle('on',!!task.focus);
@@ -6913,15 +7075,20 @@ async function renderDetailPane(host){
       const ptWrap=host.querySelector('#dt-people-tags');
       if(ptWrap){
         const curOwners=parseOwners(task.fields?.owner);
-        const curTags=(task.fields?.tags||'').split(',').map(s=>s.trim()).filter(Boolean);
-        ptWrap.querySelectorAll('.owner-chip, .pill').forEach(el=>el.remove());
+        const curTags=parseTagList(task.fields?.tags);
+        ptWrap.querySelectorAll('.owner-chip, .pill:not(#dt-waitfor-wrap)').forEach(el=>el.remove());
         const ownIn=ptWrap.querySelector('#dt-own-in');
         if(ownIn){
           curOwners.forEach((o,i)=>{
             const sp=document.createElement('span');
             sp.className='owner-chip';
             sp.innerHTML=`${ico('user',14)} ${esc(o)}<button type="button" class="pc-inline-icon-btn pc-inline-icon-btn--danger" data-rm-own="${i}" title="Remove" aria-label="Remove owner">${ico('x',14)}</button>`;
-            sp.querySelector('[data-rm-own]').onclick=async()=>{curOwners.splice(i,1);task.fields.owner=curOwners.join('; ');await saveTask(true)};
+            sp.querySelector('[data-rm-own]').onclick=async()=>{
+              const fresh=parseOwners(task.fields?.owner);
+              fresh.splice(i,1);
+              task.fields={...task.fields,owner:fresh.join('; ')};
+              await saveTask(true);
+            };
             ownIn.before(sp);
           });
         }
@@ -6933,7 +7100,12 @@ async function renderDetailPane(host){
             sp.className='pill';
             sp.style.cssText=`background:${c}22;color:${c}`;
             sp.innerHTML=`#${esc(tg)} <button type="button" class="pc-inline-icon-btn pc-inline-icon-btn--danger" data-rm-tg="${i}" aria-label="Remove tag">${ico('x',14)}</button>`;
-            sp.querySelector('[data-rm-tg]').onclick=async()=>{curTags.splice(i,1);task.fields.tags=curTags.join(', ');await saveTask(true)};
+            sp.querySelector('[data-rm-tg]').onclick=async()=>{
+              const fresh=parseTagList(task.fields?.tags);
+              fresh.splice(i,1);
+              task.fields={...task.fields,tags:fresh.join(', ')};
+              await saveTask(true);
+            };
             tagIn.before(sp);
           });
         }
@@ -7467,20 +7639,53 @@ async function renderDetailPane(host){
     const curDue=(task.fields?.dueDate||'')+(task.fields?.dueTime?' '+task.fields.dueTime.slice(0,5):'');
     openDatePopover(e.currentTarget,curDue.trim(),async ds=>{const [dPart,tPart]=String(ds||'').trim().split(/\s+/);task.fields={...task.fields,dueDate:dPart||'',dueTime:tPart?tPart.slice(0,5):null};await saveTask(true)});
   };
-  // In-app Tag Picker (click or type in #dt-tag-in)
+  // In-app Tag Picker (click or type in #dt-tag-in; supports multiple comma/semicolon tags)
   const tagIn=host.querySelector('#dt-tag-in');
-  const addTag=async raw=>{const tg=await ensureTag(raw);if(tg&&!tags.includes(tg.name)){task.fields.tags=[...tags,tg.name].join(', ');await saveTask(true)}};
-  tagIn.onfocus=()=>openTagPickerPopover(tagIn,tags,addTag);
-  tagIn.onclick=e=>{e.stopPropagation();openTagPickerPopover(tagIn,tags,addTag)};
-  tagIn.oninput=()=>openTagPickerPopover(tagIn,tags,addTag);
-  tagIn.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();closeInAppPop();addTag(tagIn.value)}};
-  host.querySelectorAll('[data-rm-tg]').forEach(b=>b.onclick=async()=>{tags.splice(+b.dataset.rmTg,1);task.fields.tags=tags.join(', ');await saveTask(true)});
+  const addTags=async raw=>{
+    const items=parseTagList(raw);
+    if(!items.length)return;
+    const cur=parseTagList(task.fields?.tags);
+    const added=[];
+    for(const item of items){
+      const tg=await ensureTag(item);
+      if(tg&&!cur.includes(tg.name)&&!added.includes(tg.name))added.push(tg.name);
+    }
+    if(tagIn)tagIn.value='';
+    if(!added.length)return;
+    task.fields={...task.fields,tags:[...cur,...added].join(', ')};
+    await saveTask(true);
+  };
+  tagIn.onfocus=()=>openTagPickerPopover(tagIn,parseTagList(task.fields?.tags),addTags);
+  tagIn.onclick=e=>{e.stopPropagation();openTagPickerPopover(tagIn,parseTagList(task.fields?.tags),addTags)};
+  tagIn.oninput=()=>openTagPickerPopover(tagIn,parseTagList(task.fields?.tags),addTags);
+  tagIn.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();closeInAppPop();addTags(tagIn.value)}};
+  tagIn.onblur=()=>{if(tagIn.value.trim())addTags(tagIn.value)};
+  host.querySelectorAll('[data-rm-tg]').forEach(b=>b.onclick=async()=>{
+    const cur=parseTagList(task.fields?.tags);
+    cur.splice(+b.dataset.rmTg,1);
+    task.fields={...task.fields,tags:cur.join(', ')};
+    await saveTask(true);
+  });
 
-  // Multi-owner ; auto-chips
-  const addOwners=async raw=>{const added=parseOwners(raw);if(!added.length)return;const merged=Array.from(new Set([...owners,...added]));task.fields={...task.fields,owner:merged.join('; ')};await saveTask(true)};
-  host.querySelector('#dt-own-in').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addOwners(e.target.value)}};
-  host.querySelector('#dt-own-in').onblur=e=>{if(e.target.value.trim())addOwners(e.target.value)};
-  host.querySelectorAll('[data-rm-own]').forEach(b=>b.onclick=async()=>{owners.splice(+b.dataset.rmOwn,1);task.fields={...task.fields,owner:owners.join('; ')};await saveTask(true)});
+  // Multi-owner ; auto-chips (supports multiple ; or , values, dedupes, clears input)
+  const ownIn=host.querySelector('#dt-own-in');
+  const addOwners=async raw=>{
+    const added=parseOwners(raw);
+    if(ownIn)ownIn.value='';
+    if(!added.length)return;
+    const cur=parseOwners(task.fields?.owner);
+    const merged=Array.from(new Set([...cur,...added]));
+    task.fields={...task.fields,owner:merged.join('; ')};
+    await saveTask(true);
+  };
+  ownIn.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addOwners(e.target.value)}};
+  ownIn.onblur=e=>{if(e.target.value.trim())addOwners(e.target.value)};
+  host.querySelectorAll('[data-rm-own]').forEach(b=>b.onclick=async()=>{
+    const cur=parseOwners(task.fields?.owner);
+    cur.splice(+b.dataset.rmOwn,1);
+    task.fields={...task.fields,owner:cur.join('; ')};
+    await saveTask(true);
+  });
 
   // Cover Image
   const pickCover=()=>host.querySelector('#dt-cover-in').click();
@@ -7721,12 +7926,106 @@ async function renderDetailPane(host){
     pop.querySelector('#nem-set').onclick=ev=>{ev.stopPropagation();applyEm(pop.querySelector('#nem-in').value.trim())};
     pop.querySelector('#nem-clr')?.addEventListener('click',ev=>{ev.stopPropagation();applyEm('')});
   };
-  q('#dt-title').onchange=()=>saveTask(true);host.querySelector('#dt-proj').onchange=()=>saveTask(true);
-  host.querySelector('#dt-status').onchange=()=>{
-    saveTask(true);
-    const wrap=host.querySelector('#dt-follow-wrap');
-    if(wrap)wrap.style.display=isWaitingOrDelegated({fields:{status:host.querySelector('#dt-status').value}})?'':'none';
+  const openWaitingPopup=(anchorEl,prevStatus)=>{
+    const curWf=String(task.waitingFor||task.fields?.waitingFor||'').trim();
+    const curFu=String(task.followUpAt||'').slice(0,10);
+    const poolSet=new Set(parseOwners(task.fields?.owner));
+    (S.allTasks||[]).forEach(x=>parseOwners(x.fields?.owner).forEach(o=>poolSet.add(o)));
+    const quickNames=[...poolSet].slice(0,12);
+    const formHtml=`<div class="pc-wait-pop" style="display:flex;flex-direction:column;gap:10px;min-width:260px">
+      <div>
+        <label for="wait-for-in" style="display:block;font-size:11.5px;font-weight:700;color:var(--text2);margin-bottom:4px">Waiting for</label>
+        <input type="text" class="pc-input" id="wait-for-in" placeholder="Person, team, or dependency…" value="${esc(curWf)}" style="width:100%"/>
+        ${quickNames.length?`<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px" aria-label="Quick pick name">${quickNames.map(n=>`<button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" data-wait-pick="${esc(n)}" style="min-height:28px;font-size:11.5px">${ico('user',12)} ${esc(n)}</button>`).join('')}</div>`:''}
+      </div>
+      <div>
+        <label for="wait-fu-in" style="display:block;font-size:11.5px;font-weight:700;color:var(--text2);margin-bottom:4px">Follow-up date</label>
+        <input type="date" class="pc-input" id="wait-fu-in" value="${esc(curFu)}" style="width:100%"/>
+      </div>
+    </div>`;
+    const restorePrev=()=>{
+      const stEl=host.querySelector('#dt-status');
+      if(stEl){stEl.value=prevStatus||'01. Todo';stEl.dataset.prev=stEl.value;}
+    };
+    const commitWaiting=async(wfVal,fuVal)=>{
+      const cleanFu=String(fuVal||'').slice(0,10);
+      task.waitingFor=wfVal.trim();
+      task.followUpAt=/^\d{4}-\d{2}-\d{2}$/.test(cleanFu)?cleanFu:null;
+      task.fields={...task.fields,status:'waiting',waitingFor:task.waitingFor};
+      const stEl=host.querySelector('#dt-status');
+      if(stEl){stEl.value='waiting';stEl.dataset.prev='waiting';}
+      const wfIn=host.querySelector('#dt-wait-for');
+      if(wfIn)wfIn.value=task.waitingFor;
+      const fuIn=host.querySelector('#dt-follow-up');
+      if(fuIn)fuIn.value=task.followUpAt||'';
+      await saveTask(true);
+    };
+    const wireContent=(rootEl,closeFn,confirmBtn,cancelBtn)=>{
+      rootEl.querySelectorAll('[data-wait-pick]').forEach(b=>b.onclick=ev=>{
+        ev.stopPropagation();
+        const inp=rootEl.querySelector('#wait-for-in');
+        if(inp){inp.value=b.dataset.waitPick||'';inp.focus();}
+      });
+      cancelBtn.onclick=ev=>{ev?.stopPropagation?.();closeFn(false);};
+      confirmBtn.onclick=async ev=>{
+        ev?.stopPropagation?.();
+        const wfVal=rootEl.querySelector('#wait-for-in')?.value||'';
+        const fuVal=rootEl.querySelector('#wait-fu-in')?.value||'';
+        closeFn(true);
+        await commitWaiting(wfVal,fuVal);
+      };
+      setTimeout(()=>rootEl.querySelector('#wait-for-in')?.focus?.(),30);
+    };
+    if(window.innerWidth<=767){
+      const{m}=openModal('Set Waiting',formHtml,{
+        saveLabel:'Set Waiting',
+        onCancel:restorePrev,
+        onSave:async(modalEl,close)=>{
+          const wfVal=modalEl.querySelector('#wait-for-in')?.value||'';
+          const fuVal=modalEl.querySelector('#wait-fu-in')?.value||'';
+          close();
+          await commitWaiting(wfVal,fuVal);
+        }
+      });
+      m.querySelectorAll('[data-wait-pick]').forEach(b=>b.onclick=ev=>{
+        ev.stopPropagation();
+        const inp=m.querySelector('#wait-for-in');
+        if(inp){inp.value=b.dataset.waitPick||'';inp.focus();}
+      });
+      setTimeout(()=>m.querySelector('#wait-for-in')?.focus?.(),30);
+    }else{
+      const pop=document.getElementById('inapp-pop');
+      pop.innerHTML=`<div style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#5B46C4;margin-bottom:8px">${ico('hourglass',14)}<span>Set Waiting</span></div>${formHtml}<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="wait-cancel">Cancel</button><button type="button" class="pc-btn pc-btn--primary pc-btn--sm" id="wait-confirm">Set Waiting</button></div>`;
+      const r=anchorEl.getBoundingClientRect();
+      pop.style.left=Math.max(8,Math.min(window.innerWidth-320,r.left))+'px';
+      pop.style.top=Math.max(8,Math.min(window.innerHeight-300,r.bottom+6))+'px';
+      window._inAppPopOnClose=restorePrev;
+      pop.hidden=false;
+      const closeWrap=ok=>{
+        if(ok)window._inAppPopOnClose=null;
+        pop.hidden=true;
+        if(!ok){window._inAppPopOnClose=null;restorePrev();}
+      };
+      wireContent(pop,closeWrap,pop.querySelector('#wait-confirm'),pop.querySelector('#wait-cancel'));
+    }
   };
+  q('#dt-title').onchange=()=>saveTask(true);host.querySelector('#dt-proj').onchange=()=>saveTask(true);
+  host.querySelector('#dt-status').onchange=e=>{
+    const sel=e.currentTarget;
+    const prev=sel.dataset.prev||Status.normalize(task.fields?.status||'01. Todo');
+    const next=sel.value;
+    if(Status.isWaiting(next)){
+      openWaitingPopup(sel,prev);
+      return;
+    }
+    sel.dataset.prev=Status.normalize(next);
+    const wfw=host.querySelector('#dt-waitfor-wrap');
+    if(wfw)wfw.style.display='none';
+    const wrap=host.querySelector('#dt-follow-wrap');
+    if(wrap)wrap.style.display='none';
+    saveTask(true);
+  };
+  host.querySelector('#dt-wait-for')?.addEventListener('change',()=>saveTask(true));
   host.querySelector('#dt-follow-up')?.addEventListener('change',()=>saveTask(true));
   host.querySelector('#dt-focus-btn')?.addEventListener('click',async()=>{
     task.focus=!task.focus;
@@ -11405,11 +11704,11 @@ function renderSettings(){
         </div>
       </div>`;
   }else if(sec==='statuses'){
-    const sts=getNoteStatuses().map(x=>x.v);
+    const sts=Status.workflowKeys();
     detailHtml=`
       <div class="set-inset-group">
         <div class="set-inset-row" style="flex-direction:column;align-items:stretch">
-          <div style="font-size:12px;color:var(--text2);margin-bottom:10px">Define custom Action / Note statuses (e.g., 01. Todo, 02. In progress, 03. Done).</div>
+          <div style="font-size:12px;color:var(--text2);margin-bottom:10px">Define custom Action / Note workflow statuses (e.g., 01. Todo, 02. In progress, 05. Done).</div>
           <div id="set-st-list" style="margin-bottom:10px">${sts.map((st,i)=>`
             <div class="layer-row" style="padding:5px 8px;margin-bottom:4px">
               <span style="font-size:11px;font-weight:700;color:var(--text3);width:18px">${i+1}.</span>
@@ -11417,6 +11716,16 @@ function renderSettings(){
               <button type="button" class="pc-inline-icon-btn" data-st-del="${i}" aria-label="Remove status ${i+1}">${ico('x',14)}</button>
             </div>`).join('')}</div>
           <div style="display:flex;gap:8px;align-items:center"><input class="pc-input" id="set-st-new" placeholder="e.g. 04. On Hold"/><button type="button" class="pc-btn pc-btn--primary pc-btn--sm" id="set-st-add">Add Status</button></div>
+        </div>
+        <div class="set-inset-row" style="flex-direction:column;align-items:stretch">
+          <div style="font-size:12px;font-weight:700;color:var(--text2);margin-bottom:8px">System Statuses</div>
+          <div class="layer-row" id="set-st-waiting-locked" tabindex="0" role="note" aria-disabled="true" aria-describedby="set-st-waiting-desc" title="Waiting is a system status and cannot be renamed, removed, or reordered." style="padding:8px 10px;background:color-mix(in srgb,#6D5BD0 6%,var(--surface));border:1px solid color-mix(in srgb,#6D5BD0 24%,var(--line));border-radius:10px;cursor:not-allowed;opacity:.92">
+            <span style="color:#6D5BD0;display:inline-flex;align-items:center" aria-hidden="true">${ico('lock',14)}</span>
+            <span style="color:#6D5BD0;display:inline-flex;align-items:center" aria-hidden="true">${ico('hourglass',15)}</span>
+            <span style="font-weight:600;font-size:13px;flex:1">Waiting</span>
+            <span class="pill pill-waiting">System · Locked</span>
+          </div>
+          <div id="set-st-waiting-desc" style="font-size:11.5px;color:var(--text3);margin-top:6px;line-height:1.45">Waiting is a system status for external dependencies and follow-ups. It cannot be renamed, removed, or reordered.</div>
         </div>
       </div>`;
   }else if(sec==='tags'){
@@ -11626,21 +11935,26 @@ function renderSettings(){
       };
     }else if(sec==='statuses'){
       root.querySelectorAll('[data-st-val]').forEach(inp=>inp.onchange=async()=>{
-        const list=getNoteStatuses().map(x=>x.v);
-        const v=inp.value.trim();if(v)list[+inp.dataset.stVal]=v;
+        const list=Status.workflowKeys();
+        const v=inp.value.trim();
+        if(/^(waiting|delegated)$/i.test(v)){toast('Waiting is a reserved system status','err');renderSettings();return}
+        if(v)list[+inp.dataset.stVal]=v;
         S.settings.noteStatuses=list;await saveSettings();toast('Note status saved');renderSettings();
       });
       root.querySelectorAll('[data-st-del]').forEach(b=>b.onclick=()=>{
-        const list=getNoteStatuses().map(x=>x.v);
+        const list=Status.workflowKeys();
         if(list.length<=1){toast('Keep at least 1 status');return}
         const idx=+b.dataset.stDel;
         confirmAction('Delete Note Status',`Remove status <b>${esc(list[idx]||'')}</b>?`,async()=>{list.splice(idx,1);S.settings.noteStatuses=list;await saveSettings();renderSettings()});
       });
       root.querySelector('#set-st-add').onclick=async()=>{
         const v=root.querySelector('#set-st-new').value.trim();if(!v)return;
-        const list=[...getNoteStatuses().map(x=>x.v),v];
+        if(/^(waiting|delegated)$/i.test(v)){toast('Waiting is a reserved system status','err');return}
+        const list=[...Status.workflowKeys(),v];
         S.settings.noteStatuses=list;await saveSettings();renderSettings();toast('Note status added');
       };
+      root.querySelector('#set-st-waiting-locked')?.addEventListener('click',()=>toast('Waiting is a locked system status'));
+      root.querySelector('#set-st-waiting-locked')?.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toast('Waiting is a locked system status')}});
     }else if(sec==='tags'){
       loadTags().then(()=>{const box=root.querySelector('#set-tags');if(!box)return;box.innerHTML=(S.tags||[]).map(t=>tagChip(t.name,t.color,true)).join('');box.querySelectorAll('[data-rmtag]').forEach(b=>b.onclick=()=>confirmAction('Delete Tag',`Remove shared tag <b>#${esc(b.dataset.rmtag)}</b>?`,async()=>{S.tags=S.tags.filter(x=>x.name!==b.dataset.rmtag);await saveTags();renderSettings()}))});
       root.querySelector('#set-tag-add').onclick=async()=>{const v=root.querySelector('#set-tag-new').value;if(!v)return;await ensureTag(v);renderSettings()};
@@ -12558,7 +12872,6 @@ async function bootApp(){
     S._booted=true;S.unlocked=true;
     await render();
     try{RemHub.init()}catch(e){console.warn('RemHub.init',e)}
-    setTimeout(()=>showReminderPanel(false),600);
     setTimeout(async()=>{
       if(S.settings.applyUpdateOnNextStart && 'serviceWorker' in navigator){
         try{
