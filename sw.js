@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'pocketcards-pwa-v6.4.35';
+const CACHE_NAME = 'pocketcards-pwa-v6.4.36';
 /* Runtime precache only — no design source (icon-source) or oversized 1024px asset */
 const APP_SHELL = [
   './',

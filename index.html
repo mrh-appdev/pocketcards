@@ -1664,6 +1664,7 @@ const ICONS={
   checkSq:'<polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
   clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
   note:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+  tpl:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/>',
   pen:'<path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/>',
   code:'<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
   folder:'<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
@@ -2045,7 +2046,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:4,minor:35,build:'20261217.1745'};
+const APP_VER={significant:6,major:4,minor:36,build:'20261218.0005'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -3011,16 +3012,18 @@ async function openReminderHub(){
   body.querySelectorAll('[data-hub-flow-focus]').forEach(b=>b.onclick=async e=>{
     e.stopPropagation();
     const n=await dbGet('nodes',b.dataset.hubFlowFocus);if(!n)return;
-    n.focus=!n.focus;await dbPut('nodes',n);
+    n.focus=!n.focus;
+    if(rhTab==='focus'&&!n.focus)b.closest('.rem-hub-row')?.remove();
+    await dbPut('nodes',n);
     if(S.module==='flows')await refreshFlow(n.diagramId);
-    scheduleReminderScan(true);openReminderHub();
+    scheduleReminderScan(true);await openReminderHub();renderRemBarSummary();
   });
   body.querySelectorAll('[data-hub-add-focus]').forEach(b=>b.onclick=async e=>{
     e.stopPropagation();
     const t=(S.allTasks||[]).find(x=>x.id===b.dataset.hubAddFocus);if(!t)return;
     t.focus=true;t.fields={...t.fields,focus:true};
     await dbPut('tasks',t);await refreshWorkspaceData();
-    scheduleReminderScan(true);openReminderHub();
+    scheduleReminderScan(true);await openReminderHub();renderRemBarSummary();
     if(S.module==='workspace')renderWorkspace();
     toast("Added to Today's Focus");
   });
@@ -3028,10 +3031,13 @@ async function openReminderHub(){
     e.stopPropagation();
     const t=(S.allTasks||[]).find(x=>x.id===b.dataset.hubFocus);if(!t)return;
     t.focus=!t.focus;
+    t.fields={...t.fields,focus:t.focus};
+    if(rhTab==='focus'&&!t.focus)b.closest('.rem-hub-row')?.remove();
     await dbPut('tasks',t);
     await refreshWorkspaceData();
     scheduleReminderScan(true);
-    openReminderHub();
+    await openReminderHub();
+    renderRemBarSummary();
     if(S.module==='workspace')renderWorkspace();
   });
   body.querySelectorAll('[data-hub-more]').forEach(b=>b.onclick=e=>{
@@ -4963,7 +4969,6 @@ async function renderWorkspace(){
             <option value="project" ${S.itemGroup==='project'?'selected':''}>Group: Project</option>
             <option value="none" ${S.itemGroup==='none'?'selected':''}>Group: None</option>
           </select>
-          <select class="sel sl-f-sel" id="sl-tpl" title="Create from Template"><option value="">+ Template</option><option value="walk">Walkthrough</option><option value="issue">Issue / Gap</option><option value="interview">Interview</option>${customTpls.map(ct=>`<option value="custom:${esc(ct.id)}">${esc(ct.title)}</option>`).join('')}</select>
           ${hasActiveFilter?`<button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="sl-fp-reset" style="min-height:32px;height:32px;font-size:12px;padding:0 8px;flex:0 0 auto">Reset</button>`:''}
         </div>
       </div>
@@ -5127,19 +5132,6 @@ async function renderWorkspace(){
     await dbPut('tasks',t);await refreshWorkspaceData();S.activeId=t.id;renderWorkspace();
   };
 
-  root.querySelector('#sl-tpl').onchange=async e=>{
-    const v=e.target.value;if(!v)return;const pid=(S.wsProj!=='all'?S.wsProj:S.project?.id)||S.projects[0]?.id;if(!pid){toast('Add a project first');return}
-    const tpls={walk:{t:'Walkthrough Notes',h:'<h2>Process Scope</h2><p></p><h2>Controls Observed</h2><ul><li></li></ul><h2>Follow-ups</h2><div class="note-task" contenteditable="false"><input type="checkbox"/><span class="nt-text" contenteditable="true">Follow up on evidence</span></div>'},issue:{t:'Issue / Finding Summary',h:'<h2>Observation</h2><p></p><h2>Risk &amp; Root Cause</h2><p></p><h2>Action</h2><div class="note-task" contenteditable="false"><input type="checkbox"/><span class="nt-text" contenteditable="true">Confirm management response</span></div>'},interview:{t:'Interview Log',h:'<p><b>Participants:</b> </p><h2>Notes</h2><ul><li></li></ul><h2>Actions</h2><div class="note-task" contenteditable="false"><input type="checkbox"/><span class="nt-text" contenteditable="true">Send follow-up</span></div>'}};
-    let tp=tpls[v];
-    if(!tp&&v.startsWith('custom:')){
-      const cid=v.slice(7);const ct=(S.settings.noteTemplates||[]).find(x=>x.id===cid);
-      if(ct)tp={t:ct.title,h:ct.html||''};
-    }
-    if(!tp)return;
-    const t={id:uid('task'),projectId:pid,author:S.settings.name||'User',title:tp.t,isNote:true,richHtml:tp.h,fields:{status:'01. Todo',category:'Note',tags:v.startsWith('custom:')?'template':v,modified:now().replace('T',' ').slice(0,16)}};
-    await dbPut('tasks',t);await refreshWorkspaceData();S.activeId=t.id;renderWorkspace();
-  };
-
   await renderDetailPane(det);
 }
 
@@ -5175,6 +5167,7 @@ function noteToolbarHtml(){
       <button type="button" class="tb-btn" data-act="tbl-norm" title="Insert Table (/table)" aria-label="Table">${ico('table',17)}</button>
       <button type="button" class="tb-btn" data-act="flow" title="Link Flow Step (/step)" aria-label="Flow step">${ico('link',17)}</button>
       <button type="button" class="tb-btn" data-act="att" title="Attach File (/att)" aria-label="Attach">${ico('clip',17)}</button>
+      <button type="button" class="tb-btn" data-act="tpl" id="dt-tpl-btn" title="New Note from Template" aria-label="New Note from Template" aria-haspopup="menu">${ico('tpl',17)}</button>
     </span>
     <span class="sep" aria-hidden="true"></span>
     <span class="tb-group">
@@ -6479,6 +6472,37 @@ async function renderDetailPane(host){
     tipBind('[data-act="redo"]',()=>doNoteRedo());
     tipBind('[data-act="flow"]',()=>pickFlowStepForEditor(ed,sched));
     tipBind('[data-act="att"]',()=>host.querySelector('#dt-att-in')?.click());
+    host.querySelectorAll('[data-act="tpl"]').forEach(btn=>{
+      btn.onclick=e=>{
+        e.stopPropagation();
+        const pop=document.getElementById('inapp-pop');if(!pop)return;
+        const custom=(S.settings.noteTemplates||[]);
+        pop.innerHTML=`<div style="display:grid;gap:2px;min-width:196px">
+          <div style="font-size:11px;font-weight:700;color:var(--muted);padding:4px 8px">New Note from Template</div>
+          <button type="button" class="user-menu-item" data-tpl-pick="walk">${ico('note',14)} Walkthrough</button>
+          <button type="button" class="user-menu-item" data-tpl-pick="issue">${ico('alert',14)} Issue / Gap</button>
+          <button type="button" class="user-menu-item" data-tpl-pick="interview">${ico('chat',14)} Interview</button>
+          ${custom.map((c,i)=>`<button type="button" class="user-menu-item" data-tpl-custom="${i}">${ico('tpl',14)} ${esc(c.title||'Custom')}</button>`).join('')}
+        </div>`;
+        const r=btn.getBoundingClientRect();
+        pop.hidden=false;
+        pop.style.left=Math.min(window.innerWidth-220,Math.max(8,r.left))+'px';
+        pop.style.top=Math.min(window.innerHeight-240,r.bottom+6)+'px';
+        const createFromTpl=async(title,richHtml)=>{
+          pop.hidden=true;
+          const pid=(S.wsProj!=='all'?S.wsProj:S.project?.id)||S.projects[0]?.id;if(!pid){toast('Add a project first');return}
+          const t={id:uid('task'),projectId:pid,author:S.settings.name||'User',title,isNote:true,richHtml,fields:{status:'01. Todo',category:'Note',tags:S.wsTag?[S.wsTag]:[],modified:now().replace('T',' ').slice(0,16)}};
+          await dbPut('tasks',t);await refreshWorkspaceData();S.activeId=t.id;renderWorkspace();
+        };
+        const tpls={
+          walk:{t:'Walkthrough Notes',h:'<h2>Process Scope</h2><p></p><h2>Controls Observed</h2><ul><li></li></ul><h2>Follow-ups</h2><div class="note-task" contenteditable="false"><input type="checkbox"/><span class="nt-text" contenteditable="true">Follow up on evidence</span></div>'},
+          issue:{t:'Issue / Finding Summary',h:'<h2>Observation</h2><p></p><h2>Risk &amp; Root Cause</h2><p></p><h2>Action</h2><div class="note-task" contenteditable="false"><input type="checkbox"/><span class="nt-text" contenteditable="true">Confirm management response</span></div>'},
+          interview:{t:'Interview Log',h:'<p><b>Participants:</b> </p><h2>Notes</h2><ul><li></li></ul><h2>Actions</h2><div class="note-task" contenteditable="false"><input type="checkbox"/><span class="nt-text" contenteditable="true">Send follow-up</span></div>'}
+        };
+        pop.querySelectorAll('[data-tpl-pick]').forEach(b=>b.onclick=()=>{const tp=tpls[b.dataset.tplPick];if(tp)createFromTpl(tp.t,tp.h)});
+        pop.querySelectorAll('[data-tpl-custom]').forEach(b=>b.onclick=()=>{const tp=custom[+b.dataset.tplCustom];if(tp)createFromTpl(tp.title||'Note',tp.html||'')});
+      };
+    });
   }
   /* When Tiptap is active, rebind structure / format toolbar buttons to schema commands */
   if(S._tipTapNote){
@@ -8577,7 +8601,7 @@ function ensureGlobalListeners(){
   if(_globalListenersWired)return;_globalListenersWired=true;
   document.addEventListener('click',e=>{
     if(!e.target.closest('.dock-stack')&&!e.target.closest('#fl-layers')&&!e.target.closest('#fl-snap')&&!e.target.closest('#fl-print'))document.querySelectorAll('.dock-stack').forEach(d=>d.classList.remove('open'));
-    if(!e.target.closest('#inapp-pop')&&!e.target.closest('#dt-due-btn')&&!e.target.closest('[data-sub-due-btn]')&&!e.target.closest('#dt-tag-in')&&!e.target.closest('[data-fc-pop]')&&!e.target.closest('[data-hl-pop]')&&!e.target.closest('[data-custom]'))closeInAppPop();
+    if(!e.target.closest('#inapp-pop')&&!e.target.closest('#dt-due-btn')&&!e.target.closest('[data-sub-due-btn]')&&!e.target.closest('#dt-tag-in')&&!e.target.closest('[data-fc-pop]')&&!e.target.closest('[data-hl-pop]')&&!e.target.closest('[data-custom]')&&!e.target.closest('[data-act="tpl"]'))closeInAppPop();
   },{capture:true});
   window.addEventListener('paste',e=>{
     if(S.module!=='flows'||!S.diagram)return;
@@ -11289,7 +11313,7 @@ document.getElementById('input-import').onchange=async e=>{
   await handleImportFile(f);
   e.target.value='';
 };
-document.querySelectorAll('[data-mod]').forEach(b=>b.onclick=async()=>{S.module=b.dataset.mod;S.drawerOpen=false;if(S.module==='workspace'&&isMobile())S.activeId=null;await saveUI();render()});
+document.querySelectorAll('[data-mod]').forEach(b=>b.onclick=async()=>{S.module=b.dataset.mod;S.drawerOpen=false;if(S.module==='dashboard')S.dashDayFilter=false;if(S.module==='workspace'&&isMobile())S.activeId=null;await saveUI();render()});
 
 
 /* ==================== DASHBOARD ==================== */
@@ -11734,7 +11758,8 @@ async function renderDashboard(){
   });
   root.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{
     const d=b.dataset.day;
-    if(S.dashDayFilter&&S.dashDate===d){S.dashDayFilter=false}
+    if(d===todayYmd){S.dashDate=d;S.dashDayFilter=false}
+    else if(S.dashDayFilter&&S.dashDate===d){S.dashDayFilter=false}
     else{S.dashDate=d;S.dashDayFilter=true}
     renderDashboard();
   });
