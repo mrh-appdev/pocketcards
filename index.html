@@ -2503,7 +2503,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:5,minor:26,build:'20261229.0055'};
+const APP_VER={significant:6,major:5,minor:26,build:'20261229.0158'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -5362,6 +5362,19 @@ function isSplitRightReadOnly(){
   const redMot=typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   return !!(lowEnd||redMot);
 }
+/** Wait for deferred TipTap vendor bundle (fixes race on first note open). */
+function waitForTiptap(maxMs=3500){
+  if(window.PocketCardsTiptap&&typeof window.PocketCardsTiptap.createNoteEditor==='function')return Promise.resolve(true);
+  return new Promise(resolve=>{
+    const start=Date.now();
+    const tick=()=>{
+      if(window.PocketCardsTiptap&&typeof window.PocketCardsTiptap.createNoteEditor==='function'){resolve(true);return}
+      if(Date.now()-start>=maxMs){resolve(false);return}
+      setTimeout(tick,40);
+    };
+    tick();
+  });
+}
 async function flushAllHostEditors(){
   await flushHostEditor(document.getElementById('sl-detail'));
   await flushHostEditor(document.getElementById('sl-detail-right'));
@@ -5379,7 +5392,7 @@ async function closeSplitPane(){
   if(S.module==='workspace')await renderWorkspace();
 }
 async function toggleSplitScreen(optTaskId){
-  if(!isSplitSupported()){toast('Split Screen is available on desktop PCs (≥1024px)');return}
+  if(!isSplitSupported()){toast('Split Screen is not available in this version');return}
   await flushAllHostEditors();
   if(S.splitOpen&&!optTaskId){await closeSplitPane();return}
   if(!S.activeId){
@@ -8619,13 +8632,34 @@ async function renderDetailPane(host,optTaskId){
 
   const ed=host.querySelector('#dt-ed'),mdEd=host.querySelector('#dt-md-ed');
   let _isLoadingEditor=false,editorHydrating=false;
-  if(!window.PocketCardsTiptap||typeof window.PocketCardsTiptap.createNoteEditor!=='function'){
-    ed.innerHTML='<p style="color:var(--red);padding:12px">Notes editor failed to load (Tiptap bundle missing). Refresh or reinstall the app shell.</p>';
-    console.error('PocketCardsTiptap missing');
+  const tipReady=await waitForTiptap(3500);
+  if(!tipReady||!window.PocketCardsTiptap||typeof window.PocketCardsTiptap.createNoteEditor!=='function'){
+    console.error('PocketCardsTiptap missing after wait');
+    ed.innerHTML=`<div class="pc-editor-fail" role="alert" style="padding:16px;border:1px solid color-mix(in srgb,var(--red) 35%,var(--line));border-radius:14px;background:color-mix(in srgb,var(--red) 8%,var(--surface))">
+      <p style="margin:0 0 10px;color:var(--red);font-weight:700">Notes editor failed to load</p>
+      <p style="margin:0 0 12px;font-size:13px;color:var(--text2);line-height:1.45">The TipTap bundle did not initialise. This is often caused by a stale service-worker cache after an update.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        <button type="button" class="pc-btn pc-btn--primary pc-btn--sm" id="pc-retry-tiptap">Retry editor</button>
+        <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="pc-reload-shell">Reload app</button>
+      </div>
+    </div>`;
+    const retry=()=>{try{renderDetailPane(host,taskId)}catch(e){console.error(e)}};
+    ed.querySelector('#pc-retry-tiptap')?.addEventListener('click',retry);
+    ed.querySelector('#pc-reload-shell')?.addEventListener('click',()=>{
+      try{
+        if(navigator.serviceWorker?.controller){
+          navigator.serviceWorker.controller.postMessage({type:'CLEAR_CACHES'});
+        }
+      }catch(_){}
+      location.reload();
+    });
+    try{toast('Notes editor unavailable — tap Retry or Reload')}catch(_){}
   }
   const initialHtml=task.richHtml||(task.fields?.notes?`<p>${esc(task.fields.notes)}</p>`:'');
-  ed.removeAttribute('contenteditable');
-  ed.innerHTML='';
+  if(tipReady){
+    ed.removeAttribute('contenteditable');
+    ed.innerHTML='';
+  }
   if(!ed._slashHintWired){
     ed._slashHintWired=true;
     ed.addEventListener('focusin',()=>{
@@ -8646,6 +8680,7 @@ async function renderDetailPane(host,optTaskId){
     const tip=window.PocketCardsTiptap.createNoteEditor(ed,{
       content:'<p></p>',
       placeholder:ed.getAttribute('data-placeholder')||'Write rich notes… Type / for commands',
+      editable:!isReadOnly,
       onUpdate:()=>{},
       onSlashHost:(cmd,{editor:tipEd})=>{
         const activeTip=host._tipTapNote||S._tipTapNote;if(!activeTip)return;
