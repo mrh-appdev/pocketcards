@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=6.5.16" />
-<script src="./vendor/tiptap-note-editor.js?v=6.5.16" defer></script>
-<script src="./vendor/cytoscape.min.js?v=6.5.16" defer></script>
-<script src="./src/ui-components.js?v=6.5.16" defer></script>
-<script src="./src/tasks-hub.js?v=6.5.16" defer></script>
-<script src="./src/project-map.js?v=6.5.16" defer></script>
-<script src="./src/table-export.js?v=6.5.16" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=6.5.16" />
-<link rel="stylesheet" href="./styles/components.css?v=6.5.16" />
+<link rel="manifest" href="./manifest.webmanifest?v=6.5.18" />
+<script src="./vendor/tiptap-note-editor.js?v=6.5.18" defer></script>
+<script src="./vendor/cytoscape.min.js?v=6.5.18" defer></script>
+<script src="./src/ui-components.js?v=6.5.18" defer></script>
+<script src="./src/tasks-hub.js?v=6.5.18" defer></script>
+<script src="./src/project-map.js?v=6.5.18" defer></script>
+<script src="./src/table-export.js?v=6.5.18" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=6.5.18" />
+<link rel="stylesheet" href="./styles/components.css?v=6.5.18" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -598,8 +598,8 @@ html[data-theme="dark"] .dash-metric .m-ico,html[data-theme="dark"] .dash-metric
 .sl-det-foot-meta{display:inline-flex;align-items:center;gap:6px;min-width:0}
 .dt-mode-sw{padding:1px!important;gap:1px!important}
 .dt-mode-sw button{padding:3px 7px!important;min-height:26px!important;min-width:28px!important}
-.sl-det-title-row{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}
-.sl-det-title{flex:1;border:none;outline:none;font-size:24px;font-weight:500;line-height:1.25;background:transparent;width:100%;font-family:var(--font-serif);letter-spacing:-.02em}
+.sl-det-title-row{display:flex;align-items:flex-start;gap:8px;margin-bottom:12px;min-width:0;width:100%}
+.sl-det-title{flex:1 1 auto;min-width:0;border:none;outline:none;font-size:24px;font-weight:500;line-height:1.25;background:transparent;width:auto;max-width:100%;font-family:var(--font-serif);letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis}
 .sl-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center}
 .sl-chip{display:inline-flex;align-items:center;gap:8px;height:32px;min-height:32px;padding:0 8px;border-radius:10px;background:var(--subtle);border:1px solid var(--line);font-size:14px;font-weight:600;line-height:1;color:var(--text2);cursor:pointer;box-sizing:border-box}
 .sl-chip svg{width:14px;height:14px;flex-shrink:0}
@@ -2500,7 +2500,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:5,minor:16,build:'20261228.1935'};
+const APP_VER={significant:6,major:5,minor:18,build:'20261228.2005'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -6957,7 +6957,7 @@ async function renderWorkspace(){
         <button type="button" class="m3-split-more" id="sl-all-add" title="Add Flow, Note, or Project" aria-label="Add Flow, Note, or Project" style="padding:6px 10px">${ico('plus',14)}</button>
       </div>
       <button type="button" class="sl-switch-btn" id="sl-switch-proj" title="Switch Project (Ctrl/Cmd+Shift+P)" aria-label="Switch Project">${ico('folder',15)}<span class="sl-nav-txt">Switch Project</span><span class="sl-switch-code">${esc(activeProj?activeProj.code:(S.wsProj==='projects'?'PRJ':'All'))}</span></button>
-      ${typeof renderHubPinsNavHtml==='function'?renderHubPinsNavHtml('hubs'):''}
+      
       <div class="sl-nav-item ${S.wsView==='today'?'on':''}" data-wsv="today" title="Today" role="button" tabindex="0">${ico('cal',15)}<span class="sl-nav-txt">Today</span><span class="cnt ${overCount?'hot':''}">${todayCount}</span></div>
       <div class="sl-nav-item ${S.wsView==='followup'?'on':''}" data-wsv="followup" title="Follow-up: captures + in progress" role="button" tabindex="0">${ico('bell',15)}<span class="sl-nav-txt">Follow-up</span><span class="cnt ${followupCount?'hot':''}">${followupCount}</span></div>
       <div class="sl-nav-item ${S.wsView==='overdue'?'on':''}" data-wsv="overdue" title="Overdue" role="button" tabindex="0">${ico('clock',15)}<span class="sl-nav-txt">Overdue</span><span class="cnt ${overCount?'hot':''}">${overCount}</span></div>
@@ -8397,6 +8397,7 @@ async function renderDetailPane(host,optTaskId){
       ${host.id==='sl-detail'?`<button type="button" class="fn-btn" id="dt-popout" title="Edit in Full Screen" aria-label="Edit in Full Screen">${ico('extWin',15)}</button>`:''}
       ${host.id==='sl-detail'&&isSplitSupported()?`<button type="button" class="fn-btn sl-split-only" id="dt-open-split" title="Open in split (Ctrl/Cmd+\\)" aria-label="Open in split">${ico('layers',14)}</button>`:''}
       <button type="button" class="fn-btn ${task.focus?'on':''}" id="dt-focus-btn" title="Focus" aria-label="Focus" aria-pressed="${task.focus?'true':'false'}" style="margin-left:auto;${task.focus?'color:var(--pc-amber,#D97706)':''}">${ico('star',14)}</button>
+      ${(task.isNote||task.fields?.category==='Note')?`<button type="button" class="fn-btn dt-pin-btn ${typeof isHubPinned==='function'&&isHubPinned('note',task.id)?'on':''}" id="dt-pin-note-top" title="${typeof isHubPinned==='function'&&isHubPinned('note',task.id)?'Unpin from left menu':'Pin note to left menu'}" aria-label="Pin note" aria-pressed="${typeof isHubPinned==='function'&&isHubPinned('note',task.id)?'true':'false'}">${ico('pin',14)}</button>`:''}
       <div class="fn-group">
         <button type="button" class="fn-btn" id="dt-dup" title="Duplicate">${ico('copy',14)} Duplicate</button>
         <button type="button" class="fn-btn" id="dt-cover-btn" title="Cover Image">${ico('image',14)} ${task.coverImage?'Cover':'+ Cover'}</button>
@@ -9660,7 +9661,9 @@ async function renderDetailPane(host,optTaskId){
     m.onclick=e=>{if(e.target===m)onPopClose()};
   });
   host.querySelector('#dt-dup').onclick=async()=>{const copy={...JSON.parse(JSON.stringify(task)),id:uid('task'),title:task.title+' (Copy)',walkthroughNodeId:null,walkthroughTodoId:null,updatedAt:now(),createdAt:now()};await dbPut('tasks',copy);await refreshWorkspaceData();S.activeId=copy.id;renderWorkspace();toast('Duplicated')};
-  q('#dt-pin-note')&&(q('#dt-pin-note').onclick=async()=>{await toggleHubPin({type:'note',id:task.id,label:task.title||'Note'});renderDetailPane(host,taskId)});
+  const pinNote=async()=>{await toggleHubPin({type:'note',id:task.id,label:task.title||'Note'});renderDetailPane(host,taskId)};
+  q('#dt-pin-note')&&(q('#dt-pin-note').onclick=pinNote);
+  q('#dt-pin-note-top')&&(q('#dt-pin-note-top').onclick=pinNote);
   q('#dt-del').onclick=()=>confirmAction('Move to Recycle Bin',`Move <b>${esc(task.title||'this item')}</b> to Recycle Bin?`,async()=>{await dbDel('tasks',task.id);S.activeId=null;await refreshWorkspaceData();if(isFs)document.querySelector('#dt-fs-title-slot')?.closest('.modal')?.querySelector('#mx')?.click();else renderWorkspace();toast('Moved to Recycle Bin')},'Move to Bin');
   host.querySelector('#dt-open-split')?.addEventListener('click',()=>toggleSplitScreen(taskId));
   host.querySelector('#dt-split-close')?.addEventListener('click',e=>{e.stopPropagation();closeSplitPane()});
