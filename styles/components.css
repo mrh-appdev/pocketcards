@@ -2273,3 +2273,25 @@ button.pc-btn,
   background:rgba(255,255,255,.12);
   border-color:#fff;
 }
+
+/* Note editor: ensure typing works on touch + desktop */
+#dt-ed,
+#dt-ed .ProseMirror,
+.note-editor.ProseMirror{
+  -webkit-user-select:text !important;
+  user-select:text !important;
+  -webkit-touch-callout:default;
+  touch-action:manipulation;
+  pointer-events:auto !important;
+  caret-color:var(--pc-brand,#0f5b54);
+}
+#dt-ed .ProseMirror[contenteditable="false"]{
+  /* never leave sticky non-editable state for normal notes */
+}
+/* Onboarding must never intercept when hidden */
+#onboarding[hidden],
+.onb-back[hidden]{
+  display:none !important;
+  pointer-events:none !important;
+  visibility:hidden !important;
+}
