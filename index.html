@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=6.5.3" />
-<script src="./vendor/tiptap-note-editor.js?v=6.5.3" defer></script>
-<script src="./vendor/cytoscape.min.js?v=6.5.3" defer></script>
-<script src="./src/ui-components.js?v=6.5.3" defer></script>
-<script src="./src/tasks-hub.js?v=6.5.3" defer></script>
-<script src="./src/project-map.js?v=6.5.3" defer></script>
-<script src="./src/table-export.js?v=6.5.3" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=6.5.3" />
-<link rel="stylesheet" href="./styles/components.css?v=6.5.3" />
+<link rel="manifest" href="./manifest.webmanifest?v=6.5.5" />
+<script src="./vendor/tiptap-note-editor.js?v=6.5.5" defer></script>
+<script src="./vendor/cytoscape.min.js?v=6.5.5" defer></script>
+<script src="./src/ui-components.js?v=6.5.5" defer></script>
+<script src="./src/tasks-hub.js?v=6.5.5" defer></script>
+<script src="./src/project-map.js?v=6.5.5" defer></script>
+<script src="./src/table-export.js?v=6.5.5" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=6.5.5" />
+<link rel="stylesheet" href="./styles/components.css?v=6.5.5" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -76,10 +76,10 @@ img,svg{max-width:100%;height:auto}
 }
 
 .app{display:flex;flex-direction:column;height:100%;height:100dvh;max-height:100dvh;overflow:hidden;position:relative}
-.topbar{height:calc(var(--topbar-h) + env(safe-area-inset-top,0px));min-height:calc(var(--topbar-h) + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) max(14px, env(safe-area-inset-right,0px)) 0 max(14px, env(safe-area-inset-left,0px));display:flex;align-items:center;gap:10px;background:var(--surface);border-bottom:1px solid var(--line);z-index:30;position:relative;box-sizing:border-box}
+.topbar{height:calc(var(--topbar-h) + env(safe-area-inset-top,0px));min-height:calc(var(--topbar-h) + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) max(14px, env(safe-area-inset-right,0px)) 0 max(14px, env(safe-area-inset-left,0px));display:flex;align-items:center;gap:10px;background:var(--surface);border-bottom:1px solid var(--line);z-index:40;position:relative;box-sizing:border-box;overflow:visible}
 .brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;letter-spacing:-.01em;flex-shrink:0;color:var(--text)}
 .brand-mark{width:26px;height:26px;border-radius:var(--radius-md);background:var(--brand);display:flex;align-items:center;justify-content:center;box-shadow:none;overflow:hidden;flex-shrink:0;color:#fff}.brand-mark img{display:block;width:100%;height:100%;object-fit:cover;background:var(--brand)}
-.top-act{display:flex;gap:4px;align-items:center;margin-left:auto;flex-shrink:0}
+.top-act{display:flex;gap:4px;align-items:center;margin-left:auto;flex-shrink:0;position:relative;z-index:35;overflow:visible}
 
 /* Segmented navigation */
 .float-nav{position:absolute;left:50%;transform:translateX(-50%);margin:0;display:flex;align-items:center;gap:2px;padding:3px;background:var(--subtle);border:1px solid var(--line);border-radius:var(--radius-lg);flex-shrink:0;z-index:2}
@@ -1828,7 +1828,7 @@ html[data-low-end="true"] .ps-dialog{backdrop-filter:none!important;-webkit-back
 <nav class="bnav" id="bnav">
   <button type="button" data-mod="dashboard"></button>
   <button type="button" data-mod="workspace" class="on"></button>
-  <button type="button" data-mod="settings"></button>
+  <button type="button" data-mod="flows"></button>
 </nav>
 </div>
 <div id="cmd-back" class="cmd-back" role="dialog" aria-modal="true" aria-label="Search" hidden>
@@ -2486,7 +2486,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:5,minor:3,build:'20261228.1646'};
+const APP_VER={significant:6,major:5,minor:5,build:'20261228.1708'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -3587,6 +3587,7 @@ async function openReminderHub(){
     sheet.setAttribute('aria-modal','true');
     sheet.setAttribute('aria-label','Reminders');
   }
+  document.body.classList.add('rh-open');
   const bd=document.getElementById('global-side-bd');
   const blockBgTouch=(e)=>{if(e.target===bd)e.preventDefault()};
   const focusables=()=>[...body.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(el=>!el.disabled&&el.offsetParent!==null);
@@ -4899,6 +4900,7 @@ function closeGlobalSideSheet(){
   const s=document.getElementById('global-side-sheet'),bd=document.getElementById('global-side-bd');
   if(s){s.classList.remove('open','rem-hub-sheet');s.removeAttribute('aria-modal');document.getElementById('global-side-body').innerHTML=''}
   if(bd)bd.hidden=true;
+  document.body.classList.remove('rh-open');
   try{if(typeof window.__remHubFocusRestore==='function')window.__remHubFocusRestore()}catch{}
 }
 function openGlobalSideSheet(title,html){
@@ -6193,18 +6195,32 @@ async function quickCreateNote(opts={}){
   const band=deviceBand();
   // Phone capture path: mark source so dashboard can surface "Captured today"
   const tags=opts.tags||(band==='phone'?'capture':'');
-  const t={id:uid('task'),projectId:pid,title:(opts.title!=null?opts.title:'Untitled note'),author:S.settings.name||'User',isNote:true,richHtml:opts.html||'',comments:[],fields:{status:opts.status||'01. Todo',priority:'',dueDate:opts.due||'',owner:'',tags,category:'Note',source:opts.source||(band==='phone'?'phone-capture':band),modified:now().replace('T',' ').slice(0,16)}};
+  const t={id:uid('task'),projectId:pid,title:(opts.title!=null?opts.title:'Untitled note'),author:S.settings.name||'User',isNote:true,richHtml:(opts.html&&String(opts.html).trim())?opts.html:'<p></p>',comments:[],fields:{status:opts.status||'01. Todo',priority:'',dueDate:opts.due||'',owner:'',tags,category:'Note',source:opts.source||(band==='phone'?'phone-capture':band),modified:now().replace('T',' ').slice(0,16)}};
   await dbPut('tasks',t);
   await refreshWorkspaceData();
   S.module='workspace';
   await touchActiveWork(t.id);
   if(openEditor)await render();
-  // Focus title soon after paint
+  // Focus title (if blank) or note body after paint so user can type immediately
   setTimeout(()=>{
     const title=document.getElementById('dt-title');
-    if(title){title.focus();if(!t.title)title.select?.()}
-    else document.getElementById('dt-ed')?.focus();
-  },80);
+    const tip=S._tipTapNote;
+    if(title && !(t.title||'').trim()){
+      title.focus();
+      try{title.select()}catch(_){}
+      title.addEventListener('keydown',function onTitleEnter(e){
+        if(e.key!=='Enter')return;
+        e.preventDefault();
+        title.removeEventListener('keydown',onTitleEnter);
+        if(tip&&tip.editor)tip.editor.commands.focus('end');
+        else document.querySelector('.note-editor.ProseMirror')?.focus();
+      });
+    }else if(tip&&tip.editor){
+      tip.editor.commands.focus('end');
+    }else{
+      document.querySelector('.note-editor.ProseMirror')?.focus()||document.getElementById('dt-ed')?.focus();
+    }
+  },120);
   toast(band==='phone'?'Captured on phone':'Saved on this device');
   return t;
 }
@@ -13367,7 +13383,8 @@ function initChromeIcons(){
     const d=bnav.querySelector('[data-mod="dashboard"]');if(d)d.innerHTML=`${ico('dash',17)}<span>Home</span>`;
     const w=bnav.querySelector('[data-mod="workspace"]');if(w)w.innerHTML=`${ico('hub',17)}<span>Hubs</span>`;
     const fl=bnav.querySelector('[data-mod="flows"]');if(fl)fl.innerHTML=`${ico('flow',17)}<span>Flows</span>`;
-    const st=bnav.querySelector('[data-mod="settings"]');if(st)st.innerHTML=`${ico('settings',17)}<span>Settings</span>`;
+    /* Settings lives in profile menu; bottom nav is Home / Hubs / Flows */
+
   }
   initM3Tooltips();
 }
@@ -13471,6 +13488,15 @@ function syncChrome(){
         });
         plusMenu.hidden=false;
         setExpanded(true);
+        // Anchor menu in viewport so it is never clipped by topbar overflow/stacking
+        try{
+          const r=plusMain.getBoundingClientRect();
+          plusMenu.style.position='fixed';
+          plusMenu.style.top=Math.min(window.innerHeight-8, r.bottom+6)+'px';
+          plusMenu.style.right=Math.max(8, window.innerWidth-r.right)+'px';
+          plusMenu.style.left='auto';
+          plusMenu.style.zIndex='320';
+        }catch(_){}
         if(focusFirst)plusMenu.querySelector('[role="menuitem"]')?.focus();
       };
       plusMain.onclick=e=>{
@@ -13496,7 +13522,12 @@ function syncChrome(){
         else if(e.key==='End'){e.preventDefault();items[items.length-1].focus()}
         else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closePlusMenu();plusMain.focus()}
       });
-      document.addEventListener('click',()=>{if(!plusMenu.hidden)closePlusMenu()});
+      document.addEventListener('click',(ev)=>{
+        if(plusMenu.hidden)return;
+        const t=ev.target;
+        if(t && (plusMenu.contains(t) || plusMain.contains(t) || (t.closest && t.closest('#pc-global-plus'))))return;
+        closePlusMenu();
+      });
       document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!plusMenu.hidden){closePlusMenu();plusMain.focus()}});
     }
   }
