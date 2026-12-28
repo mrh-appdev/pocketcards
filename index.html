@@ -3154,7 +3154,7 @@ function hubRowHtml(it,opts={}){
     ?'<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>'
     :'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
   const proj=t.projectId?(S.projects||[]).find(x=>x.id===t.projectId):null;
-  const isOdRow=!!it.overdue;
+  const isOdRow=Boolean(due)&&due<todayStr;
   const isWait=!isFlow&&isWaitingOrDelegated(t);
   const waitInfo=isWait?waitingMetaInfo(t):{isWaiting:false};
   const metaBits=[];
@@ -3173,9 +3173,9 @@ function hubRowHtml(it,opts={}){
   const openAttr=isFlow?`data-hub-flow="${esc(it.node?.projectId||'')}|${esc(it.node?.diagramId||'')}|${esc(t.id)}"`:`data-hub-open="${esc(t.id)}"`;
   const odPill=isOdRow?`<span class="rh-od-pill" aria-label="Overdue">Overdue</span>`:'';
   const delPill=waitInfo.isWaiting?`<span class="rh-del-pill" aria-label="Delegated">Delegated</span>`:'';
-  const resumeBtn=(!isFlow&&waitInfo.isWaiting)?`<button type="button" class="rh-resume-btn" data-hub-resume="${esc(t.id)}" title="Resume (In progress)" aria-label="Resume ${esc(t.title||'task')} to In progress">Resume</button>`:'';
-  const focusBtn=`<button type="button" class="focus-ico-btn rem-hub-focus ${t.focus?'on':''}" ${isFlow?`data-hub-flow-focus="${esc(t.id)}"`:`data-hub-focus="${esc(t.id)}"`} title="${t.focus?'Remove from Focus':'Add to Focus'}" aria-label="Focus ${esc(t.title||'task')}" aria-pressed="${t.focus?'true':'false'}">${bookmarkSvg}</button>`;
-  const moreBtn=isFlow?'':`<button type="button" class="pc-btn pc-btn--ghost pc-icon-btn rh-more-btn" data-hub-more="${esc(t.id)}" title="Triage options" aria-label="Triage options for ${esc(t.title||'task')}" aria-haspopup="dialog">${ico('more',16)}</button>`;
+  const resumeBtn=(!isFlow&&waitInfo.isWaiting)?`<button type="button" class="card-act-seg rh-resume-btn" data-hub-resume="${esc(t.id)}" title="Resume (In progress)" aria-label="Resume ${esc(t.title||'task')} to In progress">Resume</button>`:'';
+  const focusBtn=`<button type="button" class="card-act-seg focus-ico-btn rem-hub-focus ${t.focus?'on':''}" ${isFlow?`data-hub-flow-focus="${esc(t.id)}"`:`data-hub-focus="${esc(t.id)}"`} title="${t.focus?'Remove from Focus':'Add to Focus'}" aria-label="Focus ${esc(t.title||'task')}" aria-pressed="${t.focus?'true':'false'}">${bookmarkSvg}</button>`;
+  const moreBtn=isFlow?'':`<button type="button" class="card-act-seg rh-more-btn" data-hub-more="${esc(t.id)}" title="Triage options" aria-label="Triage options for ${esc(t.title||'task')}" aria-haspopup="dialog">${ico('more',16)}</button>`;
   const tileHtml=isFlow
     ?`<span class="fg-tile" style="--fg-bg:${cat.bg};--fg-ink:${cat.fg}" aria-hidden="true">${cat.svg}<span class="fg-tile-idx">${idxStr}</span></span>`
     :`<button type="button" class="fg-tile" data-hub-done="${esc(t.id)}" style="--fg-bg:${cat.bg};--fg-ink:${cat.fg}" title="Complete" aria-label="Complete ${esc(t.title||'task')}">${cat.svg}<span class="fg-tile-idx">${idxStr}</span></button>`;
@@ -3186,18 +3186,20 @@ function hubRowHtml(it,opts={}){
     <button type="button" class="pc-btn pc-btn--destructive pc-btn--sm" data-hub-cancel="${esc(t.id)}" style="min-height:26px;padding:0 8px;font-size:11px">Cancel</button>
   </div>`:'';
   const rowAria=`Open ${t.title||'Untitled'}${isOdRow?' (Overdue)':''}${waitInfo.isWaiting?' · '+waitInfo.label:''}`;
-  const cardCls=`pc-list-row rem-hub-row${isOdRow?' rem-hub-row--overdue':''}${waitInfo.isWaiting?' is-waiting':''}${isOdRow&&waitInfo.isWaiting?' rem-hub-row--del-od':''}`;
+  const cardCls=`pc-list-row rem-hub-row${isOdRow?' rem-hub-row--overdue is-overdue':''}${waitInfo.isWaiting?' is-waiting':''}${isOdRow&&waitInfo.isWaiting?' rem-hub-row--del-od':''}`;
   return `<div class="${cardCls}" data-hub-id="${esc(t.id)}">
     <div class="rem-hub-row-top">
       ${tileHtml}
       <div class="rem-hub-main c-main" ${openAttr} ${isFlow?'':`data-jump="${esc(t.id)}"`} tabindex="0" role="button" aria-label="${esc(rowAria)}" ${waitInfo.isWaiting?`title="${esc(waitInfo.label)}"`:''}>
-        <div class="rem-hub-title"><span class="rem-hub-title-txt c-title">${esc(t.title||'Untitled')}</span>${odPill}${delPill}</div>
-        <div class="rem-hub-meta">${esc(metaBits.join(' · '))}</div>
-      </div>
-      <div class="rem-hub-actions">
-        ${resumeBtn}
-        ${focusBtn}
-        ${moreBtn}
+        <div class="c-main-open">
+          <div class="rem-hub-title"><span class="rem-hub-title-txt c-title">${esc(t.title||'Untitled')}</span>${odPill}${delPill}</div>
+        </div>
+        <div class="c-footer">
+          <div class="rem-hub-meta">${esc(metaBits.join(' · '))}</div>
+          <div class="card-act-group rem-hub-actions" role="group" aria-label="Task actions">
+            ${resumeBtn}${focusBtn}${moreBtn}
+          </div>
+        </div>
       </div>
     </div>
     ${escPrompt}
@@ -3502,7 +3504,7 @@ async function openReminderHub(){
   const addDue=window.__rhAddDue||'today';
   const triageQueue=summary.triageQueue;
   let html=`<div class="rem-hub">
-    <div class="rem-hub-tabs" role="tablist" aria-label="Reminder Hub views">
+    <div class="rem-hub-tabs seg-tabs" role="tablist" aria-label="Reminder Hub views">
       ${tabs.map(([k,lbl])=>`<button type="button" role="tab" class="rem-hub-tab" data-rh-tab="${k}" aria-label="${esc(lbl)}" aria-selected="${rhTab===k?'true':'false'}" tabindex="${rhTab===k?'0':'-1'}">${esc(lbl)}</button>`).join('')}
     </div>
     <div class="rem-hub-add-wrap" id="rh-add-wrap">
@@ -3527,7 +3529,7 @@ async function openReminderHub(){
     items.forEach(it=>{
       const d=(it.task?.fields?.dueDate||it.task?.followUpAt||'').slice(0,10);
       if(!d)nodue.push(it);
-      else if(d<td||it.overdue)od.push(it);
+      else if(Boolean(d)&&d<td)od.push(it);
       else if(d===td)tod.push(it);
       else if(d===tm)tom.push(it);
       else up.push(it);
@@ -3562,16 +3564,16 @@ async function openReminderHub(){
     html+=`<div role="tabpanel" id="rh-panel-all">${allSecs||emptyHtml}</div>`;
   }
   html+=`</div>
-    <div class="rem-hub-footer">
-      <button type="button" class="pc-btn pc-btn--primary rh-triage-primary" id="rh-triage-btn" ${triageQueue.length?'':'disabled'}>Triage Next${triageQueue.length?` (${triageQueue.length})`:''}</button>
-    </div>
   </div>`;
 
   const wasOpen=document.getElementById('global-side-sheet')?.classList.contains('open');
   const prevFocus=wasOpen?null:document.activeElement;
-  const headerHtml=`<span>Reminders</span><span class="rh-badge ${summary.overdue?'':'is-zero'}" id="rh-count-pill" aria-label="${summary.overdue} overdue">${summary.overdue} overdue</span>`;
+  const refreshSvg='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>';
+  const headerHtml=`<span>Reminders</span><span class="rh-badge ${summary.overdue?'':'is-zero'}" id="rh-count-pill" aria-label="${summary.overdue} overdue">${summary.overdue} overdue</span><button type="button" class="pc-btn pc-btn--ghost pc-icon-btn rh-refresh-btn" id="rh-refresh-btn" title="Refresh reminders" aria-label="Refresh reminders">${refreshSvg}</button>`;
   const body=openGlobalSideSheet(headerHtml,html);
   if(!body)return;
+  const rhRefBtn=document.getElementById('rh-refresh-btn');
+  if(rhRefBtn)rhRefBtn.onclick=()=>hubApi.refreshQueue(rhRefBtn);
   const sheet=document.getElementById('global-side-sheet');
   if(sheet){
     sheet.classList.add('rem-hub-sheet');
@@ -3708,13 +3710,13 @@ async function openReminderHub(){
     };
   });
   body.querySelectorAll('[data-hub-open]').forEach(el=>{
-    el.onclick=()=>openTaskDetail(el.dataset.hubOpen);
-    el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openTaskDetail(el.dataset.hubOpen)}};
+    el.onclick=e=>{if(e.target.closest('button,.card-act-group'))return;openTaskDetail(el.dataset.hubOpen)};
+    el.onkeydown=e=>{if(e.target.closest('button,.card-act-group'))return;if(e.key==='Enter'||e.key===' '){e.preventDefault();openTaskDetail(el.dataset.hubOpen)}};
   });
   body.querySelectorAll('[data-hub-flow]').forEach(el=>{
     const goFlow=()=>{const [pid,did,nid]=String(el.dataset.hubFlow||'').split('|');closeGlobalSideSheet();jumpToFlowNode(pid,did,nid)};
-    el.onclick=goFlow;
-    el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goFlow()}};
+    el.onclick=e=>{if(e.target.closest('button,.card-act-group'))return;goFlow()};
+    el.onkeydown=e=>{if(e.target.closest('button,.card-act-group'))return;if(e.key==='Enter'||e.key===' '){e.preventDefault();goFlow()}};
   });
   body.querySelectorAll('[data-hub-flow-focus]').forEach(b=>b.onclick=async e=>{
     e.stopPropagation();
@@ -6335,9 +6337,10 @@ async function renderWorkspace(){
   const filterIco='<svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>';
   const splitRightPct=Math.min(75,Math.max(20,Math.round((S.splitRatio||0.5)*1000)/10));
   root.innerHTML=`<div class="sl-shell ${splitActive?'is-split':''}">
-    <div class="sl-side-backdrop ${S.drawerOpen?'show':''}" id="sl-side-bd"></div>
+    <div class="sl-side-backdrop pc-sidebar-bd ${S.drawerOpen?'show':''}" id="sl-side-bd"></div>
     <aside class="sl-side ${S.railPinned?'pinned':''} ${S.drawerOpen?'open':''}">
       <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="sl-side-close" title="Close drawer" aria-label="Close drawer" style="display:none;align-self:flex-end;margin-bottom:4px">${ico('x',16)}</button>
+      <div class="nav-sec-lbl sl-rail-hide">Workspace</div>
       <div class="m3-split" id="sl-all-split" style="width:100%;margin-bottom:4px">
         <button type="button" class="m3-split-main ${S.wsView==='all'?'on':''}" data-wsv="all" title="All Actions">${ico('checkSq',15)}<span class="sl-nav-txt">All Actions</span><span class="cnt sl-rail-hide" style="margin-left:auto">${openCount}</span></button>
         <span class="m3-split-sep"></span>
@@ -6348,11 +6351,11 @@ async function renderWorkspace(){
       <div class="sl-nav-item ${S.wsView==='overdue'?'on':''}" data-wsv="overdue" title="Overdue" role="button" tabindex="0">${ico('clock',15)}<span class="sl-nav-txt">Overdue</span><span class="cnt ${overCount?'hot':''}">${overCount}</span></div>
       <div class="sl-nav-item ${S.wsView==='flows'?'on':''}" data-wsv="flows" title="From Flows" role="button" tabindex="0">${ico('flow',15)}<span class="sl-nav-txt">From Flows</span><span class="cnt">${flowCount}</span></div>
       <div class="sl-nav-item ${S.wsView==='memos'?'on':''}" data-wsv="memos" title="Notes" role="button" tabindex="0">${ico('note',15)}<span class="sl-nav-txt">Notes</span><span class="cnt">${memoCount}</span></div>
-      <button type="button" class="sl-switch-btn" id="sl-switch-proj" title="Switch Project (Ctrl/Cmd+Shift+P)" aria-label="Switch Project">${ico('folder',15)}<span class="sl-nav-txt">Switch Project</span><span class="sl-switch-code">${esc(curProjLabel)}</span></button>
-      <div class="m3-split sl-rail-hide" id="sl-my-projs-split" style="width:100%;margin-bottom:4px">
-        <button type="button" class="m3-split-main ${S.wsProj==='projects'?'on':''}" id="sl-my-projs" data-wsp="projects" title="Show all project notes (excluding unassigned)">${ico('layers',15)}<span class="sl-nav-txt">My Projects</span><span class="cnt" style="margin-left:auto">${S.allTasks.filter(t=>t.projectId&&!isTaskDone(t)).length}</span></button>
-        <span class="m3-split-sep"></span>
-        <button type="button" class="m3-split-more" id="sl-pm-open" title="Open Project Manager" aria-label="Open Project Manager" style="padding:6px 10px">${ico('settings',14)}</button>
+      <div class="nav-sec-lbl sl-rail-hide">Projects</div>
+      <div class="nav-proj-group" role="group" aria-label="Project controls">
+        <button type="button" class="nav-proj-seg ${S.wsProj==='projects'?'on':''}" id="sl-my-projs" data-wsp="projects" title="Show all project notes (excluding unassigned)" aria-label="Project Notes">Notes</button>
+        <button type="button" class="nav-proj-seg" id="sl-switch-proj" title="Switch Project (Ctrl/Cmd+Shift+P)" aria-label="Switch Projects">Switch</button>
+        <button type="button" class="nav-proj-seg" id="sl-pm-open" title="Open Project Manager" aria-label="All Projects">All <span class="nav-proj-cnt">${(S.projects||[]).length}</span></button>
       </div>
       <div class="sl-sec sl-rail-hide" id="sl-tags-toggle" style="cursor:pointer" title="Collapse/Expand Tags"><span style="display:inline-flex;align-items:center;gap:5px">${S.tagsCollapsed?'▸':'▾'} ${ico('tag',13)} Tags</span></div>
       ${S.tagsCollapsed?'':(topTags.length?`<div class="tag-cloud sl-rail-hide">${topTags.map(([tg,cnt])=>{const sz=Math.min(14,11+Math.floor(cnt/2));return`<button type="button" class="tag-cloud-item ${S.wsTag===tg?'on':''}" data-ws-tag="${esc(tg)}" style="font-size:${sz}px" title="#${esc(tg)} (${cnt})">#${esc(tg)}</button>`}).join('')}</div>`:'<div class="sc-empty sl-rail-hide" style="padding:4px 10px;font-size:11px;color:var(--text3)">No tags yet</div>')}
@@ -10305,6 +10308,7 @@ function renderCommentsCol(){
 async function renderCommentsHub(){
   if(!S.commentsOpen){closeGlobalSideSheet();return}
   const filter=S.commentsFilter||'all';
+  const archFilter=S.commentsArchFilter||'active';
   const q=(S.commentsQuery||'').trim().toLowerCase();
   const editCid=S.commentsEditCid||null;
 
@@ -10316,20 +10320,23 @@ async function renderCommentsHub(){
   const items=[];
   for(const t of (S.allTasks||[])){
     for(const c of (t.comments||[])){
-      items.push({source:'note',task:t,projectId:t.projectId,title:t.title||'Untitled Note',quote:c.quote||'',cmt:c});
+      items.push({source:'note',task:t,projectId:t.projectId,title:t.title||'Untitled Note',quote:c.quote||'',cmt:c,archived:!!c.archived});
     }
   }
   for(const n of allNodes){
     for(const c of (n.comments||[])){
       const dg=diagMap.get(n.diagramId);
-      items.push({source:'flow',node:n,diagram:dg,projectId:n.projectId,title:(dg?.title||'Flow')+' · '+(n.label||n.kind||'Element').split('\n')[0],quote:(n.kind||'step').toUpperCase()+': '+(n.label||'').split('\n')[0],cmt:c});
+      items.push({source:'flow',node:n,diagram:dg,projectId:n.projectId,title:(dg?.title||'Flow')+' · '+(n.label||n.kind||'Element').split('\n')[0],quote:(n.kind||'step').toUpperCase()+': '+(n.label||'').split('\n')[0],cmt:c,archived:!!c.archived});
     }
   }
   items.sort((a,b)=>String(b.cmt.createdAt||'').localeCompare(String(a.cmt.createdAt||'')));
 
-  const noteCnt=items.filter(x=>x.source==='note').length;
-  const flowCnt=items.filter(x=>x.source==='flow').length;
-  const filtered=items.filter(it=>{
+  const activeCnt=items.filter(x=>!x.archived).length;
+  const archivedCnt=items.filter(x=>x.archived).length;
+  const statusItems=items.filter(x=>archFilter==='archived'?x.archived:!x.archived);
+  const noteCnt=statusItems.filter(x=>x.source==='note').length;
+  const flowCnt=statusItems.filter(x=>x.source==='flow').length;
+  const filtered=statusItems.filter(it=>{
     if(filter==='notes'&&it.source!=='notes'&&it.source!=='note')return false;
     if(filter==='flows'&&it.source!=='flow')return false;
     if(q){
@@ -10344,11 +10351,15 @@ async function renderCommentsHub(){
   const canAddTarget=activeNode?`Add comment to element "${(activeNode.label||activeNode.kind).split('\n')[0]}"`:(activeNote?`Add comment to "${activeNote.title||'Note'}"`:'');
 
   const editRepKey=S.commentsEditRepKey||null;
-  const body=openGlobalSideSheet(`${ico('comment',16)}<span>Comment Hub</span><span class="pill pill-b">${items.length}</span>`,`
+  const body=openGlobalSideSheet(`${ico('comment',16)}<span>Comment Hub</span><span class="pill pill-b">${activeCnt}</span>`,`
     <div style="display:grid;gap:10px">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-        <div class="ch-toggle" role="group" aria-label="Filter comments">
-          <button type="button" data-ch-f="all" class="${filter==='all'?'on':''}">All (${items.length})</button>
+        <div class="ch-toggle seg-tabs" role="tablist" aria-label="Comment status">
+          <button type="button" role="tab" data-ch-arch="active" aria-selected="${archFilter==='active'?'true':'false'}" class="${archFilter==='active'?'on':''}">Active (${activeCnt})</button>
+          <button type="button" role="tab" data-ch-arch="archived" aria-selected="${archFilter==='archived'?'true':'false'}" class="${archFilter==='archived'?'on':''}">Archived (${archivedCnt})</button>
+        </div>
+        <div class="ch-toggle seg-tabs" role="group" aria-label="Filter comments">
+          <button type="button" data-ch-f="all" class="${filter==='all'?'on':''}">All (${statusItems.length})</button>
           <button type="button" data-ch-f="notes" class="${filter==='notes'?'on':''}">Notes (${noteCnt})</button>
           <button type="button" data-ch-f="flows" class="${filter==='flows'?'on':''}">Flows (${flowCnt})</button>
         </div>
@@ -10363,11 +10374,12 @@ async function renderCommentsHub(){
       </div>`:''}
       ${filtered.length?filtered.map(it=>{
         const c=it.cmt,pj=projMap.get(it.projectId),isEd=editCid===c.id;
-        return`<div class="ch-card" data-ch-jump="${esc(c.id)}" data-ch-src="${it.source}">
+        return`<div class="ch-card ${it.archived?'is-archived':''}" data-ch-jump="${esc(c.id)}" data-ch-src="${it.source}">
           <div class="ch-label" style="margin-bottom:6px">
             <span style="display:inline-flex;align-items:center;gap:5px;min-width:0;overflow:hidden">
               <span class="pill ${it.source==='note'?'pill-b':'pill-p'}">${it.source==='note'?'Note':'Flow'}</span>
               ${pj?`<span class="pill pill-n">${esc(pj.code)}</span>`:''}
+              ${it.archived?'<span class="pill pill-n">Archived</span>':''}
               <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text2)">${esc(it.title)}</span>
             </span>
           </div>
@@ -10382,6 +10394,7 @@ async function renderCommentsHub(){
           <div class="ch-label">
             <span style="font-weight:500">${esc(c.author||'User')} · ${esc(c.createdAt||'')}</span>
             <span style="display:inline-flex;gap:2px">
+              <button type="button" class="btn btn-g btn-sm" data-ch-archive="${esc(c.id)}" style="min-height:22px;padding:0 7px;font-size:11px">${it.archived?'Restore':'Archive'}</button>
               <button type="button" class="btn btn-g btn-sm" data-ch-edit="${esc(c.id)}" style="min-height:22px;padding:0 7px;font-size:11px">Edit</button>
               <button type="button" class="btn btn-g btn-sm" data-ch-del="${esc(c.id)}" style="min-height:22px;padding:0 7px;font-size:11px;color:var(--red)">Delete</button>
             </span>
@@ -10407,11 +10420,12 @@ async function renderCommentsHub(){
             <button type="button" class="btn btn-s btn-sm" data-ch-repsend="${esc(c.id)}">Reply</button>
           </div>
         </div>`;
-      }).join(''):`<div style="text-align:center;padding:28px 12px;color:var(--text3);font-size:12.5px">No comments found.<br/>Select text in a Note or select a Flow element to add comments.</div>`}
+      }).join(''):`<div style="text-align:center;padding:28px 12px;color:var(--text3);font-size:12.5px">${archFilter==='archived'?'No archived comments.':'No active comments found.<br/>Select text in a Note or select a Flow element to add comments.'}</div>`}
     </div>`);
   if(!body)return;
   document.getElementById('global-side-close')?.addEventListener('click',()=>{S.commentsOpen=false;syncChrome()},{once:true});
   document.getElementById('global-side-bd')?.addEventListener('click',()=>{S.commentsOpen=false;syncChrome()},{once:true});
+  body.querySelectorAll('[data-ch-arch]').forEach(b=>b.onclick=()=>{S.commentsArchFilter=b.dataset.chArch;renderCommentsHub()});
   body.querySelectorAll('[data-ch-f]').forEach(b=>b.onclick=()=>{S.commentsFilter=b.dataset.chF;renderCommentsHub()});
   const sIn=body.querySelector('#ch-search');
   if(sIn)sIn.oninput=()=>{S.commentsQuery=sIn.value;renderCommentsHub()};
@@ -10420,15 +10434,28 @@ async function renderCommentsHub(){
     const txt=body.querySelector('#ch-quick-in')?.value.trim();if(!txt){toast('Enter a comment');return}
     if(activeNode){
       activeNode.comments=activeNode.comments||[];
-      activeNode.comments.push({id:uid('fcmt'),text:txt,author:S.settings.name||'User',createdAt:now().slice(0,16).replace('T',' '),replies:[]});
+      activeNode.comments.push({id:uid('fcmt'),text:txt,author:S.settings.name||'User',createdAt:now().slice(0,16).replace('T',' '),archived:false,replies:[]});
       await dbPut('nodes',activeNode);await refreshFlow();
       if(S.selected===activeNode.id)openNodeDrawer(activeNode);
     }else if(activeNote){
       activeNote.comments=activeNote.comments||[];
-      activeNote.comments.push({id:uid('cmt'),quote:'(Note)',text:txt,author:S.settings.name||'User',createdAt:now().slice(0,16).replace('T',' '),replies:[]});
+      activeNote.comments.push({id:uid('cmt'),quote:'(Note)',text:txt,author:S.settings.name||'User',createdAt:now().slice(0,16).replace('T',' '),archived:false,replies:[]});
       await dbPut('tasks',activeNote);await refreshWorkspaceData();
     }
     toast('Comment added');renderCommentsHub();
+    if(S.module==='dashboard')renderDashboard();
+  });
+
+  body.querySelectorAll('[data-ch-archive]').forEach(b=>b.onclick=async e=>{
+    e.stopPropagation();
+    const cid=b.dataset.chArchive,it=items.find(x=>x.cmt.id===cid);if(!it)return;
+    it.cmt.archived=!it.cmt.archived;
+    it.cmt.updatedAt=now().slice(0,16).replace('T',' ');
+    if(it.source==='note'){await dbPut('tasks',it.task);await refreshWorkspaceData()}
+    else{await dbPut('nodes',it.node);await refreshFlow()}
+    toast(it.cmt.archived?'Comment archived':'Comment restored');
+    renderCommentsHub();
+    if(S.module==='dashboard')renderDashboard();
   });
 
   body.querySelectorAll('[data-ch-edit]').forEach(b=>b.onclick=e=>{e.stopPropagation();S.commentsEditCid=b.dataset.chEdit;renderCommentsHub()});
@@ -10442,6 +10469,7 @@ async function renderCommentsHub(){
     if(it.source==='note'){await dbPut('tasks',it.task);await refreshWorkspaceData()}
     else{await dbPut('nodes',it.node);await refreshFlow()}
     S.commentsEditCid=null;toast('Comment updated');renderCommentsHub();
+    if(S.module==='dashboard')renderDashboard();
   });
 
   body.querySelectorAll('[data-ch-del]').forEach(b=>b.onclick=async e=>{
@@ -10458,6 +10486,7 @@ async function renderCommentsHub(){
       if(S.selected===it.node.id)openNodeDrawer(it.node);
     }
     toast('Comment deleted');renderCommentsHub();
+    if(S.module==='dashboard')renderDashboard();
   });
 
   const sendRep=async cid=>{
@@ -13712,6 +13741,7 @@ function openQuickCapturePopup(defaultDate){
 async function renderDashboard(){
   const root=document.getElementById('pane-dashboard');
   if(!root)return;
+  const _dashGen=(renderDashboard._gen=(renderDashboard._gen||0)+1);
   try{ /* dash-guard */
   const prevMain=root.querySelector('.dash-main');
   if(prevMain && S.dashScrollTo==null){
@@ -13892,6 +13922,28 @@ async function renderDashboard(){
     ['wait',`Waiting`],
     ['all',`All`]
   ];
+  const queueCount=qTab==='today'?todayItems.length:(qTab==='date'?dateItems.length:(qTab==='focus'?focusItems.length:(qTab==='wait'?waitItems.length:summary.total)));
+  const refreshSvg='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>';
+
+  // Collect recent non-archived comments for PC-only 3rd column
+  const recentComments=[];
+  const projMapDash=new Map((projects||[]).map(p=>[p.id,p]));
+  for(const t of (tasks||[])){
+    for(const c of (t.comments||[])){
+      if(c&&!c.archived)recentComments.push({source:'note',task:t,projectId:t.projectId,title:t.title||'Untitled Note',cmt:c});
+    }
+  }
+  try{
+    const dashNodes=await dbAll('nodes');
+    for(const n of (dashNodes||[])){
+      for(const c of (n.comments||[])){
+        if(c&&!c.archived)recentComments.push({source:'flow',node:n,projectId:n.projectId,title:(n.label||n.kind||'Flow Step').split('\n')[0],cmt:c});
+      }
+    }
+  }catch{}
+  recentComments.sort((a,b)=>String(b.cmt.createdAt||'').localeCompare(String(a.cmt.createdAt||'')));
+  const recentCmtSlice=recentComments.slice(0,6);
+  if(_dashGen!==renderDashboard._gen)return;
 
   root.innerHTML=`<div class="dash-shell v95-shell">
     <div class="dash-main dash-v2 v95-dash-main">
@@ -13899,7 +13951,10 @@ async function renderDashboard(){
         <div class="v95-top-title-wrap">
           <h1 class="v95-top-title">PocketCards Dashboard</h1>
         </div>
-        <button type="button" class="pc-btn pc-btn--primary v95-triage-cta" id="dash-next-triage">Triage Next${summary.triageQueue.length?` (${summary.triageQueue.length})`:''}</button>
+        <div class="v95-topbar-acts">
+          <button type="button" class="pc-btn pc-btn--secondary v95-pc-map-btn" id="v95-pc-map-btn">Project Map</button>
+          <button type="button" class="pc-btn pc-btn--primary v95-pc-hub-btn" id="v95-pc-hub-btn">Reminders Hub${summary.badgeDue?` (${summary.badgeDue})`:''}</button>
+        </div>
       </header>
 
       ${nextHtml}
@@ -13928,11 +13983,11 @@ async function renderDashboard(){
               <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="v95-cal-next" aria-label="Next">›</button>
             </div>
             <div class="v95-cal-ctrls">
-              <div class="seg-sw v95-seg" role="group" aria-label="Calendar view">
+              <div class="seg-sw v95-seg seg-tabs" role="group" aria-label="Calendar view">
                 <button type="button" data-cal-mode="week" class="${calMode==='week'?'on':''}">Week</button>
                 <button type="button" data-cal-mode="month" class="${calMode==='month'?'on':''}">Month</button>
               </div>
-              <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="v95-cal-today">Today</button>
+              <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm v95-ghost-btn" id="v95-cal-today">Today</button>
             </div>
           </div>
           <div class="v95-cal-dow">${DOW.map(w=>`<span>${w}</span>`).join('')}</div>
@@ -13942,15 +13997,28 @@ async function renderDashboard(){
             <span><i class="v95-mk mk-td"></i>Today / Focus</span>
             <span><i class="v95-mk mk-del"></i>Delegated</span>
           </div>
+          <div class="v95-cal-footer">
+            <span class="v95-cal-sel-lbl">Selected: <strong>${esc(sel)}</strong></span>
+            <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm v95-cal-open-hub" id="v95-cal-open-hub">Open Hub →</button>
+          </div>
         </section>
 
         <section class="v95-panel v95-queue-panel" id="dash-sec-queue" aria-label="Unified Queue">
-          <div class="v95-panel-hd v95-q-hd">
-            <div class="v95-q-tabs" role="tablist" aria-label="Queue filter">
-              ${queueTabs.map(([k,lbl])=>`<button type="button" role="tab" class="v95-q-tab" data-q-tab="${k}" aria-selected="${qTab===k?'true':'false'}">${lbl}</button>`).join('')}
+          <div class="v95-panel-hd v95-q-hd queue-hd">
+            <div class="queue-hd-row1">
+              <div class="queue-hd-title-grp">
+                <strong class="queue-hd-title">Queue</strong>
+                <span class="pill pill-n queue-cnt-pill">${queueCount}</span>
+                <span class="rh-badge ${overdueN?'':'is-zero'}">${overdueN} overdue</span>
+              </div>
+              <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn queue-refresh-btn" id="queue-refresh-btn" title="Refresh queue" aria-label="Refresh queue">${refreshSvg}</button>
             </div>
-            ${qTab==='date'?`<span class="v95-date-chip">${esc(sel)}</span>`:''}
-            <span class="rh-badge ${overdueN?'':'is-zero'}">${overdueN} overdue</span>
+            <div class="queue-hd-row2">
+              <div class="v95-q-tabs seg-tabs" role="tablist" aria-label="Queue filter">
+                ${queueTabs.map(([k,lbl])=>`<button type="button" role="tab" class="v95-q-tab" data-q-tab="${k}" aria-selected="${qTab===k?'true':'false'}">${lbl}</button>`).join('')}
+              </div>
+              ${qTab==='date'?`<span class="v95-date-chip">${esc(sel)}</span>`:''}
+            </div>
           </div>
           <div class="v95-q-add">
             <input type="text" id="v95-q-add-inp" placeholder="Add to ${addTargetDate===todayYmd?'Today':addTargetDate} (@owner #proj ~3d)…" aria-label="Add task to queue"/>
@@ -13958,6 +14026,33 @@ async function renderDashboard(){
           </div>
           <div class="v95-q-body" id="v95-q-body">
             ${renderQueueBody()}
+          </div>
+        </section>
+
+        <section class="v95-panel v95-comments-panel" id="dash-sec-comments" aria-label="Recent Comments">
+          <div class="v95-panel-hd">
+            <div class="queue-hd-title-grp">
+              <strong class="queue-hd-title">Recent Comments</strong>
+              <span class="pill pill-n queue-cnt-pill">${recentComments.length}</span>
+            </div>
+            <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm v95-cal-open-hub" id="v95-cmt-open-hub">Open Hub →</button>
+          </div>
+          <div class="v95-cmt-list">
+            ${recentCmtSlice.length?recentCmtSlice.map(it=>{
+              const pj=projMapDash.get(it.projectId);
+              return `<div class="v95-cmt-item" data-dash-cmt-open="${esc(it.cmt.id)}">
+                <div class="v95-cmt-top">
+                  <span class="pill ${it.source==='note'?'pill-b':'pill-p'}">${it.source==='note'?'Note':'Flow'}</span>
+                  ${pj?`<span class="pill pill-n">${esc(pj.code)}</span>`:''}
+                  <span class="v95-cmt-src">${esc(it.title)}</span>
+                </div>
+                <div class="v95-cmt-txt">${esc(it.cmt.text||'')}</div>
+                <div class="v95-cmt-foot">
+                  <span>${esc(it.cmt.author||'User')} · ${esc(it.cmt.createdAt||'')}</span>
+                  <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" data-dash-cmt-arch="${esc(it.cmt.id)}" style="min-height:24px;padding:0 7px;font-size:11px">Archive</button>
+                </div>
+              </div>`;
+            }).join(''):`<div class="v95-q-empty">No active comments yet.</div>`}
           </div>
         </section>
       </div>
@@ -13977,6 +14072,53 @@ async function renderDashboard(){
     await saveUI();await render();
   };
 
+  hubApi.startTimelineClock(()=>{
+    if(S.module==='dashboard')renderDashboard();
+    if(document.getElementById('global-side-sheet')?.classList.contains('open'))openReminderHub();
+  });
+
+  root.querySelector('#v95-pc-map-btn')?.addEventListener('click',()=>{
+    saveDashReturn();
+    openProjectMap();
+  });
+  root.querySelector('#v95-pc-hub-btn')?.addEventListener('click',()=>{
+    saveDashReturn();
+    openReminderHub();
+  });
+  root.querySelector('#v95-cal-open-hub')?.addEventListener('click',()=>{
+    saveDashReturn();
+    openReminderHub();
+  });
+  root.querySelector('#v95-cmt-open-hub')?.addEventListener('click',()=>{
+    saveDashReturn();
+    S.commentsOpen=true;
+    syncChrome();
+    renderCommentsHub();
+  });
+  root.querySelectorAll('[data-dash-cmt-arch]').forEach(b=>b.addEventListener('click',async e=>{
+    e.stopPropagation();
+    const cid=b.dataset.dashCmtArch;
+    const it=recentComments.find(x=>x.cmt.id===cid);
+    if(!it)return;
+    it.cmt.archived=true;
+    it.cmt.updatedAt=now().slice(0,16).replace('T',' ');
+    if(it.source==='note'){await dbPut('tasks',it.task);await refreshWorkspaceData()}
+    else{await dbPut('nodes',it.node);await refreshFlow()}
+    toast('Comment archived');
+    hubApi.scheduleRender(renderDashboard);
+  }));
+  root.querySelectorAll('[data-dash-cmt-open]').forEach(el=>el.addEventListener('click',async e=>{
+    if(e.target.closest('button'))return;
+    const cid=el.dataset.dashCmtOpen;
+    const it=recentComments.find(x=>x.cmt.id===cid);
+    if(!it)return;
+    saveDashReturn();
+    if(it.source==='note'&&it.task)await jumpToAction(it.task);
+    else if(it.source==='flow'&&it.node)await jumpToFlowNode(it.node.projectId,it.node.diagramId,it.node.id);
+  }));
+  const qRefBtn=root.querySelector('#queue-refresh-btn');
+  qRefBtn?.addEventListener('click',()=>hubApi.refreshQueue(qRefBtn));
+
   root.querySelector('#dash-next-open')?.addEventListener('click',async e=>{
     const fl=e.currentTarget.dataset.nextFlow;
     if(fl){
@@ -13993,14 +14135,6 @@ async function renderDashboard(){
     S.module='workspace';S.wsView='all';await saveUI();render();
   });
   root.querySelector('#dash-cap-now')?.addEventListener('click',()=>openQuickCapturePopup(addTargetDate));
-  root.querySelector('#dash-next-triage')?.addEventListener('click',()=>{
-    if(summary.triageQueue.length){
-      openHubTriageDock(summary.triageQueue[0].task.id,{queue:summary.triageQueue,queueIdx:0});
-    }else{
-      saveDashReturn();
-      setRemHubTab('all');openReminderHub();
-    }
-  });
 
   // KPI strip: Overdue -> all, Today -> today + reset selectedDate, Waiting -> wait
   root.querySelectorAll('[data-signal]').forEach(b=>{
@@ -14009,19 +14143,19 @@ async function renderDashboard(){
       if(sig==='overdue'){S.dashQueueTab='all'}
       else if(sig==='today'){S.dashDate=todayYmd;S.dashQueueTab='today'}
       else if(sig==='waiting'){S.dashQueueTab='wait'}
-      renderDashboard();
+      hubApi.scheduleRender(renderDashboard);
     });
   });
 
   // Calendar controls
   root.querySelectorAll('[data-cal-mode]').forEach(b=>b.onclick=()=>{
     S.dashCalMode=b.dataset.calMode;
-    renderDashboard();
+    hubApi.scheduleRender(renderDashboard);
   });
   root.querySelector('#v95-cal-today')?.addEventListener('click',()=>{
     S.dashDate=todayYmd;
     S.dashQueueTab='today';
-    renderDashboard();
+    hubApi.scheduleRender(renderDashboard);
   });
   const shiftCal=dir=>{
     const d=dashParseYMD(sel);
@@ -14029,7 +14163,7 @@ async function renderDashboard(){
     else d.setDate(d.getDate()+dir*7);
     const pad=v=>String(v).padStart(2,'0');
     S.dashDate=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-    renderDashboard();
+    hubApi.scheduleRender(renderDashboard);
   };
   root.querySelector('#v95-cal-prev')?.addEventListener('click',()=>shiftCal(-1));
   root.querySelector('#v95-cal-next')?.addEventListener('click',()=>shiftCal(1));
@@ -14037,7 +14171,7 @@ async function renderDashboard(){
     const d=b.dataset.day;
     S.dashDate=d;
     S.dashQueueTab=(d===todayYmd)?'today':'date';
-    renderDashboard();
+    hubApi.scheduleRender(renderDashboard);
   });
 
   // Queue tabs
@@ -14045,7 +14179,7 @@ async function renderDashboard(){
     const tab=b.dataset.qTab;
     if(tab==='today')S.dashDate=todayYmd;
     S.dashQueueTab=tab;
-    renderDashboard();
+    hubApi.scheduleRender(renderDashboard);
   });
 
   // Inline Quick Add in Unified Queue
@@ -14182,11 +14316,13 @@ async function renderDashboard(){
       await renderDashboard();
     });
     qBody.querySelectorAll('[data-jump]').forEach(el=>{
-      el.onclick=async()=>{
+      el.onclick=async e=>{
+        if(e.target.closest('button,.card-act-group'))return;
         const t=tasks.find(x=>x.id===el.dataset.jump);
         if(t){saveDashReturn();await jumpToAction(t)}
       };
       el.onkeydown=async e=>{
+        if(e.target.closest('button,.card-act-group'))return;
         if(e.key==='Enter'||e.key===' '){
           e.preventDefault();
           const t=tasks.find(x=>x.id===el.dataset.jump);
