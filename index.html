@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=6.5.21" />
-<script src="./vendor/tiptap-note-editor.js?v=6.5.21" defer></script>
-<script src="./vendor/cytoscape.min.js?v=6.5.21" defer></script>
-<script src="./src/ui-components.js?v=6.5.21" defer></script>
-<script src="./src/tasks-hub.js?v=6.5.21" defer></script>
-<script src="./src/project-map.js?v=6.5.21" defer></script>
-<script src="./src/table-export.js?v=6.5.21" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=6.5.21" />
-<link rel="stylesheet" href="./styles/components.css?v=6.5.21" />
+<link rel="manifest" href="./manifest.webmanifest?v=6.5.22" />
+<script src="./vendor/tiptap-note-editor.js?v=6.5.22" defer></script>
+<script src="./vendor/cytoscape.min.js?v=6.5.22" defer></script>
+<script src="./src/ui-components.js?v=6.5.22" defer></script>
+<script src="./src/tasks-hub.js?v=6.5.22" defer></script>
+<script src="./src/project-map.js?v=6.5.22" defer></script>
+<script src="./src/table-export.js?v=6.5.22" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=6.5.22" />
+<link rel="stylesheet" href="./styles/components.css?v=6.5.22" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -2501,7 +2501,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:5,minor:21,build:'20261228.2355'};
+const APP_VER={significant:6,major:5,minor:22,build:'20261229.0012'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -6478,11 +6478,13 @@ async function toggleTaskFocus(taskId,{removeRowIfUnfocused=false,rowEl=null}={}
   return t;
 }
 function renderFocusPinGroupHtml(task,{pinId='dt-pin-note-top',showPin=true}={}){
-  const isNote=!!(task?.isNote||task?.fields?.category==='Note');
-  const pinned=typeof isHubPinned==='function'&&isNote&&isHubPinned('note',task.id);
+  const pinned=typeof isHubPinned==='function'&&isHubPinned('note',task.id);
+  const focusIco=task.focus
+    ?`<svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`
+    :ico('bookmark',15);
   return `<div class="pc-btn-group dt-focus-pin-group">
-    <button type="button" class="fn-btn ${task.focus?'on':''}" id="dt-focus-btn" title="${task.focus?'Remove from Focus':'Add to Focus'}" aria-label="Focus" aria-pressed="${task.focus?'true':'false'}">${ico('bookmark',15)}</button>
-    ${showPin&&isNote?`<button type="button" class="fn-btn dt-pin-btn ${pinned?'on':''}" id="${pinId}" title="${pinned?'Unpin from left menu':'Pin note to left menu'}" aria-label="Pin note" aria-pressed="${pinned?'true':'false'}">${ico('pin',15)}</button>`:''}
+    <button type="button" class="fn-btn ${task.focus?'on':''}" id="dt-focus-btn" title="${task.focus?'Remove from Focus':'Add to Focus'}" aria-label="Focus" aria-pressed="${task.focus?'true':'false'}">${focusIco}</button>
+    ${showPin?`<button type="button" class="fn-btn dt-pin-btn ${pinned?'on':''}" id="${pinId}" title="${pinned?'Unpin from left menu':'Pin to left menu'}" aria-label="Pin" aria-pressed="${pinned?'true':'false'}">${ico('pin',15)}</button>`:''}
   </div>`;
 }
 
@@ -8490,10 +8492,7 @@ async function renderDetailPane(host,optTaskId){
       ${task.parentTaskId?`<button type="button" class="btn btn-s btn-sm" id="dt-parent" title="Jump to parent note">${ico('note',14)} Parent Note ↗</button>`:''}
       ${host.id==='sl-detail'?`<button type="button" class="fn-btn" id="dt-popout" title="Edit in Full Screen" aria-label="Edit in Full Screen">${ico('extWin',15)}</button>`:''}
       ${host.id==='sl-detail'&&isSplitSupported()?`<button type="button" class="fn-btn sl-split-only" id="dt-open-split" title="Open in split (Ctrl/Cmd+\\)" aria-label="Open in split">${ico('layers',14)}</button>`:''}
-      <div class="pc-btn-group dt-focus-pin-group" style="margin-left:auto">
-        <button type="button" class="fn-btn ${task.focus?'on':''}" id="dt-focus-btn" title="${task.focus?'Remove from Focus':'Add to Focus'}" aria-label="Focus" aria-pressed="${task.focus?'true':'false'}">${ico('bookmark',15)}</button>
-        ${(task.isNote||task.fields?.category==='Note')?`<button type="button" class="fn-btn dt-pin-btn ${typeof isHubPinned==='function'&&isHubPinned('note',task.id)?'on':''}" id="dt-pin-note-top" title="${typeof isHubPinned==='function'&&isHubPinned('note',task.id)?'Unpin from left menu':'Pin note to left menu'}" aria-label="Pin note" aria-pressed="${typeof isHubPinned==='function'&&isHubPinned('note',task.id)?'true':'false'}">${ico('pin',15)}</button>`:''}
-      </div>
+      <div style="margin-left:auto">${typeof renderFocusPinGroupHtml==='function'?renderFocusPinGroupHtml(task,{pinId:'dt-pin-note-top',showPin:true}):''}</div>
       <div class="fn-group">
         <button type="button" class="fn-btn" id="dt-dup" title="Duplicate">${ico('copy',14)} Duplicate</button>
         <button type="button" class="fn-btn" id="dt-cover-btn" title="Cover Image">${ico('image',14)} ${task.coverImage?'Cover':'+ Cover'}</button>
@@ -8513,7 +8512,6 @@ async function renderDetailPane(host,optTaskId){
           <div class="sl-chk ${done?'done':''}" id="dt-chk" role="checkbox" tabindex="0" aria-checked="${done?'true':'false'}" aria-label="Mark complete" style="margin-top:5px">${done?ico('check',12):''}</div>
           <button type="button" class="note-emoji-btn ${task.emoji?'has':''}" id="dt-emoji-btn" title="${task.emoji?'Change emoji':'Add emoji'}">${task.emoji?esc(task.emoji):'+'}</button>
           <input class="sl-det-title" id="dt-title" value="${esc(task.title||'')}" ${isReadOnly?'readonly':''} style="${done?'text-decoration:line-through;color:var(--text3)':''}"/>
-          ${(task.isNote||task.fields?.category==='Note')?`<button type="button" class="fn-btn dt-pin-btn ${typeof isHubPinned==='function'&&isHubPinned('note',task.id)?'on':''}" id="dt-pin-note" title="${typeof isHubPinned==='function'&&isHubPinned('note',task.id)?'Unpin from left menu':'Pin note to left menu'}" aria-label="Pin note" aria-pressed="${typeof isHubPinned==='function'&&isHubPinned('note',task.id)?'true':'false'}">${ico('pin',14)}</button>`:''}
           ${isFs?'':`<button type="button" class="fn-btn danger" id="dt-del" title="Move to Recycle Bin" aria-label="Delete">${ico('trash',15)}</button>`}
         </div>
         <div class="sl-chips dt-meta-primary">
@@ -9934,7 +9932,14 @@ async function renderDetailPane(host,optTaskId){
     task.focus=!!updated.focus;
     task.fields={...task.fields,focus:!!updated.focus};
     const b=host.querySelector('#dt-focus-btn');
-    if(b){b.classList.toggle('on',!!task.focus);b.setAttribute('aria-pressed',task.focus?'true':'false')}
+    if(b){
+      b.classList.toggle('on',!!task.focus);
+      b.setAttribute('aria-pressed',task.focus?'true':'false');
+      b.title=task.focus?'Remove from Focus':'Add to Focus';
+      b.innerHTML=task.focus
+        ?`<svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`
+        :(typeof ico==='function'?ico('bookmark',15):'');
+    }
     if(isFs&&document.body.contains(host))renderDetailPane(host);
     else if(S.module==='workspace')renderWorkspace();
     toast(task.focus?'Marked focus':'Focus cleared');
