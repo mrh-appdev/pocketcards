@@ -2075,3 +2075,52 @@ button.pc-btn,
 #dt-focus-btn.on svg{
   fill:currentColor;
 }
+
+/* Focus on-state: solid fill + tint */
+#dt-focus-btn.on,
+.dt-focus-pin-group .fn-btn#dt-focus-btn.on{
+  color:#b45309 !important;
+  background:color-mix(in srgb,#f59e0b 18%, transparent) !important;
+}
+#dt-focus-btn.on svg{
+  fill:currentColor !important;
+  stroke:currentColor !important;
+}
+.dt-pin-btn.on{
+  color:var(--pc-brand,#0f5b54) !important;
+  background:color-mix(in srgb,var(--pc-brand,#0f5b54) 14%, transparent) !important;
+}
+/* Meta primary: project + due + status on one row */
+.sl-chips.dt-meta-primary{
+  display:flex !important;
+  flex-wrap:nowrap !important;
+  align-items:center;
+  gap:6px;
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+  padding-bottom:2px;
+}
+.dt-meta-primary .dt-meta-left,
+.dt-meta-primary .dt-meta-right{
+  display:flex !important;
+  flex-wrap:nowrap !important;
+  align-items:center;
+  gap:6px;
+  margin-left:0 !important;
+  min-width:0;
+}
+.dt-meta-primary .dt-meta-right{margin-left:0 !important;flex-shrink:0}
+.dt-meta-primary .sl-chip,
+.dt-meta-primary .m3-split{
+  flex-shrink:0;
+  max-width:42vw;
+}
+.dt-meta-primary .sl-chip select{
+  max-width:28vw;
+  text-overflow:ellipsis;
+}
+@media(min-width:700px){
+  .dt-meta-primary .sl-chip,
+  .dt-meta-primary .m3-split{max-width:none}
+  .dt-meta-primary .sl-chip select{max-width:180px}
+}
