@@ -1888,3 +1888,66 @@ button.sl-nav-item.sl-pin-item{
   justify-content:flex-start;
   text-align:left;
 }
+
+/* Reminder sheet: tighter top, expandable quick-add */
+.global-side-sheet.rem-hub-sheet .drawer-h{
+  padding:8px 12px 6px;
+  gap:6px;
+  min-height:0;
+  align-items:center;
+}
+.global-side-sheet.rem-hub-sheet .drawer-b{
+  padding:6px 12px 0 !important;
+  gap:0;
+}
+.global-side-sheet.rem-hub-sheet .rem-hub{
+  padding-top:0;
+  margin-top:0;
+}
+.rem-hub-add-wrap{
+  margin:0 0 8px;
+  padding:8px 10px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:color-mix(in srgb,var(--card2) 70%,transparent);
+  transition:box-shadow .15s,border-color .15s;
+}
+.rem-hub-add-wrap.is-expanded{
+  border-color:color-mix(in srgb,var(--pc-brand,#0f5b54) 28%,var(--line));
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--pc-brand,#0f5b54) 10%,transparent);
+}
+.rem-hub-add-wrap:not(.is-expanded) .rem-hub-add-opts,
+.rem-hub-add-wrap:not(.is-expanded) .rh-add-hint{
+  display:none !important;
+}
+.rem-hub-add-wrap:not(.is-expanded) .rem-hub-add-row #rh-add-go{
+  /* keep Add available when expanded only for cleaner single-field idle state */
+}
+.rem-hub-add-wrap:not(.is-expanded){
+  padding:6px 10px;
+}
+.rem-hub-tabs{margin-top:2px;margin-bottom:6px}
+@media (max-width: 767px){
+  .global-side-sheet.rem-hub-sheet{
+    height:min(94dvh, calc(100dvh - env(safe-area-inset-top, 0px) - 4px)) !important;
+    max-height:min(94dvh, calc(100dvh - env(safe-area-inset-top, 0px) - 4px)) !important;
+    padding-top:0 !important;
+  }
+  .global-side-sheet.rem-hub-sheet .drawer-h{
+    padding:6px 12px 4px;
+    padding-top:max(6px, env(safe-area-inset-top, 0px));
+  }
+  /* slim grab affordance without large empty band */
+  .global-side-sheet.rem-hub-sheet .drawer-h::before{
+    content:"";
+    display:block;
+    width:36px;height:4px;border-radius:999px;
+    background:var(--line);
+    margin:2px auto 6px;
+    position:absolute;left:50%;transform:translateX(-50%);top:6px;
+  }
+  .global-side-sheet.rem-hub-sheet .drawer-h{
+    position:relative;
+    padding-top:16px;
+  }
+}
