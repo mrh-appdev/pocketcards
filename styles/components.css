@@ -1062,8 +1062,12 @@
   /* Mobile (<= 767px): Full-Bleed Single Column + Bottom Sheets */
   @media (max-width: 767px){
     .v95-dash-main{max-width:100%!important}
-    .global-side-sheet.rem-hub-sheet{width:100%!important;max-width:100vw!important;overflow-x:clip!important;border-radius:0!important;border-left:none!important;bottom:calc(var(--bnav-h,58px) + env(safe-area-inset-bottom,0px))!important}
+    .global-side-sheet.rem-hub-sheet{width:100%!important;max-width:100vw!important;overflow-x:clip!important;border-radius:16px 16px 0 0!important;border-left:none!important;top:auto!important;bottom:0!important;height:min(92dvh,calc(100dvh - env(safe-area-inset-top,0px) - 8px))!important;max-height:min(92dvh,calc(100dvh - env(safe-area-inset-top,0px) - 8px))!important;box-shadow:0 -8px 28px rgba(15,23,42,.14)!important}
     .global-side-sheet.rem-hub-sheet.open{transform:none!important}
+    body.rh-open .bnav{visibility:hidden!important;pointer-events:none!important}
+    body.rh-open #global-side-bd,
+    body.rh-open .side-sheet-bd#global-side-bd{inset:0!important;z-index:240!important}
+    body.rh-open .global-side-sheet.rem-hub-sheet{z-index:250!important}
     .rem-hub,.rem-hub-scroll{width:100%;max-width:100%;overflow-x:clip;box-sizing:border-box}
     .toast-h{bottom:calc(var(--bnav-h,58px) + 14px + env(safe-area-inset-bottom,0px))!important;max-width:calc(100vw - 24px)!important}
     .rh-dock-bd{padding:0}
@@ -1217,16 +1221,31 @@
 
 /* Single topbar Create button (no caret split) */
 .pc-plus-wrap:not(.pc-btn--split){
-  display:inline-flex;align-items:stretch;border-radius:10px;overflow:hidden;
-  border:1px solid color-mix(in srgb,var(--pc-brand,#0F5B54) 35%,var(--line));
-  background:var(--pc-brand,#0F5B54);
+  position:relative;
+  display:inline-flex;
+  align-items:stretch;
+  border-radius:10px;
+  overflow:visible; /* must not clip the create menu */
+  border:none;
+  background:transparent;
+  z-index: calc(var(--pc-z-topbar, 40) + 5);
 }
 .pc-plus-wrap:not(.pc-btn--split) .pc-plus-main{
   display:inline-flex;align-items:center;gap:6px;padding:0 14px;height:36px;min-height:36px;
-  border:none;background:transparent;color:#fff;font-weight:700;font-size:13px;cursor:pointer;
+  border:1px solid color-mix(in srgb,var(--pc-brand,#0F5B54) 35%,var(--line));
+  border-radius:10px;
+  background:var(--pc-brand,#0F5B54);
+  color:#fff;font-weight:700;font-size:13px;cursor:pointer;
 }
 .pc-plus-wrap:not(.pc-btn--split) .pc-plus-main:hover{filter:brightness(1.06)}
 .pc-plus-wrap:not(.pc-btn--split) .pc-plus-caret{display:none!important}
+.pc-plus-wrap:not(.pc-btn--split) .pc-plus-menu{
+  position:absolute;
+  top:calc(100% + 6px);
+  right:0;
+  z-index: var(--pc-z-popover, 210);
+  overflow:visible;
+}
 
 /* Force Project Map single-column stacked canvas + inspector */
 .pm-workspace{grid-template-columns:minmax(0,1fr)!important}
