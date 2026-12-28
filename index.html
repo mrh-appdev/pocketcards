@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=6.4.50" />
-<script src="./vendor/tiptap-note-editor.js?v=6.4.50" defer></script>
-<script src="./vendor/cytoscape.min.js?v=6.4.50" defer></script>
-<script src="./src/ui-components.js?v=6.4.50" defer></script>
-<script src="./src/tasks-hub.js?v=6.4.50" defer></script>
-<script src="./src/project-map.js?v=6.4.50" defer></script>
-<script src="./src/table-export.js?v=6.4.50" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=6.4.50" />
-<link rel="stylesheet" href="./styles/components.css?v=6.4.50" />
+<link rel="manifest" href="./manifest.webmanifest?v=6.5.3" />
+<script src="./vendor/tiptap-note-editor.js?v=6.5.3" defer></script>
+<script src="./vendor/cytoscape.min.js?v=6.5.3" defer></script>
+<script src="./src/ui-components.js?v=6.5.3" defer></script>
+<script src="./src/tasks-hub.js?v=6.5.3" defer></script>
+<script src="./src/project-map.js?v=6.5.3" defer></script>
+<script src="./src/table-export.js?v=6.5.3" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=6.5.3" />
+<link rel="stylesheet" href="./styles/components.css?v=6.5.3" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -612,12 +612,19 @@ html[data-theme="dark"] .dash-metric .m-ico,html[data-theme="dark"] .dash-metric
 .owner-chip button{font-size:10px;opacity:.75;margin-left:2px;color:inherit}
 .sl-meta-group{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px;border-radius:14px;background:var(--md-surface);border:1px solid var(--line);margin-bottom:10px}
 .sl-meta-group .pill,.sl-meta-group .owner-chip{min-height:32px;height:32px;padding:0 8px;border-radius:10px;font-size:13px;font-weight:600;line-height:1;display:inline-flex;align-items:center;gap:6px}
-/* Note meta: primary row always visible; secondary panel expands */
-.dt-meta-primary{align-items:center}
-.dt-meta-more-btn{display:none;align-items:center;justify-content:center;margin-left:auto;width:32px;height:32px;min-height:32px;padding:0;border-radius:10px;border:1px solid var(--line);background:var(--subtle);color:var(--text2);cursor:pointer;flex-shrink:0;transition:background .14s,color .14s,border-color .14s,box-shadow .14s}
+/* Note meta: project left, status right; owners/tags collapsible via … */
+.dt-meta-primary{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.dt-meta-left,.dt-meta-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.dt-meta-right{margin-left:auto}
+.dt-meta-primary .m3-split{margin:0;min-height:32px;height:32px;border-radius:9999px}
+.dt-meta-primary .m3-split-main,.dt-meta-primary .m3-split-more{height:32px;min-height:32px;padding:0 10px}
+.dt-meta-more-btn{display:inline-flex!important;align-items:center;justify-content:center;width:32px;height:32px;min-height:32px;padding:0;border-radius:10px;border:1px solid var(--line);background:var(--subtle);color:var(--text2);cursor:pointer;flex-shrink:0;transition:background .14s,color .14s,border-color .14s,box-shadow .14s}
 .dt-meta-more-btn:hover{background:var(--hover);color:var(--text)}
 .dt-meta-more-btn[aria-expanded="true"]{background:var(--md-secondary-container);color:var(--md-on-secondary-container);border-color:var(--accent);box-shadow:var(--md-elev-1)}
-.dt-meta-panel{display:block}
+.dt-meta-panel{display:none;margin-bottom:8px}
+.dt-meta-panel.open{display:block}
+.dt-meta-sep{width:1px;height:16px;background:var(--line);flex-shrink:0}
+.dt-chip-status select{font-weight:600}
 /* mode switcher lives in footer */
 .quick-dates{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap}
 .quick-dates button{padding:3px 9px;border-radius:6px;background:var(--subtle);font-size:11px;font-weight:600;color:var(--text2)}.quick-dates button:hover{background:var(--accent-s);color:var(--accent)}
@@ -1781,9 +1788,8 @@ html[data-low-end="true"] .ps-dialog{backdrop-filter:none!important;-webkit-back
   <div class="top-act">
     <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn mob-top-only" id="mob-btn-cmd" title="Search &amp; Quick Jump" aria-label="Search"></button>
     <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn mob-top-only" id="mob-nav-reminders" title="Reminders" aria-label="Reminders"></button>
-    <div class="pc-plus-wrap pc-btn--split" id="pc-global-plus">
-      <button type="button" class="pc-plus-main" id="pc-plus-main" title="Create new item" aria-label="Create new item">Create</button>
-      <button type="button" class="pc-plus-caret" id="pc-plus-caret" aria-haspopup="menu" aria-expanded="false" aria-controls="pc-plus-menu" aria-label="More creation options"></button>
+    <div class="pc-plus-wrap" id="pc-global-plus">
+      <button type="button" class="pc-plus-main" id="pc-plus-main" title="Create new item" aria-label="Create new item" aria-haspopup="menu" aria-expanded="false" aria-controls="pc-plus-menu">Create</button>
       <div class="pc-plus-menu pc-dropdown pc-menu" id="pc-plus-menu" role="menu" hidden></div>
     </div>
     <button type="button" class="pc-btn pc-btn--primary" id="btn-install" hidden title="Install PocketCards App">Install App</button>
@@ -2480,7 +2486,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:4,minor:50,build:'20261224.0522'};
+const APP_VER={significant:6,major:5,minor:3,build:'20261228.1646'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -5310,8 +5316,7 @@ async function openQuickJump(){
 }
 
 function isSplitSupported(){
-  if(typeof window==='undefined'||!window.matchMedia)return false;
-  return window.matchMedia('(min-width: 1024px) and (pointer: fine)').matches;
+  return false; /* v6.5.1: split-screen removed */
 }
 function isSplitRightReadOnly(){
   const lowEnd=document.documentElement.dataset.lowEnd==='true';
@@ -6353,9 +6358,7 @@ async function renderWorkspace(){
       <div class="sl-nav-item ${S.wsView==='memos'?'on':''}" data-wsv="memos" title="Notes" role="button" tabindex="0">${ico('note',15)}<span class="sl-nav-txt">Notes</span><span class="cnt">${memoCount}</span></div>
       <div class="nav-sec-lbl sl-rail-hide">Projects</div>
       <div class="nav-proj-group" role="group" aria-label="Project controls">
-        <button type="button" class="nav-proj-seg ${S.wsProj==='projects'?'on':''}" id="sl-my-projs" data-wsp="projects" title="Show all project notes (excluding unassigned)" aria-label="Project Notes">Notes</button>
-        <button type="button" class="nav-proj-seg" id="sl-switch-proj" title="Switch Project (Ctrl/Cmd+Shift+P)" aria-label="Switch Projects">Switch</button>
-        <button type="button" class="nav-proj-seg" id="sl-pm-open" title="Open Project Manager" aria-label="All Projects">All <span class="nav-proj-cnt">${(S.projects||[]).length}</span></button>
+        <button type="button" class="nav-proj-seg on" id="sl-switch-proj" title="Switch Project (Ctrl/Cmd+Shift+P)" aria-label="Switch Projects">Switch Project</button>
       </div>
       <div class="sl-sec sl-rail-hide" id="sl-tags-toggle" style="cursor:pointer" title="Collapse/Expand Tags"><span style="display:inline-flex;align-items:center;gap:5px">${S.tagsCollapsed?'▸':'▾'} ${ico('tag',13)} Tags</span></div>
       ${S.tagsCollapsed?'':(topTags.length?`<div class="tag-cloud sl-rail-hide">${topTags.map(([tg,cnt])=>{const sz=Math.min(14,11+Math.floor(cnt/2));return`<button type="button" class="tag-cloud-item ${S.wsTag===tg?'on':''}" data-ws-tag="${esc(tg)}" style="font-size:${sz}px" title="#${esc(tg)} (${cnt})">#${esc(tg)}</button>`}).join('')}</div>`:'<div class="sc-empty sl-rail-hide" style="padding:4px 10px;font-size:11px;color:var(--text3)">No tags yet</div>')}
@@ -7112,16 +7115,88 @@ function wireNoteTimelines(ed,sched){
     }
   });
 }
+
+function migrateLegacyNoteTasksHtml(html){
+  if(typeof html!=='string'||!html||html.indexOf('note-task')<0)return html;
+  try{
+    const doc=new DOMParser().parseFromString(`<div id="pc-mig-root">${html}</div>`,'text/html');
+    const root=doc.getElementById('pc-mig-root');
+    if(!root)return html;
+    const tasks=[...root.querySelectorAll('div.note-task')];
+    if(!tasks.length)return html;
+    tasks.forEach(div=>{
+      const checked=!!(div.querySelector('input[type="checkbox"]')?.checked||div.classList.contains('done'));
+      const textEl=div.querySelector('.nt-text')||div.querySelector('span')||div;
+      const text=(textEl.textContent||'').trim()||'Untitled action';
+      const ul=doc.createElement('ul');
+      ul.setAttribute('data-type','taskList');
+      ul.className='note-task-list';
+      const li=doc.createElement('li');
+      li.setAttribute('data-type','taskItem');
+      li.setAttribute('data-checked',checked?'true':'false');
+      if(checked)li.classList.add('done');
+      li.className=(li.className+' note-task').trim();
+      const label=doc.createElement('label');
+      const inp=doc.createElement('input');
+      inp.type='checkbox';
+      if(checked)inp.checked=true;
+      const span=doc.createElement('span');
+      label.appendChild(inp);label.appendChild(span);
+      const content=doc.createElement('div');
+      content.textContent=text;
+      li.appendChild(label);li.appendChild(content);
+      ul.appendChild(li);
+      div.replaceWith(ul);
+    });
+    return root.innerHTML;
+  }catch(err){
+    console.warn('migrateLegacyNoteTasksHtml',err);
+    return html;
+  }
+}
+
 function hideInlinePop(){const p=document.getElementById('inline-pop');if(p)p.hidden=true}
 
+async function resolveAttachmentBlob(a){
+  if(!a)return null;
+  if(a.blob instanceof Blob)return a.blob;
+  if(typeof a.data==='string'&&a.data.startsWith('data:')){
+    try{return dataUrlToBlob(a.data)}catch{return null}
+  }
+  if(typeof a.blobData==='string'&&a.blobData.startsWith('data:')){
+    try{return dataUrlToBlob(a.blobData)}catch{return null}
+  }
+  return null;
+}
+async function openOrDownloadAttachment(attId,{download=false}={}){
+  try{
+    const a=await dbGet('attachments',attId);
+    if(!a){toast('Attachment missing');return}
+    const blob=await resolveAttachmentBlob(a);
+    if(!blob){toast('Attachment file unavailable');return}
+    const u=URL.createObjectURL(blob);
+    if(download){
+      const link=document.createElement('a');
+      link.href=u;link.download=a.name||'file';link.click();
+    }else{
+      const opened=window.open(u,'_blank');
+      if(!opened){
+        const link=document.createElement('a');
+        link.href=u;link.download=a.name||'file';link.click();
+      }
+    }
+    setTimeout(()=>{try{URL.revokeObjectURL(u)}catch{}},2000);
+  }catch(err){
+    console.warn('openOrDownloadAttachment',err);
+    toast('Could not open attachment');
+  }
+}
 function wireAttRefClicks(ed){
   ed.querySelectorAll('.note-att-ref').forEach(el=>{
     if(el._w)return;el._w=true;
     el.onclick=async e=>{
       e.preventDefault();e.stopPropagation();
-      const a=await dbGet('attachments',el.dataset.attId);
-      if(a?.blob){const u=URL.createObjectURL(a.blob);window.open(u,'_blank');setTimeout(()=>URL.revokeObjectURL(u),1500)}
-      else toast('Attachment not found');
+      await openOrDownloadAttachment(el.dataset.attId);
     };
   });
 }
@@ -7652,7 +7727,7 @@ async function renderDetailPane(host,optTaskId){
   const isFs=host.id==='dt-popout-host';
   const isRightSplit=host.id==='sl-detail-right';
   const sameTaskAsLeft=isRightSplit&&taskId===S.activeId;
-  const isReadOnly=isRightSplit&&(sameTaskAsLeft||isSplitRightReadOnly());
+  const isReadOnly=!!(isSplitSupported()&&isRightSplit&&(sameTaskAsLeft||isSplitRightReadOnly()));
   const taskProj=task.projectId?S.projects.find(p=>p.id===task.projectId):null;
   const showSplitBar=!isFs&&S.splitOpen&&isSplitSupported()&&(host.id==='sl-detail'||isRightSplit);
 
@@ -7695,25 +7770,26 @@ async function renderDetailPane(host,optTaskId){
           ${isFs?'':`<button type="button" class="fn-btn danger" id="dt-del" title="Move to Recycle Bin" aria-label="Delete">${ico('trash',15)}</button>`}
         </div>
         <div class="sl-chips dt-meta-primary">
-          <label class="sl-chip">${ico('folder',13)} <select id="dt-proj"><option value="" ${!task.projectId?'selected':''}>N/A</option>${[['active','Active'],['not-started','Not Started'],['on-hold','On Hold'],['closed','Closed']].map(([st,lbl])=>{const grp=S.projects.filter(p=>(p.status||'active')===st||(st==='closed'&&p.status==='completed'));return grp.length?`<optgroup label="${lbl}">${grp.map(p=>`<option value="${p.id}" ${p.id===task.projectId?'selected':''}>${esc(p.code)}</option>`).join('')}</optgroup>`:''}).join('')}</select></label>
-          <span class="m3-split" id="dt-date-split" style="margin:0;min-height:28px;border-radius:9999px">
-            <button type="button" class="m3-split-main ${od?'on':''}" id="dt-due-btn" title="Set due date &amp; time">${ico('cal',14)} <span>${esc(task.fields?.dueDate?(task.fields.dueDate+(task.fields.dueTime?' '+task.fields.dueTime.slice(0,5):'')):'Due date')}</span></button>
-            <span class="m3-split-sep"></span>
-            <button type="button" class="m3-split-more" id="dt-rec-btn" title="Recurrence (${esc(task.fields?.recurrence||'None')})">↻${task.fields?.recurrence?' '+esc(task.fields.recurrence):''} ▾</button>
-          </span>
-          <button type="button" class="dt-meta-more-btn" id="dt-meta-toggle" aria-expanded="false" title="More details (status, owners, tags, format)" aria-label="More details">
-            ${ico('more',16)}
-          </button>
+          <div class="dt-meta-left">
+            <label class="sl-chip dt-chip-proj">${ico('folder',13)} <select id="dt-proj" aria-label="Project"><option value="" ${!task.projectId?'selected':''}>N/A</option>${[['active','Active'],['not-started','Not Started'],['on-hold','On Hold'],['closed','Closed']].map(([st,lbl])=>{const grp=S.projects.filter(p=>(p.status||'active')===st||(st==='closed'&&p.status==='completed'));return grp.length?`<optgroup label="${lbl}">${grp.map(p=>`<option value="${p.id}" ${p.id===task.projectId?'selected':''}>${esc(p.code)}</option>`).join('')}</optgroup>`:''}).join('')}</select></label>
+            <span class="m3-split" id="dt-date-split">
+              <button type="button" class="m3-split-main ${od?'on':''}" id="dt-due-btn" title="Set due date &amp; time">${ico('cal',14)} <span>${esc(task.fields?.dueDate?(task.fields.dueDate+(task.fields.dueTime?' '+task.fields.dueTime.slice(0,5):'')):'Due date')}</span></button>
+              <span class="m3-split-sep"></span>
+              <button type="button" class="m3-split-more" id="dt-rec-btn" title="Recurrence (${esc(task.fields?.recurrence||'None')})">↻${task.fields?.recurrence?' '+esc(task.fields.recurrence):''} ▾</button>
+            </span>
+          </div>
+          <div class="dt-meta-right">
+            <label class="sl-chip dt-chip-status">● <select id="dt-status" data-prev="${esc(curStatusKey)}" ${isReadOnly?'disabled':''} aria-label="Status">${Status.allOptions().map(v=>`<option value="${esc(v)}" ${curStatusKey===v?'selected':''}>${esc(Status.label(v))}</option>`).join('')}</select></label>
+            <button type="button" class="dt-meta-more-btn pc-btn pc-btn--ghost pc-icon-btn" id="dt-meta-toggle" aria-expanded="false" title="Owners &amp; tags" aria-label="Owners and tags">${ico('more',16)}</button>
+          </div>
         </div>
         <div class="dt-meta-panel" id="dt-meta-panel">
           <div class="sl-meta-group" id="dt-people-tags">
-            <label class="sl-chip">● <select id="dt-status" data-prev="${esc(curStatusKey)}" ${isReadOnly?'disabled':''}>${Status.allOptions().map(v=>`<option value="${esc(v)}" ${curStatusKey===v?'selected':''}>${esc(Status.label(v))}</option>`).join('')}</select></label>
             <label class="sl-chip pill-waiting" id="dt-waitfor-wrap" style="${isWaitingOrDelegated(task)?'':'display:none'}" title="Waiting for">${ico('hourglass',13)} <input type="text" id="dt-wait-for" placeholder="Waiting for…" value="${esc(task.waitingFor||task.fields?.waitingFor||'')}" style="border:none;outline:none;background:transparent;color:inherit;width:120px;font-size:inherit"/></label>
             <label class="sl-chip" id="dt-follow-wrap" style="${isWaitingOrDelegated(task)?'':'display:none'}" title="Follow-up date">Follow-up <input type="date" id="dt-follow-up" value="${esc((task.followUpAt||'').slice(0,10))}"/></label>
-            <span style="width:1px;height:16px;background:var(--line)"></span>
             ${owners.map((o,i)=>`<span class="owner-chip">${ico('user',14)} ${esc(o)}<button type="button" class="pc-inline-icon-btn pc-inline-icon-btn--danger" data-rm-own="${i}" title="Remove" aria-label="Remove owner">${ico('x',14)}</button></span>`).join('')}
             <input class="sl-chip" id="dt-own-in" placeholder="+ owner (A; B)" style="width:128px;outline:none" title="Separate multiple owners with ;"/>
-            <span style="width:1px;height:16px;background:var(--line)"></span>
+            <span class="dt-meta-sep" aria-hidden="true"></span>
             ${tags.map((tg,i)=>{const c=getTagColor(tg);return`<span class="pill" style="background:${c}22;color:${c}">#${esc(tg)} <button type="button" class="pc-inline-icon-btn pc-inline-icon-btn--danger" data-rm-tg="${i}" aria-label="Remove tag">${ico('x',14)}</button></span>`}).join('')}
             <input class="sl-chip" id="dt-tag-in" placeholder="+ tag" style="width:84px;outline:none"/>
           </div>
@@ -7755,10 +7831,6 @@ async function renderDetailPane(host,optTaskId){
         <span class="sl-det-foot-author">By ${esc(task.author||S.settings.name||'User')} · ${(task.updatedAt||now()).slice(5,16).replace('T',' ')}</span>
       </div>
       <div class="sl-det-foot-right">
-        <div class="seg-sw dt-mode-sw" id="dt-mode-sw" title="Rich Text / Markdown">
-          <button type="button" data-nmode="rich" class="${(task.noteMode||'rich')==='rich'?'on':''}" title="Rich Text" aria-label="Rich Text Mode">${ico('note',13)}</button>
-          <button type="button" data-nmode="md" class="${task.noteMode==='md'?'on':''}" title="Markdown" aria-label="Markdown Mode">${ico('code',13)}</button>
-        </div>
         <button type="button" class="dt-sub-foot-btn${S._subPopOpen?' on':''}" id="dt-sub-float-btn" title="Sub-tasks (${subs.length})" aria-label="Sub-tasks (${subs.length})" aria-expanded="${S._subPopOpen?'true':'false'}">${ico('checkSq',13)}<span class="dt-sub-cnt">${subs.length}</span></button>
       </div>
     </div>`;
@@ -7837,12 +7909,16 @@ async function renderDetailPane(host,optTaskId){
           const inp=document.createElement('input');inp.type='file';inp.multiple=true;
           inp.onchange=async()=>{
             const files=[...inp.files||[]];
+            inp.value='';
+            if(!files.length)return;
             for(const f of files){
               const attId=uid('att');
-              await dbPut('attachments',{id:attId,projectId:task.projectId||'',noteId:task.id,name:f.name,type:f.type,size:f.size,blob:f});
-              activeTip.insertAttRef(attId,f.name);
+              await dbPut('attachments',{id:attId,projectId:task.projectId||'',noteId:task.id,name:f.name,type:f.type||'application/octet-stream',size:f.size||0,blob:f});
+              if(activeTip&&typeof activeTip.insertAttRef==='function')activeTip.insertAttRef(attId,f.name);
             }
-            await refreshWorkspaceData();sched();
+            await refreshWorkspaceData();
+            if(typeof sched==='function')sched();
+            renderWorkspace();
             toast(files.length>1?`${files.length} files attached`:'File attached');
           };inp.click();return}
         if(cmd==='step'){
@@ -7893,17 +7969,18 @@ async function renderDetailPane(host,optTaskId){
           return;
         }
         if(type==='att'&&ds.attId){
-          (async()=>{
-            const a=await dbGet('attachments',ds.attId);if(!a){toast('Attachment missing');return}
-            if(a.blob){const u=URL.createObjectURL(a.blob);const link=document.createElement('a');link.href=u;link.download=a.name||'file';link.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
-          })();return}
+          openOrDownloadAttachment(ds.attId,{download:true});return}
       }
     });
     /* Prefer richJson (Tiptap/ProseMirror), fall back to richHtml for older records */
     editorHydrating=true;_isLoadingEditor=true;
     try{
       if(task.richJson&&typeof task.richJson==='object')tip.load(task.richJson);
-      else if(initialHtml)tip.load(initialHtml);
+      else if(initialHtml)tip.load(migrateLegacyNoteTasksHtml(initialHtml));
+      // Ensure editor is editable for normal panes (split-screen disabled in v6.5.1)
+      if(tip.editor&&typeof tip.editor.setEditable==='function'){
+        tip.editor.setEditable(!isReadOnly);
+      }
     }finally{
       editorHydrating=false;_isLoadingEditor=false;
     }
@@ -8134,7 +8211,7 @@ async function renderDetailPane(host,optTaskId){
       editorHydrating=true;_isLoadingEditor=true;
       try{
         if(html&&typeof html==='object')t.setJSON(html);
-        else t.setHTML(html||'<p></p>');
+        else t.setHTML(migrateLegacyNoteTasksHtml(html||'<p></p>'));
       }finally{
         editorHydrating=false;_isLoadingEditor=false;
       }
@@ -9201,10 +9278,10 @@ async function renderDetailPane(host,optTaskId){
       const open=!!S._noteMetaOpen;
       metaPanel.classList.toggle('open',open);
       metaToggle.setAttribute('aria-expanded',open?'true':'false');
-      metaToggle.title=open?'Hide details':'Show details';
+      metaToggle.title=open?'Hide owners & tags':'Owners & tags';
     };
-    // Desktop always shows panel; mobile respects S._noteMetaOpen (default closed)
-    if(!isMobile()){S._noteMetaOpen=true}
+    // Owners/tags collapsible; default closed on PC, tablet, and mobile
+    if(S._noteMetaOpen==null)S._noteMetaOpen=false;
     applyMeta();
     metaToggle.onclick=()=>{S._noteMetaOpen=!S._noteMetaOpen;applyMeta()};
   }
@@ -9348,9 +9425,33 @@ async function renderDetailPane(host,optTaskId){
     swX=0;
   },{passive:true});
 
-  host.querySelector('#dt-att-in').onchange=async e=>{for(const f of e.target.files||[])await dbPut('attachments',{id:uid('att'),projectId:task.projectId,noteId:task.id,name:f.name,type:f.type,size:f.size,blob:f});await refreshWorkspaceData();renderWorkspace();toast('Attached')};
-  host.querySelectorAll('[data-att-open]').forEach(b=>b.onclick=async()=>{const a=await dbGet('attachments',b.dataset.attOpen);if(a?.blob){const u=URL.createObjectURL(a.blob);window.open(u,'_blank');setTimeout(()=>URL.revokeObjectURL(u),1500)}});
-  host.querySelectorAll('[data-att-rm]').forEach(b=>b.onclick=()=>confirmAction('Remove Attachment','Permanently remove this attachment?',async()=>{await hardDel('attachments',b.dataset.attRm);await refreshWorkspaceData();renderWorkspace();toast('Attachment removed')},'Remove'));
+  const attIn=host.querySelector('#dt-att-in');
+  if(attIn){
+    attIn.onchange=async e=>{
+      const files=[...e.target.files||[]];
+      e.target.value='';
+      if(!files.length)return;
+      for(const f of files){
+        await dbPut('attachments',{id:uid('att'),projectId:task.projectId||'',noteId:task.id,name:f.name,type:f.type||'application/octet-stream',size:f.size||0,blob:f});
+      }
+      await refreshWorkspaceData();
+      renderWorkspace();
+      toast(files.length>1?`${files.length} files attached`:'File attached');
+    };
+  }
+  host.querySelectorAll('[data-att-open]').forEach(b=>b.onclick=async e=>{
+    e.preventDefault();e.stopPropagation();
+    await openOrDownloadAttachment(b.dataset.attOpen);
+  });
+  host.querySelectorAll('[data-att-rm]').forEach(b=>b.onclick=e=>{
+    e.preventDefault();e.stopPropagation();
+    confirmAction('Remove Attachment','Permanently remove this attachment?',async()=>{
+      await hardDel('attachments',b.dataset.attRm);
+      await refreshWorkspaceData();
+      renderWorkspace();
+      toast('Attachment removed');
+    },'Remove');
+  });
   host.querySelector('#dt-jump')?.addEventListener('click',()=>jumpToFlowNode(task.projectId,task.diagramId,task.walkthroughNodeId));
   host.querySelector('#dt-parent')?.addEventListener('click',async()=>{
     const parent=S.allTasks.find(x=>x.id===task.parentTaskId);
@@ -10962,7 +11063,6 @@ function renderFlows(){
       <div class="sl-sec sl-rail-hide"><span>Flows (${esc(S.project.code)})</span><button type="button" class="btn btn-s btn-xs" id="fl-left-new-flow" style="min-height:22px;padding:0 7px;font-size:10.5px">${ico('plus',11)} Flow</button></div>
       ${(S.diagrams||[]).length?(S.diagrams||[]).map(d=>`<div class="sl-nav-item sl-rail-hide ${S.diagram?.id===d.id?'on':''}" data-fl-sw="${d.id}" title="${esc(d.title||'Walkthrough')}">${ico('flow',14)}<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(d.title||'Walkthrough')}</span><button type="button" class="btn btn-g btn-sm" data-fl-ren="${d.id}" style="min-height:20px;padding:0 4px;font-size:11px;opacity:.7" title="Rename flow">✎</button></div>`).join(''):'<div class="sc-empty sl-rail-hide" style="padding:4px 10px;font-size:11px;color:var(--text3)">No flows yet — click +</div>'}
       <button type="button" class="sl-switch-btn" id="fl-switch-proj" title="Switch Project (Ctrl/Cmd+Shift+P)" aria-label="Switch Project">${ico('folder',15)}<span class="sl-nav-txt">Switch Project</span><span class="sl-switch-code">${esc(S.project?.code||'PRJ')}</span></button>
-      <button type="button" class="btn btn-s btn-sm sl-rail-hide" id="fl-my-projs" style="width:100%;justify-content:flex-start;margin-bottom:4px">${ico('layers',14)} My Projects</button>
 
     </aside>
     <div class="fl-main"><div class="fl-host ${flow.hideChrome?'fl-chrome-hidden':''}">
@@ -13324,24 +13424,21 @@ function syncChrome(){
   if(fab)fab.hidden=true;
 
   const plusMain=document.getElementById('pc-plus-main');
-  const plusCaret=document.getElementById('pc-plus-caret');
   const plusMenu=document.getElementById('pc-plus-menu');
-  if(plusMain&&plusCaret&&plusMenu){
+  if(plusMain&&plusMenu){
     if(!plusMain.dataset.svgReady){
       plusMain.innerHTML=`${ico('plus',16)}<span class="pc-plus-lbl">Create</span>`;
       plusMain.dataset.svgReady='1';
     }
-    if(!plusCaret.dataset.svgReady){
-      plusCaret.innerHTML=ico('chevD',14);
-      plusCaret.dataset.svgReady='1';
-    }
-    plusMain.onclick=async()=>{
-      plusMenu.hidden=true;plusCaret.setAttribute('aria-expanded','false');
-      if(S.module!=='workspace'){S.module='workspace';if(!S.wsView)S.wsView='today'}
-      await quickCreateNote({title:'',due:S.wsView==='today'?now().slice(0,10):''});
-    };
-    if(!plusCaret._wired){
-      plusCaret._wired=true;
+    if(!plusMain._wired){
+      plusMain._wired=true;
+      const setExpanded=(on)=>{
+        plusMain.setAttribute('aria-expanded',on?'true':'false');
+      };
+      const closePlusMenu=()=>{
+        plusMenu.hidden=true;
+        setExpanded(false);
+      };
       const openPlusMenu=(focusFirst)=>{
         plusMenu.innerHTML=`
           <button type="button" class="pc-menu-item" role="menuitem" data-pact="action">
@@ -13364,7 +13461,7 @@ function syncChrome(){
         plusMenu.querySelectorAll('[data-pact]').forEach(btn=>{
           btn.onclick=async ev=>{
             ev.stopPropagation();
-            plusMenu.hidden=true;plusCaret.setAttribute('aria-expanded','false');
+            closePlusMenu();
             const act=btn.dataset.pact;
             if(act==='action'){S.module='workspace';S.wsView='today';await quickCreateNote({title:'',due:now().slice(0,10)})}
             else if(act==='note'){S.module='workspace';await quickCreateNote({title:'',isNote:true})}
@@ -13373,34 +13470,34 @@ function syncChrome(){
           };
         });
         plusMenu.hidden=false;
-        plusCaret.setAttribute('aria-expanded','true');
+        setExpanded(true);
         if(focusFirst)plusMenu.querySelector('[role="menuitem"]')?.focus();
       };
-      plusCaret.onclick=e=>{
+      plusMain.onclick=e=>{
         e.stopPropagation();
         if(plusMenu.hidden)openPlusMenu(false);
-        else{plusMenu.hidden=true;plusCaret.setAttribute('aria-expanded','false')}
+        else closePlusMenu();
       };
-      plusCaret.addEventListener('keydown',e=>{
+      plusMain.addEventListener('keydown',e=>{
         if(e.key==='Enter'||e.key===' '||e.key==='ArrowDown'){
           e.preventDefault();e.stopPropagation();
           openPlusMenu(true);
         }else if(e.key==='Escape'&&!plusMenu.hidden){
-          e.preventDefault();plusMenu.hidden=true;plusCaret.setAttribute('aria-expanded','false');plusCaret.focus();
+          e.preventDefault();closePlusMenu();plusMain.focus();
         }
       });
       plusMenu.addEventListener('keydown',e=>{
         const items=[...plusMenu.querySelectorAll('[role="menuitem"]')];
         if(!items.length)return;
-        const idx=items.indexOf(document.activeElement);
-        if(e.key==='ArrowDown'){e.preventDefault();items[(idx+1)%items.length].focus()}
-        else if(e.key==='ArrowUp'){e.preventDefault();items[(idx<=0?items.length:idx)-1].focus()}
+        const i=items.indexOf(document.activeElement);
+        if(e.key==='ArrowDown'){e.preventDefault();items[(i+1)%items.length].focus()}
+        else if(e.key==='ArrowUp'){e.preventDefault();items[(i<=0?items.length:i)-1].focus()}
         else if(e.key==='Home'){e.preventDefault();items[0].focus()}
         else if(e.key==='End'){e.preventDefault();items[items.length-1].focus()}
-        else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();plusMenu.hidden=true;plusCaret.setAttribute('aria-expanded','false');plusCaret.focus()}
+        else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closePlusMenu();plusMain.focus()}
       });
-      document.addEventListener('click',()=>{if(!plusMenu.hidden){plusMenu.hidden=true;plusCaret.setAttribute('aria-expanded','false')}});
-      document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!plusMenu.hidden){plusMenu.hidden=true;plusCaret.setAttribute('aria-expanded','false');plusCaret.focus()}});
+      document.addEventListener('click',()=>{if(!plusMenu.hidden)closePlusMenu()});
+      document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!plusMenu.hidden){closePlusMenu();plusMain.focus()}});
     }
   }
 
@@ -13868,6 +13965,7 @@ async function renderDashboard(){
     </button>`;
   }).join('');
 
+
   // Build Unified Queue items for active tab
   const dedupById=arr=>{
     const seen=new Set();
@@ -13959,16 +14057,16 @@ async function renderDashboard(){
 
       ${nextHtml}
 
-      <div class="v95-kpi-strip" id="dash-sec-signals" role="region" aria-label="Summary metrics">
-        <button type="button" class="dash-signal-chip v95-kpi v95-kpi--od ${qTab==='all'?'on':''}" data-signal="overdue">
+      <div class="dash-highlights v95-kpi-strip" id="dash-sec-signals" role="region" aria-label="Summary metrics">
+        <button type="button" class="dash-signal-chip dash-hl dash-hl--od v95-kpi v95-kpi--od ${qTab==='all'?'on':''}" data-signal="overdue" aria-label="Overdue ${overdueN}">
           <span class="sg-n">${overdueN}</span>
           <span class="v95-kpi-lbl">Overdue</span>
         </button>
-        <button type="button" class="dash-signal-chip v95-kpi v95-kpi--td ${qTab==='today'?'on':''}" data-signal="today">
+        <button type="button" class="dash-signal-chip dash-hl dash-hl--focus v95-kpi v95-kpi--td ${qTab==='focus'||qTab==='today'?'on':''}" data-signal="today" aria-label="Focus Today ${todayN}">
           <span class="sg-n">${todayN}</span>
-          <span class="v95-kpi-lbl">Today</span>
+          <span class="v95-kpi-lbl">Focus Today</span>
         </button>
-        <button type="button" class="dash-signal-chip v95-kpi v95-kpi--wait ${qTab==='wait'?'on':''}" data-signal="waiting">
+        <button type="button" class="dash-signal-chip dash-hl dash-hl--wait v95-kpi v95-kpi--wait ${qTab==='wait'?'on':''}" data-signal="waiting" aria-label="Waiting ${waitingN}">
           <span class="sg-n">${waitingN}</span>
           <span class="v95-kpi-lbl">Waiting</span>
         </button>
@@ -14055,6 +14153,7 @@ async function renderDashboard(){
             }).join(''):`<div class="v95-q-empty">No active comments yet.</div>`}
           </div>
         </section>
+
       </div>
     </div>
   </div>`;
@@ -14519,6 +14618,8 @@ window.undoLastRemBatch=undoLastRemBatch;
 window.closeGlobalSideSheet=closeGlobalSideSheet;
 window.dbAll=dbAll;
 window.dbGet=dbGet;
+window.hardDel=hardDel;
+window.isSplitSupported=isSplitSupported;
 window.dbPut=dbPut;
 window.dbAtomicBatch=dbAtomicBatch;
 window.openDB=openDB;
@@ -14537,6 +14638,8 @@ window.refreshWorkspaceData=refreshWorkspaceData;
 window.isTaskDone=isTaskDone;
 window.backfillReminderFields=backfillReminderFields;
 window.nextRecurDate=nextRecurDate;
+window.openOrDownloadAttachment=openOrDownloadAttachment;
+window.resolveAttachmentBlob=resolveAttachmentBlob;
 window.S=S;
 window.render=render;
 window.renderFlows=renderFlows;
