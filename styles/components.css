@@ -2295,3 +2295,47 @@ button.pc-btn,
   pointer-events:none !important;
   visibility:hidden !important;
 }
+
+/* ---- v6.5.26 notes editor reliability ---- */
+/* Keep footer chrome from stealing pointer events over the editor hit area */
+.sl-det-foot{
+  position:relative;
+  z-index:2;
+  pointer-events:auto;
+}
+.sl-det-body{
+  position:relative;
+  z-index:1;
+  /* Extra scroll room so last lines aren't under the foot strip */
+  padding-bottom:max(72px, calc(48px + env(safe-area-inset-bottom, 0px)));
+}
+#dt-ed,
+#dt-ed .ProseMirror,
+.note-editor.ProseMirror{
+  position:relative;
+  z-index:1;
+  min-height:min(52vh, 420px);
+  padding-bottom:36px;
+  isolation:isolate;
+}
+/* Title must remain fully interactive */
+.sl-det-title{
+  pointer-events:auto !important;
+  -webkit-user-select:text !important;
+  user-select:text !important;
+}
+.sl-det-title[readonly]{
+  cursor:default;
+  opacity:.85;
+}
+/* Owner / tag chip inputs: prevent collapse to 0×0 in tight meta rows */
+#dt-own-in,
+#dt-tag-in{
+  min-width:72px !important;
+  min-height:28px !important;
+  flex:0 1 auto;
+  max-width:100%;
+}
+.pc-editor-fail button{
+  min-height:36px;
+}
