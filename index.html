@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=6.5.15" />
-<script src="./vendor/tiptap-note-editor.js?v=6.5.15" defer></script>
-<script src="./vendor/cytoscape.min.js?v=6.5.15" defer></script>
-<script src="./src/ui-components.js?v=6.5.15" defer></script>
-<script src="./src/tasks-hub.js?v=6.5.15" defer></script>
-<script src="./src/project-map.js?v=6.5.15" defer></script>
-<script src="./src/table-export.js?v=6.5.15" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=6.5.15" />
-<link rel="stylesheet" href="./styles/components.css?v=6.5.15" />
+<link rel="manifest" href="./manifest.webmanifest?v=6.5.16" />
+<script src="./vendor/tiptap-note-editor.js?v=6.5.16" defer></script>
+<script src="./vendor/cytoscape.min.js?v=6.5.16" defer></script>
+<script src="./src/ui-components.js?v=6.5.16" defer></script>
+<script src="./src/tasks-hub.js?v=6.5.16" defer></script>
+<script src="./src/project-map.js?v=6.5.16" defer></script>
+<script src="./src/table-export.js?v=6.5.16" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=6.5.16" />
+<link rel="stylesheet" href="./styles/components.css?v=6.5.16" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -2500,7 +2500,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:5,minor:15,build:'20261228.1905'};
+const APP_VER={significant:6,major:5,minor:16,build:'20261228.1935'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -5538,8 +5538,8 @@ async function openProjectSwitcher(){
             <div class="ps-card-top">
               <span class="ps-card-code">${esc(p.code||'PRJ')}</span>
               <span class="pill pill-b" style="padding:1px 6px;font-size:10px">${esc(projectLatestStage(p))}</span>
-              <button type="button" class="ps-card-star ${p.starred?'on':''}" data-ps-star="${p.id}" title="${p.starred?'Unstar':'Star project'}" aria-label="Star ${esc(p.code)}">${p.starred?'★':'☆'}</button>
-              <button type="button" class="ps-card-pin ${typeof isHubPinned==='function'&&isHubPinned('project',p.id)?'on':''}" data-ps-pin="${p.id}" title="${typeof isHubPinned==='function'&&isHubPinned('project',p.id)?'Unpin from menu':'Pin to left menu'}" aria-label="Pin project">${typeof isHubPinned==='function'&&isHubPinned('project',p.id)?'📌':'📍'}</button>
+              <button type="button" class="ps-card-star ${p.starred?'on':''}" data-ps-star="${p.id}" title="${p.starred?'Unstar':'Star project'}" aria-label="Star ${esc(p.code)}">${ico('star',14)}</button>
+              <button type="button" class="ps-card-pin ${typeof isHubPinned==='function'&&isHubPinned('project',p.id)?'on':''}" data-ps-pin="${p.id}" title="${typeof isHubPinned==='function'&&isHubPinned('project',p.id)?'Unpin from menu':'Pin to left menu'}" aria-label="Pin project">${ico('pin',14)}</button>
             </div>
             <div class="ps-card-title">${esc(p.title||p.code||'Untitled Project')}</div>
             <div class="ps-card-meta"><span>${ico('cal',11)} ${esc(st.dateStr||'—')}</span></div>
@@ -6100,7 +6100,7 @@ async function openAllFlowsModal(){
               ${ico('flow',15)}
               <div class="dock-meta"><strong>${esc(d.title||'Walkthrough')}</strong><span>${d.locked!==false?'Locked':'Unlocked'}</span></div>
               <div style="display:inline-flex;gap:4px;align-items:center;flex-shrink:0">
-                <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" data-af-pin="${d.id}" data-af-pin-title="${esc(d.title||'Walkthrough')}" data-af-pin-pid="${g.proj.id}" title="${typeof isHubPinned==='function'&&isHubPinned('flow',d.id)?'Unpin from menu':'Pin flow to left menu'}">${typeof isHubPinned==='function'&&isHubPinned('flow',d.id)?'📌':'📍'}</button>
+                <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" data-af-pin="${d.id}" data-af-pin-title="${esc(d.title||'Walkthrough')}" data-af-pin-pid="${g.proj.id}" title="${typeof isHubPinned==='function'&&isHubPinned('flow',d.id)?'Unpin from menu':'Pin flow to left menu'}">${ico('pin',14)}</button>
                 <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" data-af-open="${d.id}" data-af-pid="${g.proj.id}">Open</button>
                 <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" data-af-ren="${d.id}" title="Rename">Rename</button>
                 <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" data-af-del="${d.id}" title="Move to Recycle Bin" style="color:var(--red)">Delete</button>
@@ -6378,6 +6378,16 @@ function wireHubPinsNav(root){
         if(d){S.diagram=d;await refreshFlow()}
       }catch(_){}
       render();
+    };
+  });
+
+  root.querySelectorAll('[data-hub-unpin]').forEach(b=>{
+    b.onclick=async e=>{
+      e.preventDefault();e.stopPropagation();
+      const raw=b.dataset.hubUnpin||'';
+      const [type,id]=raw.split(':');
+      if(!type||!id)return;
+      await toggleHubPin({type,id,label:id});
     };
   });
 }
@@ -6954,6 +6964,7 @@ async function renderWorkspace(){
       <div class="sl-nav-item ${S.wsView==='tasks'?'on':''}" data-wsv="tasks" title="Tasks from reminders & standalone" role="button" tabindex="0">${ico('checkSq',15)}<span class="sl-nav-txt">Tasks</span><span class="cnt">${taskCount}</span></div>
       <div class="sl-nav-item ${S.wsView==='flows'?'on':''}" data-wsv="flows" title="From Flows" role="button" tabindex="0">${ico('flow',15)}<span class="sl-nav-txt">From Flows</span><span class="cnt">${flowCount}</span></div>
       <div class="sl-nav-item ${S.wsView==='memos'?'on':''}" data-wsv="memos" title="Notes" role="button" tabindex="0">${ico('note',15)}<span class="sl-nav-txt">Notes</span><span class="cnt">${memoCount}</span></div>
+      ${typeof renderHubPinsNavHtml==='function'?renderHubPinsNavHtml('hubs'):''}
       <div class="sl-sec sl-rail-hide" id="sl-tags-toggle" style="cursor:pointer" title="Collapse/Expand Tags"><span style="display:inline-flex;align-items:center;gap:5px">${S.tagsCollapsed?'▸':'▾'} ${ico('tag',13)} Tags</span></div>
       ${S.tagsCollapsed?'':(topTags.length?`<div class="tag-cloud sl-rail-hide">${topTags.map(([tg,cnt])=>{const sz=Math.min(14,11+Math.floor(cnt/2));return`<button type="button" class="tag-cloud-item ${S.wsTag===tg?'on':''}" data-ws-tag="${esc(tg)}" style="font-size:${sz}px" title="#${esc(tg)} (${cnt})">#${esc(tg)}</button>`}).join('')}</div>`:'<div class="sc-empty sl-rail-hide" style="padding:4px 10px;font-size:11px;color:var(--text3)">No tags yet</div>')}
     </aside>
@@ -8405,7 +8416,7 @@ async function renderDetailPane(host,optTaskId){
           <div class="sl-chk ${done?'done':''}" id="dt-chk" role="checkbox" tabindex="0" aria-checked="${done?'true':'false'}" aria-label="Mark complete" style="margin-top:5px">${done?ico('check',12):''}</div>
           <button type="button" class="note-emoji-btn ${task.emoji?'has':''}" id="dt-emoji-btn" title="${task.emoji?'Change emoji':'Add emoji'}">${task.emoji?esc(task.emoji):'+'}</button>
           <input class="sl-det-title" id="dt-title" value="${esc(task.title||'')}" ${isReadOnly?'readonly':''} style="${done?'text-decoration:line-through;color:var(--text3)':''}"/>
-          ${(task.isNote||task.fields?.category==='Note')?`<button type="button" class="fn-btn dt-pin-btn ${typeof isHubPinned==='function'&&isHubPinned('note',task.id)?'on':''}" id="dt-pin-note" title="${typeof isHubPinned==='function'&&isHubPinned('note',task.id)?'Unpin from left menu':'Pin note to left menu'}" aria-label="Pin note" aria-pressed="${typeof isHubPinned==='function'&&isHubPinned('note',task.id)?'true':'false'}">${typeof isHubPinned==='function'&&isHubPinned('note',task.id)?'📌':'📍'}</button>`:''}
+          ${(task.isNote||task.fields?.category==='Note')?`<button type="button" class="fn-btn dt-pin-btn ${typeof isHubPinned==='function'&&isHubPinned('note',task.id)?'on':''}" id="dt-pin-note" title="${typeof isHubPinned==='function'&&isHubPinned('note',task.id)?'Unpin from left menu':'Pin note to left menu'}" aria-label="Pin note" aria-pressed="${typeof isHubPinned==='function'&&isHubPinned('note',task.id)?'true':'false'}">${ico('pin',14)}</button>`:''}
           ${isFs?'':`<button type="button" class="fn-btn danger" id="dt-del" title="Move to Recycle Bin" aria-label="Delete">${ico('trash',15)}</button>`}
         </div>
         <div class="sl-chips dt-meta-primary">
