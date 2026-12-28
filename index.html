@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=6.5.18" />
-<script src="./vendor/tiptap-note-editor.js?v=6.5.18" defer></script>
-<script src="./vendor/cytoscape.min.js?v=6.5.18" defer></script>
-<script src="./src/ui-components.js?v=6.5.18" defer></script>
-<script src="./src/tasks-hub.js?v=6.5.18" defer></script>
-<script src="./src/project-map.js?v=6.5.18" defer></script>
-<script src="./src/table-export.js?v=6.5.18" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=6.5.18" />
-<link rel="stylesheet" href="./styles/components.css?v=6.5.18" />
+<link rel="manifest" href="./manifest.webmanifest?v=6.5.19" />
+<script src="./vendor/tiptap-note-editor.js?v=6.5.19" defer></script>
+<script src="./vendor/cytoscape.min.js?v=6.5.19" defer></script>
+<script src="./src/ui-components.js?v=6.5.19" defer></script>
+<script src="./src/tasks-hub.js?v=6.5.19" defer></script>
+<script src="./src/project-map.js?v=6.5.19" defer></script>
+<script src="./src/table-export.js?v=6.5.19" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=6.5.19" />
+<link rel="stylesheet" href="./styles/components.css?v=6.5.19" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -2500,7 +2500,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:5,minor:18,build:'20261228.2005'};
+const APP_VER={significant:6,major:5,minor:19,build:'20261228.2018'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -3901,6 +3901,23 @@ async function openReminderHub(){
   body.querySelector('#rh-add-go')?.addEventListener('click',submitQuickAdd);
   body.querySelector('#rh-add-inp')?.addEventListener('keydown',e=>{if(e.key==='Enter'&&!document.querySelector('.qa-ac-pop .qa-ac-item.on')){e.preventDefault();submitQuickAdd()}});
   try{attachQuickAddAutocomplete(body.querySelector('#rh-add-inp'))}catch(_){}
+  (function wireRhAddExpand(){
+    const wrap=body.querySelector('#rh-add-wrap');
+    const inp=body.querySelector('#rh-add-inp');
+    if(!wrap||!inp)return;
+    const expand=()=>wrap.classList.add('is-expanded');
+    const collapse=()=>{
+      if(document.activeElement===inp)return;
+      if((inp.value||'').trim())return; // keep open while drafting
+      wrap.classList.remove('is-expanded');
+    };
+    wrap.addEventListener('click',e=>{
+      if(e.target.closest('#rh-add-go')||e.target.closest('.rem-hub-add-opts')||e.target.closest('select'))return;
+      expand();inp.focus();
+    });
+    inp.addEventListener('focus',expand);
+    inp.addEventListener('blur',()=>setTimeout(collapse,140));
+  })();
   body.querySelector('#rh-go-today')?.addEventListener('click',async()=>{
     closeGlobalSideSheet();
     S.module='workspace';S.wsView='today';S.wsProj='all';
