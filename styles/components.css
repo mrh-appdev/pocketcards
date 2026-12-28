@@ -1512,8 +1512,8 @@
 /* Meta row responsive */
 @media (max-width:767px){
   .dt-meta-primary{gap:8px}
-  .dt-meta-left,.dt-meta-right{width:100%}
-  .dt-meta-right{justify-content:flex-end}
+  .dt-meta-left{width:auto}
+  .dt-meta-right{width:auto;margin-left:auto;justify-content:flex-end}
 }
 
 /* Preserve PC-only visibility gates after unified .pc-btn display rules */
@@ -2090,35 +2090,54 @@ button.pc-btn,
   color:var(--pc-brand,#0f5b54) !important;
   background:color-mix(in srgb,var(--pc-brand,#0f5b54) 14%, transparent) !important;
 }
-/* Meta primary: clean single row — no overlap */
+/* Meta primary: chips cluster left, … pinned right */
 .sl-chips.dt-meta-primary{
   display:flex !important;
   flex-direction:row !important;
   flex-wrap:nowrap !important;
   align-items:center !important;
-  gap:6px !important;
+  justify-content:flex-start !important;
+  gap:8px !important;
   width:100%;
   max-width:100%;
+  box-sizing:border-box;
+  padding:2px 0 6px;
   overflow-x:auto;
   overflow-y:hidden;
   -webkit-overflow-scrolling:touch;
   scrollbar-width:none;
-  padding:2px 0 6px;
-  box-sizing:border-box;
 }
 .sl-chips.dt-meta-primary::-webkit-scrollbar{display:none}
-.dt-meta-primary .dt-meta-left,
+.dt-meta-primary .dt-meta-left{
+  display:flex !important;
+  flex-direction:row !important;
+  flex-wrap:nowrap !important;
+  align-items:center !important;
+  gap:6px !important;
+  flex:0 1 auto !important;
+  width:auto !important;
+  max-width:calc(100% - 40px);
+  min-width:0;
+  margin:0 !important;
+  overflow-x:auto;
+  overflow-y:hidden;
+  scrollbar-width:none;
+}
+.dt-meta-primary .dt-meta-left::-webkit-scrollbar{display:none}
 .dt-meta-primary .dt-meta-right{
-  display:contents !important; /* flatten into one flex row */
+  display:flex !important;
+  align-items:center !important;
+  justify-content:flex-end !important;
+  flex:0 0 auto !important;
+  width:auto !important;
+  margin-left:auto !important;
+  gap:0 !important;
 }
 .dt-meta-primary .sl-chip,
-.dt-meta-primary .m3-split,
-.dt-meta-primary .dt-meta-more-btn{
+.dt-meta-primary .m3-split{
   flex:0 0 auto !important;
   max-width:none !important;
-  min-width:0;
   white-space:nowrap !important;
-  vertical-align:middle;
 }
 .dt-meta-primary .sl-chip{
   display:inline-flex !important;
@@ -2137,8 +2156,8 @@ button.pc-btn,
   font:inherit;
   font-size:12.5px;
   font-weight:600;
-  max-width:7.5rem;
-  min-width:3.5rem;
+  max-width:9rem;
+  min-width:3.2rem;
   text-overflow:ellipsis;
   white-space:nowrap;
   overflow:hidden;
@@ -2171,7 +2190,7 @@ button.pc-btn,
 }
 .dt-meta-primary .m3-split-main span{
   display:inline-block;
-  max-width:6.5rem;
+  max-width:7.5rem;
   overflow:hidden;
   text-overflow:ellipsis;
   white-space:nowrap;
@@ -2181,16 +2200,76 @@ button.pc-btn,
   min-width:28px;
   justify-content:center;
 }
-.dt-meta-primary .dt-chip-status select{
-  max-width:8.5rem;
-}
+.dt-meta-primary .dt-chip-status select{max-width:9rem}
 .dt-meta-primary .dt-meta-more-btn{
   width:32px;
   height:32px;
   flex:0 0 32px !important;
 }
 @media(min-width:640px){
-  .dt-meta-primary .sl-chip select{max-width:10rem}
+  .dt-meta-primary .sl-chip select{max-width:11rem}
   .dt-meta-primary .m3-split-main span{max-width:10rem}
   .dt-meta-primary .dt-chip-status select{max-width:11rem}
+}
+
+/* Update bar — readable buttons on dark teal surface */
+.upd-bar{
+  background:#0f5b54;
+  color:#fff;
+}
+.upd-bar-inner{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  width:100%;
+}
+.upd-bar-msg{
+  flex:1;
+  min-width:160px;
+  font-size:14px;
+  font-weight:600;
+  color:#fff;
+}
+.upd-bar-actions{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.upd-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  height:34px;
+  padding:0 14px;
+  border-radius:10px;
+  font-size:13px;
+  font-weight:700;
+  border:1px solid transparent;
+  cursor:pointer;
+  white-space:nowrap;
+  transition:background .14s,color .14s,border-color .14s,transform .1s;
+}
+.upd-btn:active{transform:scale(.97)}
+.upd-btn-apply{
+  background:#0a3d39;
+  color:#fff;
+  border-color:rgba(255,255,255,.18);
+}
+.upd-btn-apply:hover{background:#072e2b}
+.upd-btn-later{
+  background:#fff;
+  color:#0f5b54;
+  border-color:#fff;
+}
+.upd-btn-later:hover{background:#f0faf8}
+.upd-btn-stay{
+  background:transparent;
+  color:#fff;
+  border-color:rgba(255,255,255,.55);
+}
+.upd-btn-stay:hover{
+  background:rgba(255,255,255,.12);
+  border-color:#fff;
 }
