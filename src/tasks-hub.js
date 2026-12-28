@@ -348,9 +348,10 @@
     var S = x.getState();
     var h = document.getElementById('toasts');
     if (!h) return;
+    while (h.firstChild) h.removeChild(h.firstChild);
     var el = document.createElement('div');
     el.className = 'toast';
-    el.style.cssText = 'display:flex;align-items:center;gap:10px';
+    el.style.cssText = 'display:flex;align-items:center;gap:10px;pointer-events:auto';
     el.innerHTML = '<span>' + x.esc(msg) + '</span><button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="rh-undo-btn" style="color:#fff;border:1px solid rgba(255,255,255,.35);min-height:28px">Undo</button>';
     h.appendChild(el);
     var done = false;
@@ -530,30 +531,90 @@
     ];
   }
 
+  function parseTimeMins(hhmm) {
+    var m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || '').trim());
+    if (!m) return null;
+    var h = Number(m[1]), min = Number(m[2]);
+    if (h < 0 || h > 23 || min < 0 || min > 59) return null;
+    return h * 60 + min;
+  }
+
+  function itemDueDateStr(entry) {
+    var t = (entry && entry.task) || entry || {};
+    return String((t.fields && t.fields.dueDate) || t.followUpAt || (entry && (entry.due || entry.follow)) || '').slice(0, 10);
+  }
+
+  function isItemOverdue(entry, todayStr) {
+    var due = itemDueDateStr(entry);
+    var td = todayStr || c().now().slice(0, 10);
+    return Boolean(due) && due < td;
+  }
+
   function insertNowRow(todayItems, nowDate) {
     var d = nowDate instanceof Date ? nowDate : new Date();
     var hh = String(d.getHours()).padStart(2, '0');
     var mm = String(d.getMinutes()).padStart(2, '0');
     var nowHHMM = hh + ':' + mm;
+    var nowMins = d.getHours() * 60 + d.getMinutes();
     var nowLabel = 'NOW · ' + nowHHMM;
-    var list = Array.isArray(todayItems) ? todayItems.slice().sort(compareByDue) : [];
-    var insertIndex = 0;
+    var list = Array.isArray(todayItems) ? todayItems.slice() : [];
+
+    var timed = [];
+    var anyTimeDated = [];
+    var undated = [];
     for (var i = 0; i < list.length; i++) {
-      var tm = ((list[i].task && list[i].task.fields && list[i].task.fields.dueTime) || '').slice(0, 5);
-      if (tm && tm <= nowHHMM) {
-        insertIndex = i + 1;
-      } else if (!tm) {
-        insertIndex = i + 1;
+      var it = list[i];
+      var t = (it && it.task) || it || {};
+      var due = itemDueDateStr(it);
+      var tm = ((t.fields && t.fields.dueTime) || '').slice(0, 5);
+      var mins = parseTimeMins(tm);
+      if (mins !== null) {
+        timed.push({ entry: it, mins: mins });
+      } else if (due) {
+        anyTimeDated.push(it);
+      } else {
+        undated.push(it);
       }
     }
-    var out = list.slice();
-    out.splice(insertIndex, 0, { kind: 'now', label: nowLabel, hhmm: nowHHMM });
-    return { items: out, nowLabel: nowLabel, insertIndex: insertIndex };
+
+    timed.sort(function (a, b) {
+      if (a.mins !== b.mins) return a.mins - b.mins;
+      return compareByDue(a.entry, b.entry);
+    });
+    anyTimeDated.sort(compareByDue);
+    undated.sort(compareByDue);
+
+    var insertIndex = timed.length;
+    for (var j = 0; j < timed.length; j++) {
+      if (timed[j].mins > nowMins) {
+        insertIndex = j;
+        break;
+      }
+    }
+
+    var out = timed.map(function (x) { return x.entry; });
+    out.splice(insertIndex, 0, { kind: 'now', label: nowLabel, hhmm: nowHHMM, mins: nowMins });
+    if (anyTimeDated.length) {
+      out = out.concat(anyTimeDated);
+    }
+    if (undated.length) {
+      out.push({ kind: 'undated-divider', count: undated.length, label: 'No due date · ' + undated.length });
+      out = out.concat(undated);
+    }
+    return { items: out, nowLabel: nowLabel, insertIndex: insertIndex, undatedCount: undated.length };
   }
 
   function attachHubSwipe(rowEl, opts) {
     if (!rowEl || !opts) return;
     var startX = 0, startY = 0, dx = 0, active = false, locked = false;
+    var clearTransformNow = function () {
+      active = false;
+      locked = false;
+      dx = 0;
+      rowEl.style.transition = '';
+      rowEl.style.transform = '';
+      rowEl.removeAttribute('data-swipe-dir');
+    };
     var reset = function () {
       active = false;
       locked = false;
@@ -563,6 +624,12 @@
       rowEl.removeAttribute('data-swipe-dir');
       setTimeout(function () { rowEl.style.transition = ''; }, 170);
     };
+    var scrollHost = rowEl.closest && rowEl.closest('.rem-hub-scroll, .dash-main, .drawer-b');
+    if (scrollHost) {
+      scrollHost.addEventListener('scroll', function () {
+        if (active || locked || rowEl.style.transform) clearTransformNow();
+      }, { passive: true });
+    }
     rowEl.addEventListener('touchstart', function (e) {
       if (!e.touches || e.touches.length !== 1) return;
       if (e.target.closest('button,input,select,a')) return;
@@ -579,11 +646,10 @@
       var my = e.touches[0].clientY - startY;
       if (!locked) {
         if (Math.abs(my) > Math.abs(mx) && Math.abs(my) > 10) {
-          active = false;
-          rowEl.style.transform = '';
+          clearTransformNow();
           return;
         }
-        if (Math.abs(mx) > 12 && Math.abs(mx) > Math.abs(my) * 1.4) {
+        if (Math.abs(mx) > Math.abs(my) * 1.2 && Math.abs(mx) > 14) {
           locked = true;
         }
       }
@@ -594,8 +660,7 @@
       }
     }, { passive: true });
     rowEl.addEventListener('touchend', function () {
-      if (!active) return;
-      var finalDx = dx;
+      var finalDx = locked ? dx : 0;
       reset();
       if (finalDx > 68 && typeof opts.onComplete === 'function') {
         opts.onComplete();
@@ -603,23 +668,40 @@
         opts.onDelegate();
       }
     }, { passive: true });
-    rowEl.addEventListener('touchcancel', reset, { passive: true });
+    rowEl.addEventListener('touchcancel', clearTransformNow, { passive: true });
   }
 
   function renderTimelineHtml(list, renderCardFn, opts) {
     var x = c();
     var o = opts || {};
     var includeNow = o.includeNow !== false;
-    var items = includeNow ? insertNowRow(list, o.nowDate).items : (Array.isArray(list) ? list.slice().sort(compareByDue) : []);
+    var todayStr = o.todayStr || x.now().slice(0, 10);
+    var items;
+    if (includeNow) {
+      items = insertNowRow(list, o.nowDate).items;
+    } else {
+      var raw = Array.isArray(list) ? list.slice() : [];
+      var dated = raw.filter(function (it) { return Boolean(itemDueDateStr(it)); }).sort(compareByDue);
+      var undated = raw.filter(function (it) { return !itemDueDateStr(it); }).sort(compareByDue);
+      items = dated.slice();
+      if (undated.length) {
+        items.push({ kind: 'undated-divider', count: undated.length, label: 'No due date · ' + undated.length });
+        items = items.concat(undated);
+      }
+    }
     var idx = 0;
     return '<div class="tl-list">' + items.map(function (entry) {
       if (entry.kind === 'now') {
         return '<div class="tl-now-row" role="separator" aria-label="' + x.esc(entry.label) + '"><span>' + x.esc(entry.label) + '</span></div>';
       }
+      if (entry.kind === 'undated-divider') {
+        return '<div class="tl-undated-divider" role="separator" aria-label="' + x.esc(entry.label) + '"><span>' + x.esc(entry.label) + '</span></div>';
+      }
       var t = entry.task || {};
       var tm = ((t.fields && t.fields.dueTime) || '').slice(0, 5);
-      var timeLbl = tm || 'Any';
-      var isOd = !!entry.overdue;
+      var due = itemDueDateStr(entry);
+      var timeLbl = tm || (due ? 'Any' : '—');
+      var isOd = isItemOverdue(entry, todayStr);
       var isDel = entry.kind !== 'flow' && x.isWaitingOrDelegated(t);
       var barCls = isOd ? ' is-od' : (isDel ? ' is-del' : '');
       var cardHtml = typeof renderCardFn === 'function' ? renderCardFn(entry, idx++) : '';
@@ -629,6 +711,120 @@
         '<div class="tl-card-slot">' + cardHtml + '</div>' +
       '</div>';
     }).join('') + '</div>';
+  }
+
+  var _rafId = 0;
+  var _pendingRenderFns = [];
+  function scheduleRender(fn) {
+    if (typeof fn === 'function') _pendingRenderFns.push(fn);
+    if (_rafId) return;
+    var raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame : function (cb) { return setTimeout(cb, 16); };
+    _rafId = raf(function () {
+      _rafId = 0;
+      var fns = _pendingRenderFns.splice(0, _pendingRenderFns.length);
+      var seen = [];
+      for (var i = 0; i < fns.length; i++) {
+        if (seen.indexOf(fns[i]) === -1) seen.push(fns[i]);
+      }
+      for (var j = 0; j < seen.length; j++) {
+        try {
+          var res = seen[j]();
+          if (res && typeof res.catch === 'function') {
+            res.catch(function (err) {
+              console.error('[PCTasksHub] render error:', err);
+              try { c().toast('Display refresh failed — please retry'); } catch (_) {}
+            });
+          }
+        } catch (err) {
+          console.error('[PCTasksHub] render error:', err);
+          try { c().toast('Display refresh failed — please retry'); } catch (_) {}
+        }
+      }
+    });
+  }
+
+  var _clockStarted = false;
+  var _clockCb = null;
+  var _lastMinuteKey = '';
+  function startTimelineClock(onTick) {
+    _clockCb = typeof onTick === 'function' ? onTick : _clockCb;
+    if (_clockStarted) return;
+    _clockStarted = true;
+    var makeKey = function () {
+      var d = new Date();
+      return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate() + ' ' + d.getHours() + ':' + d.getMinutes();
+    };
+    _lastMinuteKey = makeKey();
+    var tick = function (force) {
+      var key = makeKey();
+      if (!force && key === _lastMinuteKey) return;
+      _lastMinuteKey = key;
+      if (typeof _clockCb === 'function') scheduleRender(_clockCb);
+    };
+    setInterval(function () {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      tick(false);
+    }, 60000);
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) tick(true);
+      });
+    }
+  }
+
+  var _refreshBusy = false;
+  var _lastRefreshAt = 0;
+  async function refreshQueue(btnEl, opts) {
+    var nowMs = Date.now();
+    if (_refreshBusy || (nowMs - _lastRefreshAt) < 360) return false;
+    _refreshBusy = true;
+    _lastRefreshAt = nowMs;
+    var x = c();
+    var o = opts || {};
+    var btns = [];
+    if (btnEl) btns.push(btnEl);
+    if (typeof document !== 'undefined') {
+      var qBtn = document.getElementById('queue-refresh-btn');
+      var hBtn = document.getElementById('rh-refresh-btn');
+      if (qBtn && btns.indexOf(qBtn) === -1) btns.push(qBtn);
+      if (hBtn && btns.indexOf(hBtn) === -1) btns.push(hBtn);
+    }
+    btns.forEach(function (b) {
+      b.classList.add('is-spinning');
+      b.setAttribute('aria-busy', 'true');
+    });
+    var started = Date.now();
+    try {
+      await x.refreshWorkspaceData();
+      x.scheduleReminderScan(true);
+      x.renderRemBarSummary();
+      if (typeof o.onRefresh === 'function') {
+        await o.onRefresh();
+      } else {
+        var S = x.getState();
+        if (S.module === 'dashboard' && typeof global.renderDashboard === 'function') {
+          scheduleRender(global.renderDashboard);
+        }
+        if (typeof document !== 'undefined' && document.getElementById('global-side-sheet') && document.getElementById('global-side-sheet').classList.contains('open')) {
+          scheduleRender(x.openReminderHub);
+        }
+      }
+      if (!o.silent) x.toast('Queue refreshed');
+      return true;
+    } catch (err) {
+      console.error('[PCTasksHub] refreshQueue error:', err);
+      try { x.toast('Refresh failed — please retry'); } catch (_) {}
+      return false;
+    } finally {
+      var remain = Math.max(0, 360 - (Date.now() - started));
+      setTimeout(function () {
+        btns.forEach(function (b) {
+          b.classList.remove('is-spinning');
+          b.removeAttribute('aria-busy');
+        });
+        _refreshBusy = false;
+      }, remain);
+    }
   }
 
   global.PCTasksHub = {
@@ -648,8 +844,13 @@
     parseQuickAddShorthand: parseQuickAddShorthand,
     compareByDue: compareByDue,
     getCategoryIcon: getCategoryIcon,
+    parseTimeMins: parseTimeMins,
+    isItemOverdue: isItemOverdue,
     insertNowRow: insertNowRow,
     renderTimelineHtml: renderTimelineHtml,
-    attachHubSwipe: attachHubSwipe
+    attachHubSwipe: attachHubSwipe,
+    scheduleRender: scheduleRender,
+    startTimelineClock: startTimelineClock,
+    refreshQueue: refreshQueue
   };
 })(typeof window !== 'undefined' ? window : globalThis);
