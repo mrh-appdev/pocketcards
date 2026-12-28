@@ -1809,3 +1809,27 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   outline:2px solid var(--pc-brand,#0f5b54);
   outline-offset:2px;
 }
+
+/* Pinned section — distinct block under Workspace filters */
+.sl-pin-section{margin:8px 0 4px;padding:0}
+.sl-pin-sec-lbl{display:flex;align-items:center;gap:6px;margin:4px 10px 6px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text3)}
+.sl-pin-sec-lbl .ico{opacity:.75}
+.sl-pin-list{display:flex;flex-direction:column;gap:2px;padding:0 4px 4px}
+.sl-pin-row{display:flex;align-items:center;gap:2px;min-width:0}
+.sl-pin-row .sl-pin-item{flex:1;min-width:0}
+.sl-pin-x{
+  flex-shrink:0;width:28px;height:28px;border:0;border-radius:8px;
+  background:transparent;color:var(--text3);cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;
+  opacity:0;transition:opacity .12s,background .12s;
+}
+.sl-pin-row:hover .sl-pin-x,.sl-pin-row:focus-within .sl-pin-x{opacity:1}
+.sl-pin-x:hover{background:var(--hover);color:var(--red,#b91c1c)}
+.ps-card-pin,.dt-pin-btn,.ps-card-star{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:28px;height:28px;border:0;border-radius:8px;
+  background:transparent;color:var(--text3);cursor:pointer;
+}
+.ps-card-pin.on,.dt-pin-btn.on,.ps-card-star.on{color:var(--pc-brand,#0f5b54);background:color-mix(in srgb,var(--pc-brand,#0f5b54) 12%,transparent)}
+.ps-card-pin:hover,.dt-pin-btn:hover,.ps-card-star:hover{background:var(--hover);color:var(--text)}
+.ps-card-star.on{color:var(--pc-amber,#D97706)}
