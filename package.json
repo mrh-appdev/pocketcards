@@ -1,6 +1,6 @@
 {
   "name": "pocketcards-pwa",
-  "version": "6.5.25",
+  "version": "6.5.26",
   "private": true,
   "description": "PocketCards — Hubs & Flows. Local-first PWA. Notes editor powered by Tiptap (MIT).",
   "license": "MIT",

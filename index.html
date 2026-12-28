@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=6.5.25" />
-<script src="./vendor/tiptap-note-editor.js?v=6.5.25" defer></script>
-<script src="./vendor/cytoscape.min.js?v=6.5.25" defer></script>
-<script src="./src/ui-components.js?v=6.5.25" defer></script>
-<script src="./src/tasks-hub.js?v=6.5.25" defer></script>
-<script src="./src/project-map.js?v=6.5.25" defer></script>
-<script src="./src/table-export.js?v=6.5.25" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=6.5.25" />
-<link rel="stylesheet" href="./styles/components.css?v=6.5.25" />
+<link rel="manifest" href="./manifest.webmanifest?v=6.5.26" />
+<script src="./vendor/tiptap-note-editor.js?v=6.5.26" defer></script>
+<script src="./vendor/cytoscape.min.js?v=6.5.26" defer></script>
+<script src="./src/ui-components.js?v=6.5.26" defer></script>
+<script src="./src/tasks-hub.js?v=6.5.26" defer></script>
+<script src="./src/project-map.js?v=6.5.26" defer></script>
+<script src="./src/table-export.js?v=6.5.26" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=6.5.26" />
+<link rel="stylesheet" href="./styles/components.css?v=6.5.26" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -2503,7 +2503,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:5,minor:25,build:'20261229.0047'};
+const APP_VER={significant:6,major:5,minor:26,build:'20261229.0055'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -8443,6 +8443,33 @@ async function promoteCheckboxToTask(tip,parentTask){
 /* Unified Detail Pane (Merged Action + Note, No 'X' button, Redesigned Function Bar) */
 async function renderDetailPane(host,optTaskId){
   if(!host)return;hideInlinePop();closeInAppPop();
+  const targetId=optTaskId!==undefined?optTaskId:S.activeId;
+  const tipAlive=host._tipTapNote&&host._tipTapNote.editor&&!host._tipTapNote.editor.isDestroyed;
+  const sameTaskMounted=tipAlive&&host._tipTapTaskId&&host._tipTapTaskId===targetId;
+  // Soft refresh: keep editor instance so typing is not interrupted
+  if(sameTaskMounted&&host._taskId===targetId&&host.querySelector('#dt-ed .ProseMirror')){
+    try{
+      const task=(S.allTasks||[]).find(t=>t.id===targetId);
+      if(task){
+        const titleEl=host.querySelector('#dt-title');
+        if(titleEl&&document.activeElement!==titleEl)titleEl.value=task.title||'';
+        const fBtn=host.querySelector('#dt-focus-btn');
+        if(fBtn){
+          fBtn.classList.toggle('on',!!task.focus);
+          fBtn.setAttribute('aria-pressed',task.focus?'true':'false');
+        }
+        const pinBtn=host.querySelector('.dt-pin-btn');
+        if(pinBtn&&typeof isHubPinned==='function'){
+          const pinned=isHubPinned('note',task.id);
+          pinBtn.classList.toggle('on',pinned);
+          pinBtn.setAttribute('aria-pressed',pinned?'true':'false');
+        }
+        // ensure still editable
+        if(typeof host._tipTapNote.editor.setEditable==='function')host._tipTapNote.editor.setEditable(true);
+      }
+    }catch(_){}
+    return;
+  }
   host._detRenderSeq=(host._detRenderSeq||0)+1;
   const detSeq=host._detRenderSeq;
   if(host.id==='sl-detail')S._detRenderSeq=detSeq;
@@ -8455,7 +8482,6 @@ async function renderDetailPane(host,optTaskId){
   }
   host._tipTapNote=null;host._tipTapTaskId=null;
   if(host.id==='sl-detail'){S._tipTapNote=null;S._tipTapNoteTaskId=null}
-  const targetId=optTaskId!==undefined?optTaskId:S.activeId;
   host._taskId=targetId;
   if(!targetId){host.innerHTML='<div>Select an item from the list to view details, notes, cover &amp; attachments</div>';return}
 
@@ -8727,19 +8753,34 @@ async function renderDetailPane(host,optTaskId){
       else if(initialHtml)tip.load(migrateLegacyNoteTasksHtml(initialHtml));
       // Ensure editor is editable for normal panes (split-screen disabled in v6.5.1)
       if(tip.editor&&typeof tip.editor.setEditable==='function'){
-        tip.editor.setEditable(!isReadOnly);
+        tip.editor.setEditable(true);
       }
     }finally{
       editorHydrating=false;_isLoadingEditor=false;
     }
-    if(isReadOnly&&tip.editor&&typeof tip.editor.setEditable==='function'){
-      tip.editor.setEditable(false);
+    if(tip.editor&&typeof tip.editor.setEditable==='function'){
+      tip.editor.setEditable(true);
     }
     host._tipTapNote=tip;
     host._tipTapTaskId=taskId;
     if(host.id==='sl-detail'){
       S._tipTapNote=tip;
       S._tipTapNoteTaskId=taskId;
+    }
+    // Click empty editor / chrome → focus caret so mobile + desktop can type
+    if(ed&&!ed._pcFocusWire){
+      ed._pcFocusWire=true;
+      ed.addEventListener('pointerdown',e=>{
+        if(e.target&&e.target.closest&&e.target.closest('a,button,input,select,textarea,label,.note-web-ref,.note-flow-ref,.note-link-ref,.note-att-ref,.note-task-ref'))return;
+        try{
+          const t=host._tipTapNote;
+          if(t&&t.editor&&!t.editor.isDestroyed){
+            if(!t.editor.isEditable)t.editor.setEditable(true);
+            // only force focus if not already focused inside
+            if(!t.editor.isFocused)t.editor.commands.focus('end');
+          }
+        }catch(_){}
+      });
     }
   }
   try{wireBacklinksClicks(host)}catch(_){}
@@ -9942,8 +9983,7 @@ async function renderDetailPane(host,optTaskId){
         ?`<svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`
         :(typeof ico==='function'?ico('bookmark',15):'');
     }
-    if(isFs&&document.body.contains(host))renderDetailPane(host);
-    else if(S.module==='workspace')renderWorkspace();
+    if(S.module==='workspace')paintHubListRows(document.querySelector('#sl-rows-host'));
     toast(task.focus?'Marked focus':'Focus cleared');
   });
   host.querySelector('#dt-rec-btn').onclick=e=>{
@@ -15336,6 +15376,11 @@ async function main(){
     await loadSettings();
     const projs=await dbAll('projects');
     if(!S.settings.onboarded&&!projs.length){showOnboardingWizard();return}
+    // Ensure onboarding never blocks the app after first run
+    try{
+      const onb=document.getElementById('onboarding');
+      if(onb&&S.settings.onboarded){onb.hidden=true;onb.setAttribute('aria-hidden','true');}
+    }catch(_){}
     if(!S.settings.onboarded&&projs.length){S.settings.onboarded=true;await saveSettings({onboarded:true})}
     if(S.settings.pinHash)showLock('enter');else{S.unlocked=true;await bootApp()}
   }catch(err){
