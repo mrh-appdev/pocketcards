@@ -1951,3 +1951,127 @@ button.sl-nav-item.sl-pin-item{
     padding-top:16px;
   }
 }
+
+/* ===== v6.5.20 design system: rounded rect controls ===== */
+.pc-btn,
+.fn-btn,
+.btn,
+button.pc-btn,
+.rem-hub-add-chip,
+.rem-hub-tab,
+.v95-q-tab,
+.seg-tabs button,
+.m3-split-main,
+.m3-split-more,
+.sl-switch-btn,
+.sl-nav-item,
+.hub-card-menu .pc-menu-item,
+.ps-card-pin,
+.ps-card-star,
+.card-act-seg{
+  border-radius:10px !important;
+}
+.pc-btn--sm,
+.fn-btn,
+.card-act-seg,
+.rem-hub-add-chip{
+  border-radius:9px !important;
+}
+/* Segmented tabs = rounded rectangle track + items */
+.seg-tabs,
+.rem-hub-tabs,
+.v95-q-tabs{
+  display:inline-flex;
+  gap:4px;
+  padding:4px;
+  border-radius:12px;
+  background:color-mix(in srgb,var(--card2) 80%,transparent);
+  border:1px solid var(--line);
+}
+.seg-tabs button,
+.rem-hub-tab,
+.v95-q-tab{
+  border-radius:9px !important;
+  border:0;
+  background:transparent;
+  min-height:32px;
+  padding:6px 12px;
+  font-weight:600;
+}
+.seg-tabs button[aria-selected="true"],
+.seg-tabs button.on,
+.rem-hub-tab.on,
+.v95-q-tab[aria-selected="true"]{
+  background:var(--surface,#fff);
+  box-shadow:0 1px 2px rgba(15,23,42,.06);
+  color:var(--pc-brand,#0f5b54);
+}
+/* Focus + Pin button group */
+.pc-btn-group,
+.dt-focus-pin-group{
+  display:inline-flex;
+  align-items:center;
+  gap:0;
+  border:1px solid var(--line);
+  border-radius:10px;
+  overflow:hidden;
+  background:var(--surface,#fff);
+  flex-shrink:0;
+}
+.pc-btn-group > .fn-btn,
+.dt-focus-pin-group > .fn-btn{
+  border:0 !important;
+  border-radius:0 !important;
+  margin:0;
+  min-width:36px;
+  min-height:34px;
+  background:transparent;
+}
+.pc-btn-group > .fn-btn + .fn-btn,
+.dt-focus-pin-group > .fn-btn + .fn-btn{
+  border-left:1px solid var(--line) !important;
+}
+.dt-focus-pin-group .fn-btn.on,
+#dt-focus-btn.on{
+  color:var(--pc-amber,#D97706);
+  background:color-mix(in srgb,var(--pc-amber,#D97706) 12%,transparent);
+}
+.dt-focus-pin-group .dt-pin-btn.on{
+  color:var(--pc-brand,#0f5b54);
+  background:color-mix(in srgb,var(--pc-brand,#0f5b54) 12%,transparent);
+}
+/* Dashboard quick-add matches rem hub */
+.v95-q-add.rem-hub-add-wrap{
+  margin:8px 0 10px;
+}
+.v95-q-add-row{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.v95-q-add-row input{
+  flex:1;
+  min-width:0;
+  border:0;
+  background:transparent;
+  font:inherit;
+  outline:none;
+}
+.v95-q-add-plus{color:var(--pc-brand,#0f5b54);display:inline-flex;flex-shrink:0}
+.v95-q-add:not(.is-expanded) .v95-q-add-opts,
+.v95-q-add:not(.is-expanded) .rh-add-hint{display:none !important}
+/* Card menu icons */
+.hub-card-menu .pc-menu-item{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.hub-card-menu .pc-menu-item .ico{
+  flex-shrink:0;
+  opacity:.85;
+}
+/* Focus bookmark filled when on */
+.focus-ico-btn.on svg,
+#dt-focus-btn.on svg{
+  fill:currentColor;
+}
