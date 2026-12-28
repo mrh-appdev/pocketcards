@@ -1833,3 +1833,58 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .ps-card-pin.on,.dt-pin-btn.on,.ps-card-star.on{color:var(--pc-brand,#0f5b54);background:color-mix(in srgb,var(--pc-brand,#0f5b54) 12%,transparent)}
 .ps-card-pin:hover,.dt-pin-btn:hover,.ps-card-star:hover{background:var(--hover);color:var(--text)}
 .ps-card-star.on{color:var(--pc-amber,#D97706)}
+
+/* Keep pin/delete visible when note title is long */
+.sl-det-title-row .dt-pin-btn,
+.sl-det-title-row #dt-del,
+.sl-det-title-row .fn-btn{
+  flex:0 0 auto;
+}
+.sl-det-top .dt-pin-btn.on,
+#dt-pin-note-top.on{color:var(--pc-brand,#0f5b54)}
+
+/* Pinned items: always left-align title (never centered) */
+.sl-pin-section .sl-pin-item,
+.sl-pin-row .sl-nav-item.sl-pin-item,
+button.sl-nav-item.sl-pin-item{
+  display:flex !important;
+  flex-direction:row !important;
+  justify-content:flex-start !important;
+  align-items:center !important;
+  text-align:left !important;
+  width:100%;
+  min-height:36px;
+  padding:8px 10px;
+  gap:10px;
+}
+.sl-pin-section .sl-pin-item .sl-nav-txt,
+.sl-pin-row .sl-pin-item .sl-nav-txt{
+  flex:1 1 auto;
+  min-width:0;
+  text-align:left !important;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.sl-pin-section .sl-pin-item .ico{
+  flex:0 0 auto;
+}
+
+/* Pinned items: left-align title text */
+.sl-pin-item,
+.sl-pin-item .sl-nav-txt,
+.sl-pin-row .sl-nav-item{
+  text-align:left !important;
+  justify-content:flex-start !important;
+}
+.sl-pin-item .sl-nav-txt{
+  flex:1;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.sl-pin-section .sl-pin-sec-lbl{
+  justify-content:flex-start;
+  text-align:left;
+}
