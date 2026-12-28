@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=6.5.22" />
-<script src="./vendor/tiptap-note-editor.js?v=6.5.22" defer></script>
-<script src="./vendor/cytoscape.min.js?v=6.5.22" defer></script>
-<script src="./src/ui-components.js?v=6.5.22" defer></script>
-<script src="./src/tasks-hub.js?v=6.5.22" defer></script>
-<script src="./src/project-map.js?v=6.5.22" defer></script>
-<script src="./src/table-export.js?v=6.5.22" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=6.5.22" />
-<link rel="stylesheet" href="./styles/components.css?v=6.5.22" />
+<link rel="manifest" href="./manifest.webmanifest?v=6.5.23" />
+<script src="./vendor/tiptap-note-editor.js?v=6.5.23" defer></script>
+<script src="./vendor/cytoscape.min.js?v=6.5.23" defer></script>
+<script src="./src/ui-components.js?v=6.5.23" defer></script>
+<script src="./src/tasks-hub.js?v=6.5.23" defer></script>
+<script src="./src/project-map.js?v=6.5.23" defer></script>
+<script src="./src/table-export.js?v=6.5.23" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=6.5.23" />
+<link rel="stylesheet" href="./styles/components.css?v=6.5.23" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -2501,7 +2501,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:5,minor:22,build:'20261229.0012'};
+const APP_VER={significant:6,major:5,minor:23,build:'20261229.0022'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -8518,9 +8518,9 @@ async function renderDetailPane(host,optTaskId){
           <div class="dt-meta-left">
             <label class="sl-chip dt-chip-proj">${ico('folder',13)} <select id="dt-proj" aria-label="Project"><option value="" ${!task.projectId?'selected':''}>N/A</option>${[['active','Active'],['not-started','Not Started'],['on-hold','On Hold'],['closed','Closed']].map(([st,lbl])=>{const grp=S.projects.filter(p=>(p.status||'active')===st||(st==='closed'&&p.status==='completed'));return grp.length?`<optgroup label="${lbl}">${grp.map(p=>`<option value="${p.id}" ${p.id===task.projectId?'selected':''}>${esc(p.code)}</option>`).join('')}</optgroup>`:''}).join('')}</select></label>
             <span class="m3-split" id="dt-date-split">
-              <button type="button" class="m3-split-main ${od?'on':''}" id="dt-due-btn" title="Set due date &amp; time">${ico('cal',14)} <span>${esc(task.fields?.dueDate?(task.fields.dueDate+(task.fields.dueTime?' '+task.fields.dueTime.slice(0,5):'')):'Due date')}</span></button>
+              <button type="button" class="m3-split-main ${od?'on':''}" id="dt-due-btn" title="Set due date &amp; time">${ico('cal',13)} <span>${esc(task.fields?.dueDate||'Due')}</span></button>
               <span class="m3-split-sep"></span>
-              <button type="button" class="m3-split-more" id="dt-rec-btn" title="Recurrence (${esc(task.fields?.recurrence||'None')})">↻${task.fields?.recurrence?' '+esc(task.fields.recurrence):''} ▾</button>
+              <button type="button" class="m3-split-more" id="dt-rec-btn" title="Recurrence (${esc(task.fields?.recurrence||'None')})">${task.fields?.recurrence?esc(task.fields.recurrence):'↻'}</button>
             </span>
           </div>
           <div class="dt-meta-right">
