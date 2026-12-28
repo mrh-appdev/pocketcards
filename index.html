@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=6.5.23" />
-<script src="./vendor/tiptap-note-editor.js?v=6.5.23" defer></script>
-<script src="./vendor/cytoscape.min.js?v=6.5.23" defer></script>
-<script src="./src/ui-components.js?v=6.5.23" defer></script>
-<script src="./src/tasks-hub.js?v=6.5.23" defer></script>
-<script src="./src/project-map.js?v=6.5.23" defer></script>
-<script src="./src/table-export.js?v=6.5.23" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=6.5.23" />
-<link rel="stylesheet" href="./styles/components.css?v=6.5.23" />
+<link rel="manifest" href="./manifest.webmanifest?v=6.5.25" />
+<script src="./vendor/tiptap-note-editor.js?v=6.5.25" defer></script>
+<script src="./vendor/cytoscape.min.js?v=6.5.25" defer></script>
+<script src="./src/ui-components.js?v=6.5.25" defer></script>
+<script src="./src/tasks-hub.js?v=6.5.25" defer></script>
+<script src="./src/project-map.js?v=6.5.25" defer></script>
+<script src="./src/table-export.js?v=6.5.25" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=6.5.25" />
+<link rel="stylesheet" href="./styles/components.css?v=6.5.25" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -614,8 +614,8 @@ html[data-theme="dark"] .dash-metric .m-ico,html[data-theme="dark"] .dash-metric
 .sl-meta-group .pill,.sl-meta-group .owner-chip{min-height:32px;height:32px;padding:0 8px;border-radius:10px;font-size:13px;font-weight:600;line-height:1;display:inline-flex;align-items:center;gap:6px}
 /* Note meta: project left, status right; owners/tags collapsible via … */
 .dt-meta-primary{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
-.dt-meta-left,.dt-meta-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
-.dt-meta-right{margin-left:auto}
+.dt-meta-left,.dt-meta-right{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:0;width:auto}
+.dt-meta-right{margin-left:auto;flex:0 0 auto}
 .dt-meta-primary .m3-split{margin:0;min-height:32px;height:32px;border-radius:9999px}
 .dt-meta-primary .m3-split-main,.dt-meta-primary .m3-split-more{height:32px;min-height:32px;padding:0 10px}
 .dt-meta-more-btn{display:inline-flex!important;align-items:center;justify-content:center;width:32px;height:32px;min-height:32px;padding:0;border-radius:10px;border:1px solid var(--line);background:var(--subtle);color:var(--text2);cursor:pointer;flex-shrink:0;transition:background .14s,color .14s,border-color .14s,box-shadow .14s}
@@ -1818,11 +1818,13 @@ html[data-low-end="true"] .ps-dialog{backdrop-filter:none!important;-webkit-back
 </main>
 <div class="rem-bar" id="rem-bar"></div>
 <div class="upd-bar" id="upd-bar">
-  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-    <span style="flex:1;min-width:180px">A newer build of PocketCards is ready.</span>
-    <button type="button" class="btn btn-p btn-sm" id="upd-apply">Apply &amp; Reload</button>
-    <button type="button" class="btn btn-s btn-sm" id="upd-later" style="color:var(--text)">Later</button>
-    <button type="button" class="btn btn-g btn-sm" id="upd-stay" style="color:#fff">Stay on this build</button>
+  <div class="upd-bar-inner">
+    <span class="upd-bar-msg">A newer build of PocketCards is ready.</span>
+    <div class="upd-bar-actions">
+      <button type="button" class="upd-btn upd-btn-apply" id="upd-apply">Apply &amp; Reload</button>
+      <button type="button" class="upd-btn upd-btn-later" id="upd-later">Later</button>
+      <button type="button" class="upd-btn upd-btn-stay" id="upd-stay">Stay on this build</button>
+    </div>
   </div>
 </div>
 <button type="button" class="quick-note-fab" id="quick-note-fab" title="Quick note" aria-label="New quick note" hidden></button>
@@ -2501,7 +2503,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:5,minor:23,build:'20261229.0022'};
+const APP_VER={significant:6,major:5,minor:25,build:'20261229.0047'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -8522,9 +8524,9 @@ async function renderDetailPane(host,optTaskId){
               <span class="m3-split-sep"></span>
               <button type="button" class="m3-split-more" id="dt-rec-btn" title="Recurrence (${esc(task.fields?.recurrence||'None')})">${task.fields?.recurrence?esc(task.fields.recurrence):'↻'}</button>
             </span>
+            <label class="sl-chip dt-chip-status">● <select id="dt-status" data-prev="${esc(curStatusKey)}" ${isReadOnly?'disabled':''} aria-label="Status">${Status.allOptions().map(v=>`<option value="${esc(v)}" ${curStatusKey===v?'selected':''}>${esc(Status.label(v))}</option>`).join('')}</select></label>
           </div>
           <div class="dt-meta-right">
-            <label class="sl-chip dt-chip-status">● <select id="dt-status" data-prev="${esc(curStatusKey)}" ${isReadOnly?'disabled':''} aria-label="Status">${Status.allOptions().map(v=>`<option value="${esc(v)}" ${curStatusKey===v?'selected':''}>${esc(Status.label(v))}</option>`).join('')}</select></label>
             <button type="button" class="dt-meta-more-btn pc-btn pc-btn--ghost pc-icon-btn" id="dt-meta-toggle" aria-expanded="false" title="Owners &amp; tags" aria-label="Owners and tags">${ico('more',16)}</button>
           </div>
         </div>
