@@ -1181,3 +1181,327 @@
     .pm-edit-controls .sel{flex:1;min-width:120px}
   }
 }
+
+
+/* ===== v6.5.1: Solid highlight fills, no project progress, single-column map ===== */
+.dash-highlights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.dash-highlights .dash-hl.v95-kpi,
+.dash-highlights .dash-signal-chip.dash-hl{
+  position:relative;overflow:hidden;border-radius:16px;border:none!important;
+  transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;
+  color:#fff!important;
+}
+.dash-highlights .dash-hl:hover{transform:translateY(-1px);filter:brightness(1.05);box-shadow:0 6px 18px rgba(15,23,42,.12)}
+.dash-highlights .dash-hl:active{transform:scale(.985)}
+.dash-highlights .dash-hl .sg-n{color:#fff!important;font-weight:800}
+.dash-highlights .dash-hl .v95-kpi-lbl{color:rgba(255,255,255,.92)!important;font-weight:700}
+.dash-highlights .dash-hl--od,
+.dash-highlights .dash-hl--od.v95-kpi,
+.dash-highlights .dash-hl--od.v95-kpi.on{background:#f59e0b!important;background-image:none!important}
+.dash-highlights .dash-hl--focus,
+.dash-highlights .dash-hl--focus.v95-kpi,
+.dash-highlights .dash-hl--focus.v95-kpi.on{background:#6366f1!important;background-image:none!important}
+.dash-highlights .dash-hl--wait,
+.dash-highlights .dash-hl--wait.v95-kpi,
+.dash-highlights .dash-hl--wait.v95-kpi.on{background:#0f5b54!important;background-image:none!important}
+.dash-highlights .dash-hl.on{box-shadow:0 0 0 2px rgba(255,255,255,.55),0 4px 12px rgba(15,23,42,.18)!important}
+
+/* Hide any residual project-progress markup */
+.dash-proj-progress,.dash-prog-list,.dash-prog-row,.dash-prog-ring{display:none!important}
+
+.v95-comments-panel,.dash-comments-panel{position:static!important;align-self:start;max-height:none;overflow:visible;transform:none}
+.v95-dash-main{position:relative}
+.v95-dash-main::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse 60% 40% at 12% 0%,color-mix(in srgb,var(--pc-brand,#0F5B54) 10%,transparent),transparent 70%),radial-gradient(ellipse 50% 35% at 88% 8%,color-mix(in srgb,#6366f1 8%,transparent),transparent 65%)}
+.v95-dash-main>*{position:relative;z-index:1}
+.topbar,.pc-topbar,.sl-top,.app-topbar{backdrop-filter:saturate(1.2) blur(12px);-webkit-backdrop-filter:saturate(1.2) blur(12px)}
+
+/* Single topbar Create button (no caret split) */
+.pc-plus-wrap:not(.pc-btn--split){
+  display:inline-flex;align-items:stretch;border-radius:10px;overflow:hidden;
+  border:1px solid color-mix(in srgb,var(--pc-brand,#0F5B54) 35%,var(--line));
+  background:var(--pc-brand,#0F5B54);
+}
+.pc-plus-wrap:not(.pc-btn--split) .pc-plus-main{
+  display:inline-flex;align-items:center;gap:6px;padding:0 14px;height:36px;min-height:36px;
+  border:none;background:transparent;color:#fff;font-weight:700;font-size:13px;cursor:pointer;
+}
+.pc-plus-wrap:not(.pc-btn--split) .pc-plus-main:hover{filter:brightness(1.06)}
+.pc-plus-wrap:not(.pc-btn--split) .pc-plus-caret{display:none!important}
+
+/* Force Project Map single-column stacked canvas + inspector */
+.pm-workspace{grid-template-columns:minmax(0,1fr)!important}
+.pm-inspector{max-height:min(32vh,280px)}
+
+/* Split-screen chrome suppressed */
+.sl-shell.is-split .sl-detail-right,
+.sl-split-only,#sl-split-resizer,#sl-detail-right,.sl-split-pane-bar{display:none!important}
+
+@media (max-width:767px){
+  .dash-highlights{gap:8px}
+  .dash-hl{padding:10px 11px}
+}
+
+
+/* ===== v6.5.1 UX polish: editable action cards, softer chrome, clearer targets ===== */
+.note-editor ul[data-type="taskList"] li,
+.note-editor .note-task-list li,
+.note-editor li.note-task,
+.note-editor .note-task{
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  padding:8px 10px;
+  margin:6px 0;
+  border-radius:12px;
+  border:1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  background:color-mix(in srgb, var(--card2) 88%, var(--surface));
+  transition:border-color .14s, box-shadow .14s, background .14s;
+}
+.note-editor ul[data-type="taskList"] li:hover,
+.note-editor .note-task:hover{
+  border-color:color-mix(in srgb, var(--pc-brand,#0F5B54) 28%, var(--line));
+  box-shadow:0 1px 4px rgba(15,23,42,.06);
+}
+.note-editor ul[data-type="taskList"] li > label{
+  flex-shrink:0;
+  margin-top:2px;
+  cursor:pointer;
+}
+.note-editor ul[data-type="taskList"] li > div,
+.note-editor .note-task .nt-text,
+.note-editor li.note-task > div{
+  flex:1;
+  min-width:0;
+  outline:none;
+  line-height:1.45;
+  cursor:text;
+  user-select:text;
+  -webkit-user-select:text;
+}
+.note-editor ul[data-type="taskList"] li[data-checked="true"] > div,
+.note-editor .note-task.done .nt-text,
+.note-editor li.note-task[data-checked="true"] > div{
+  text-decoration:line-through;
+  color:var(--text3);
+}
+
+/* Editor focus ring & breathing room */
+.note-editor.ProseMirror{
+  min-height:260px;
+  padding:14px 12px 28px;
+  border-radius:14px;
+  transition:box-shadow .16s ease, background .16s ease;
+}
+.note-editor.ProseMirror:focus,
+.note-editor.ProseMirror.ProseMirror-focused{
+  box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--pc-brand,#0F5B54) 22%, transparent);
+  background:color-mix(in srgb, var(--surface) 92%, var(--pc-brand,#0F5B54) 4%);
+}
+
+/* Detail pane polish */
+.sl-det-top{
+  gap:8px;
+  padding:10px 12px;
+  border-bottom:1px solid color-mix(in srgb, var(--line) 85%, transparent);
+  background:color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+}
+.sl-det-title{
+  font-size:20px;
+  font-weight:700;
+  letter-spacing:-.02em;
+  border-radius:8px;
+  padding:4px 6px;
+  transition:background .14s, box-shadow .14s;
+}
+.sl-det-title:focus{
+  background:color-mix(in srgb, var(--brand-soft) 55%, transparent);
+  box-shadow:0 0 0 2px color-mix(in srgb, var(--pc-brand,#0F5B54) 18%, transparent);
+  outline:none;
+}
+.sl-chips .sl-chip,
+.dt-meta-primary .sl-chip{
+  border-radius:999px;
+  transition:background .14s, border-color .14s, transform .12s;
+}
+.sl-chips .sl-chip:hover,
+.dt-meta-primary .sl-chip:hover{
+  border-color:color-mix(in srgb, var(--pc-brand,#0F5B54) 30%, var(--line));
+}
+.att-chip{
+  border-radius:10px;
+  padding:6px 8px;
+  transition:background .14s, border-color .14s;
+}
+.att-chip:hover{
+  border-color:color-mix(in srgb, var(--pc-brand,#0F5B54) 28%, var(--line));
+  background:color-mix(in srgb, var(--brand-soft) 40%, var(--surface));
+}
+
+/* Hub / queue card polish */
+.rem-hub-row,
+.hub-row,
+.v95-q-body .rem-hub-row{
+  border-radius:14px;
+  transition:transform .12s ease, box-shadow .14s ease, border-color .14s ease;
+}
+.rem-hub-row:hover,
+.hub-row:hover{
+  box-shadow:0 4px 14px rgba(15,23,42,.07);
+}
+.card-act-group button,
+.card-act-seg{
+  transition:background .14s, color .14s, transform .12s;
+}
+.card-act-group button:active,
+.card-act-seg:active{
+  transform:scale(.96);
+}
+
+/* Softer buttons / focus */
+.pc-btn, .btn, .fn-btn, .seg-tabs button, .nav-proj-seg{
+  transition:background .14s, color .14s, border-color .14s, box-shadow .14s, transform .12s;
+}
+.pc-btn:active, .btn:active, .fn-btn:active{
+  transform:scale(.98);
+}
+.pc-btn:focus-visible,
+.btn:focus-visible,
+.fn-btn:focus-visible,
+.seg-tabs button:focus-visible,
+.dash-hl:focus-visible,
+.sl-row:focus-visible{
+  outline:2px solid var(--pc-brand,#0F5B54);
+  outline-offset:2px;
+}
+
+/* Empty states */
+.v95-q-empty,
+.sl-empty,
+.rem-hub-empty{
+  border:1px dashed color-mix(in srgb, var(--line) 90%, transparent);
+  border-radius:14px;
+  padding:18px 16px;
+  color:var(--text3);
+  background:color-mix(in srgb, var(--card2) 70%, transparent);
+  text-align:center;
+  font-size:13px;
+  line-height:1.5;
+}
+
+
+/* ===== v6.5.3: Unified button system + meta row + polish ===== */
+.pc-btn,
+.btn,
+.fn-btn,
+.card-act-seg,
+.nav-proj-seg,
+.seg-tabs button,
+.m3-split-main,
+.m3-split-more{
+  font-family:inherit;
+  font-weight:600;
+  border-radius:10px;
+  transition:background .14s ease,color .14s ease,border-color .14s ease,box-shadow .14s ease,transform .12s ease;
+}
+.pc-btn,
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-height:34px;
+  padding:0 12px;
+  border:1px solid transparent;
+  cursor:pointer;
+  line-height:1.2;
+  white-space:nowrap;
+}
+.pc-btn--sm,
+.btn-sm,
+.btn.btn-sm{
+  min-height:30px;
+  padding:0 10px;
+  font-size:12.5px;
+  border-radius:9px;
+}
+.pc-btn--primary,
+.btn-p{
+  background:var(--pc-brand,#0F5B54);
+  color:#fff;
+  border-color:color-mix(in srgb, var(--pc-brand,#0F5B54) 80%, #000);
+}
+.pc-btn--primary:hover,
+.btn-p:hover{filter:brightness(1.06)}
+.pc-btn--secondary,
+.btn-s,
+.btn-g{
+  background:var(--surface);
+  color:var(--text);
+  border-color:var(--line);
+}
+.pc-btn--secondary:hover,
+.btn-s:hover,
+.btn-g:hover{background:var(--hover)}
+.pc-btn--ghost,
+.fn-btn{
+  background:transparent;
+  color:var(--text2);
+  border-color:transparent;
+}
+.pc-btn--ghost:hover,
+.fn-btn:hover{background:var(--hover);color:var(--text)}
+.pc-btn--destructive,
+.btn-d,
+.fn-btn.danger{
+  background:transparent;
+  color:var(--red);
+  border-color:transparent;
+}
+.pc-btn--destructive:hover,
+.btn-d:hover,
+.fn-btn.danger:hover{background:var(--red-bg);color:var(--red)}
+.pc-icon-btn{
+  width:34px;min-width:34px;height:34px;min-height:34px;padding:0;border-radius:10px;
+}
+.pc-btn:active,
+.btn:active,
+.fn-btn:active,
+.nav-proj-seg:active,
+.card-act-seg:active{transform:scale(.98)}
+
+.nav-proj-group{
+  display:flex;width:100%;
+}
+.nav-proj-group .nav-proj-seg{
+  flex:1;
+  justify-content:center;
+  min-height:34px;
+  border-radius:10px;
+  border:1px solid var(--line);
+  background:var(--surface);
+  color:var(--text2);
+}
+.nav-proj-group .nav-proj-seg.on,
+.nav-proj-group .nav-proj-seg:hover{
+  background:var(--brand-soft);
+  color:var(--md-on-primary-container);
+  border-color:color-mix(in srgb, var(--pc-brand,#0F5B54) 28%, var(--line));
+}
+
+/* Meta row responsive */
+@media (max-width:767px){
+  .dt-meta-primary{gap:8px}
+  .dt-meta-left,.dt-meta-right{width:100%}
+  .dt-meta-right{justify-content:flex-end}
+}
+
+/* Preserve PC-only visibility gates after unified .pc-btn display rules */
+.v95-pc-map-btn,
+.v95-pc-hub-btn{display:none!important}
+@media (min-width: 1120px){
+  .v95-pc-map-btn,
+  .v95-pc-hub-btn{display:inline-flex!important}
+}
+.sl-split-only{display:none!important}
