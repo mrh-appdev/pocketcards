@@ -2090,37 +2090,107 @@ button.pc-btn,
   color:var(--pc-brand,#0f5b54) !important;
   background:color-mix(in srgb,var(--pc-brand,#0f5b54) 14%, transparent) !important;
 }
-/* Meta primary: project + due + status on one row */
+/* Meta primary: clean single row — no overlap */
 .sl-chips.dt-meta-primary{
   display:flex !important;
+  flex-direction:row !important;
   flex-wrap:nowrap !important;
-  align-items:center;
-  gap:6px;
+  align-items:center !important;
+  gap:6px !important;
+  width:100%;
+  max-width:100%;
   overflow-x:auto;
+  overflow-y:hidden;
   -webkit-overflow-scrolling:touch;
-  padding-bottom:2px;
+  scrollbar-width:none;
+  padding:2px 0 6px;
+  box-sizing:border-box;
 }
+.sl-chips.dt-meta-primary::-webkit-scrollbar{display:none}
 .dt-meta-primary .dt-meta-left,
 .dt-meta-primary .dt-meta-right{
-  display:flex !important;
-  flex-wrap:nowrap !important;
-  align-items:center;
-  gap:6px;
-  margin-left:0 !important;
-  min-width:0;
+  display:contents !important; /* flatten into one flex row */
 }
-.dt-meta-primary .dt-meta-right{margin-left:0 !important;flex-shrink:0}
 .dt-meta-primary .sl-chip,
-.dt-meta-primary .m3-split{
-  flex-shrink:0;
-  max-width:42vw;
+.dt-meta-primary .m3-split,
+.dt-meta-primary .dt-meta-more-btn{
+  flex:0 0 auto !important;
+  max-width:none !important;
+  min-width:0;
+  white-space:nowrap !important;
+  vertical-align:middle;
+}
+.dt-meta-primary .sl-chip{
+  display:inline-flex !important;
+  align-items:center;
+  gap:4px;
+  height:32px;
+  min-height:32px;
+  max-height:32px;
+  padding:0 8px;
+  box-sizing:border-box;
+  overflow:hidden;
 }
 .dt-meta-primary .sl-chip select{
-  max-width:28vw;
+  border:0;
+  background:transparent;
+  font:inherit;
+  font-size:12.5px;
+  font-weight:600;
+  max-width:7.5rem;
+  min-width:3.5rem;
   text-overflow:ellipsis;
+  white-space:nowrap;
+  overflow:hidden;
+  padding:0;
+  margin:0;
+  height:auto;
 }
-@media(min-width:700px){
-  .dt-meta-primary .sl-chip,
-  .dt-meta-primary .m3-split{max-width:none}
-  .dt-meta-primary .sl-chip select{max-width:180px}
+.dt-meta-primary .m3-split{
+  display:inline-flex !important;
+  align-items:center;
+  height:32px;
+  min-height:32px;
+  max-height:32px;
+  overflow:hidden;
+  border-radius:10px !important;
+}
+.dt-meta-primary .m3-split-main,
+.dt-meta-primary .m3-split-more{
+  display:inline-flex !important;
+  align-items:center;
+  gap:4px;
+  height:32px !important;
+  min-height:32px !important;
+  max-height:32px !important;
+  padding:0 8px !important;
+  white-space:nowrap !important;
+  overflow:hidden;
+  line-height:1 !important;
+  font-size:12.5px !important;
+}
+.dt-meta-primary .m3-split-main span{
+  display:inline-block;
+  max-width:6.5rem;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.dt-meta-primary .m3-split-more{
+  padding:0 6px !important;
+  min-width:28px;
+  justify-content:center;
+}
+.dt-meta-primary .dt-chip-status select{
+  max-width:8.5rem;
+}
+.dt-meta-primary .dt-meta-more-btn{
+  width:32px;
+  height:32px;
+  flex:0 0 32px !important;
+}
+@media(min-width:640px){
+  .dt-meta-primary .sl-chip select{max-width:10rem}
+  .dt-meta-primary .m3-split-main span{max-width:10rem}
+  .dt-meta-primary .dt-chip-status select{max-width:11rem}
 }
