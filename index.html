@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=6.5.26" />
-<script src="./vendor/tiptap-note-editor.js?v=6.5.26" defer></script>
-<script src="./vendor/cytoscape.min.js?v=6.5.26" defer></script>
-<script src="./src/ui-components.js?v=6.5.26" defer></script>
-<script src="./src/tasks-hub.js?v=6.5.26" defer></script>
-<script src="./src/project-map.js?v=6.5.26" defer></script>
-<script src="./src/table-export.js?v=6.5.26" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=6.5.26" />
-<link rel="stylesheet" href="./styles/components.css?v=6.5.26" />
+<link rel="manifest" href="./manifest.webmanifest?v=6.5.27" />
+<script src="./vendor/tiptap-note-editor.js?v=6.5.27" defer></script>
+<script src="./vendor/cytoscape.min.js?v=6.5.27" defer></script>
+<script src="./src/ui-components.js?v=6.5.27" defer></script>
+<script src="./src/tasks-hub.js?v=6.5.27" defer></script>
+<script src="./src/project-map.js?v=6.5.27" defer></script>
+<script src="./src/table-export.js?v=6.5.27" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=6.5.27" />
+<link rel="stylesheet" href="./styles/components.css?v=6.5.27" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -1005,7 +1005,9 @@ body.kb-open .sl-detail{bottom:0!important}
   .sl-det-foot-author{display:none}
 }
 @media(min-width:641px){
-  #dt-mob-actions,.mob-top-only{display:none!important}
+  #dt-mob-actions{display:none!important}
+  .topbar .pc-icon-btn.mob-top-only,.topbar .pc-btn.mob-top-only,.topbar .mob-top-only,
+  #mob-btn-cmd,#mob-nav-reminders{display:none!important;visibility:hidden!important;pointer-events:none!important;width:0!important;min-width:0!important;height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;border:0!important}
 }
 @media(min-width:768px){
   .note-tbl-bar-more{display:none}
@@ -2503,7 +2505,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:5,minor:26,build:'20261229.0158'};
+const APP_VER={significant:6,major:5,minor:27,build:'20261229.1044'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -2547,7 +2549,12 @@ const flow={panX:40,panY:40,zoom:1,mode:'pan',connect:null,drag:null,dragMulti:n
 
 /* In-App Popovers: Date Picker, Color Picker, Tag Picker */
 function closeInAppPop(){const p=document.getElementById('inapp-pop');if(p&&!p.hidden){p.hidden=true;const cb=window._inAppPopOnClose;window._inAppPopOnClose=null;if(typeof cb==='function')cb()}}
-function openDatePopover(anchorEl,curVal,onPick){
+function openDatePopover(anchorEl,curVal,onPick,opts){
+  /* opts: { recurrence?: string, showRecurrence?: boolean }
+     Notes/actions share this control: date + time + optional Repeat chips. */
+  opts=opts||{};
+  const showRec=!!(opts.showRecurrence||opts.recurrence!=null);
+  let selRec=showRec?String(opts.recurrence||''):'';
   const pop=document.getElementById('inapp-pop');
   const parts=String(curVal||'').trim().split(/\s+/);
   const normTime=v=>{const m=String(v||'').trim().match(/^([01]?\d|2[0-3]):?([0-5]\d)/);return m?m[1].padStart(2,'0')+':'+m[2]:''};
@@ -2557,6 +2564,12 @@ function openDatePopover(anchorEl,curVal,onPick){
   if(isNaN(viewD))viewD=new Date();
   let yr=viewD.getFullYear(),mo=viewD.getMonth();
   const todayStr=now().slice(0,10);
+  const emit=async(ds)=>{
+    pop.hidden=true;
+    const payload=ds||'';
+    if(showRec)await onPick(payload,{recurrence:selRec});
+    else await onPick(payload);
+  };
   const paint=()=>{
     const first=new Date(yr,mo,1),startDow=first.getDay(),daysInMo=new Date(yr,mo+1,0).getDate();
     const mName=first.toLocaleDateString('en-US',{month:'long',year:'numeric'});
@@ -2569,18 +2582,25 @@ function openDatePopover(anchorEl,curVal,onPick){
     const [curH,curM]=selTime?selTime.split(':'):['',''];
     const hhOpts=`<option value="">HH</option>`+Array.from({length:24},(_,i)=>{const v=String(i).padStart(2,'0');return`<option value="${v}" ${v===curH?'selected':''}>${v}</option>`}).join('');
     const mmOpts=`<option value="">MM</option>`+Array.from({length:60},(_,i)=>{const v=String(i).padStart(2,'0');return`<option value="${v}" ${v===curM?'selected':''}>${v}</option>`}).join('');
+    const recBase=showRec?recurBase(selRec):'';
+    const nextHint=showRec&&selRec?(nextRecurDate(selDate||todayStr,selRec)||'—'):'';
+    const recDetail=(showRec&&selRec)?recurLabel(selRec):'';
+    const recRow=showRec?`<div class="cal-recur" role="group" aria-label="Repeat">
+        <span class="cal-recur-lbl">Repeat</span>
+        <div class="cal-recur-chips">${PC_RECUR_OPTS.map(o=>`<button type="button" class="cal-recur-chip ${recBase===o.v?'on':''}" data-rec-v="${o.v}" aria-pressed="${recBase===o.v?'true':'false'}">${o.l}</button>`).join('')}</div>
+        ${selRec?`<div class="cal-recur-hint">${recDetail?esc(recDetail)+' · ':''}Next after complete: <strong>${esc(nextHint)}</strong>${selTime?' · '+esc(selTime):''}</div>`:''}
+      </div>`:'';
     pop.innerHTML=`
       <div class="cal-hd"><button type="button" class="btn btn-g btn-sm" id="cp-prev">‹</button><span>${mName}</span><button type="button" class="btn btn-g btn-sm" id="cp-next">›</button></div>
       <div class="cal-grid">${cells}</div>
-      <div style="display:flex;align-items:center;gap:4px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)">
-        <span style="font-size:11px;font-weight:700;color:var(--text2)">HH:MM</span>
-        <select class="sel" id="cp-hh" aria-label="Hour" style="min-height:26px;font-size:11.5px;padding:2px 4px;width:54px">${hhOpts}</select>
-        <span style="font-weight:700;color:var(--text2)">:</span>
-        <select class="sel" id="cp-mm" aria-label="Minute" style="min-height:26px;font-size:11.5px;padding:2px 4px;width:54px">${mmOpts}</select>
-        <input type="text" class="inp" id="cp-time" value="${esc(selTime)}" placeholder="HH:MM" maxlength="5" inputmode="numeric" aria-label="Time (HH:MM)" style="min-height:26px;font-size:11.5px;padding:2px 6px;width:54px;text-align:center;font-variant-numeric:tabular-nums"/>
-        ${selTime?`<button type="button" class="btn btn-g btn-sm" id="cp-clr-time" style="min-height:26px;padding:0 6px;font-size:11px" title="Clear time">✕</button>`:''}
-        ${selDate?`<button type="button" class="btn btn-p btn-sm" id="cp-apply" style="min-height:26px;padding:0 8px;font-size:11px">Set</button>`:''}
+      <div class="cal-time-row" role="group" aria-label="Time">
+        <select class="sel cal-time-sel" id="cp-hh" aria-label="Hour">${hhOpts}</select>
+        <span class="cal-time-colon" aria-hidden="true">:</span>
+        <select class="sel cal-time-sel" id="cp-mm" aria-label="Minute">${mmOpts}</select>
+        ${selTime?`<button type="button" class="btn btn-g btn-sm" id="cp-clr-time" title="Clear time">✕</button>`:''}
+        ${selDate?`<button type="button" class="btn btn-p btn-sm" id="cp-apply">Set</button>`:''}
       </div>
+      ${recRow}
       <div class="cal-quick">
         <button type="button" data-cd="${todayStr}">Today</button>
         <button type="button" data-cd="${dayOff(1)}">Tomorrow</button>
@@ -2589,33 +2609,39 @@ function openDatePopover(anchorEl,curVal,onPick){
       </div>`;
     pop.querySelector('#cp-prev').onclick=e=>{e.stopPropagation();mo--;if(mo<0){mo=11;yr--}paint()};
     pop.querySelector('#cp-next').onclick=e=>{e.stopPropagation();mo++;if(mo>11){mo=0;yr++}paint()};
-    const tIn=pop.querySelector('#cp-time'),hhSel=pop.querySelector('#cp-hh'),mmSel=pop.querySelector('#cp-mm');
-    const syncSelToInput=()=>{
+    const hhSel=pop.querySelector('#cp-hh'),mmSel=pop.querySelector('#cp-mm');
+    const syncTimeFromSels=()=>{
       const h=hhSel?.value||'',m=mmSel?.value||'';
-      selTime=(h||m)?`${h||'00'}:${m||'00'}`:'';
-      if(tIn)tIn.value=selTime;
+      selTime=(h||m)?`${(h||'00')}:${(m||'00')}`:'';
     };
-    if(hhSel){hhSel.onclick=e=>e.stopPropagation();hhSel.onchange=syncSelToInput}
-    if(mmSel){mmSel.onclick=e=>e.stopPropagation();mmSel.onchange=syncSelToInput}
-    if(tIn){
-      tIn.onclick=e=>e.stopPropagation();
-      tIn.oninput=()=>{
-        const n=normTime(tIn.value);
-        if(n){selTime=n;const[h,m]=n.split(':');if(hhSel)hhSel.value=h;if(mmSel)mmSel.value=m}
-        else if(!tIn.value.trim()){selTime='';if(hhSel)hhSel.value='';if(mmSel)mmSel.value=''}
-      };
-      tIn.onchange=()=>{const n=normTime(tIn.value);selTime=n;tIn.value=n};
-    }
-    pop.querySelector('#cp-clr-time')?.addEventListener('click',async e=>{e.stopPropagation();selTime='';if(tIn)tIn.value='';if(hhSel)hhSel.value='';if(mmSel)mmSel.value='';if(selDate){pop.hidden=true;await onPick(selDate)}else paint()});
-    pop.querySelector('#cp-apply')?.addEventListener('click',async e=>{e.stopPropagation();const tm=normTime(tIn?.value||selTime);pop.hidden=true;await onPick(selDate+(tm?' '+tm:''))});
-    pop.querySelectorAll('[data-cd]').forEach(el=>el.onclick=async e=>{e.stopPropagation();const ds=el.dataset.cd;const tm=normTime(tIn?.value||selTime);pop.hidden=true;await onPick(ds?(ds+(tm?' '+tm:'')):'')});
+    if(hhSel){hhSel.onclick=e=>e.stopPropagation();hhSel.onchange=()=>{syncTimeFromSels();if(showRec)paint()}}
+    if(mmSel){mmSel.onclick=e=>e.stopPropagation();mmSel.onchange=()=>{syncTimeFromSels();if(showRec)paint()}}
+    pop.querySelector('#cp-clr-time')?.addEventListener('click',async e=>{e.stopPropagation();selTime='';if(hhSel)hhSel.value='';if(mmSel)mmSel.value='';if(selDate)await emit(selDate);else paint()});
+    pop.querySelector('#cp-apply')?.addEventListener('click',async e=>{e.stopPropagation();syncTimeFromSels();const tm=normTime(selTime);await emit(selDate+(tm?' '+tm:''))});
+    pop.querySelectorAll('[data-cd]').forEach(el=>el.onclick=async e=>{
+      e.stopPropagation();
+      const ds=el.dataset.cd;
+      syncTimeFromSels();
+      if(ds&&showRec){
+        selDate=ds;
+        paint();
+        return;
+      }
+      const tm=normTime(selTime);
+      await emit(ds?(ds+(tm?' '+tm:'')):'');
+    });
+    pop.querySelectorAll('[data-rec-v]').forEach(b=>b.onclick=e=>{
+      e.stopPropagation();
+      selRec=b.dataset.recV||'';
+      paint();
+    });
   };
   const r=anchorEl.getBoundingClientRect();
   pop.hidden=false;paint();
   const subPop=anchorEl.closest?.('.sub-float-pop,.fl-sub-float-pop');
   if(subPop){
     const sr=subPop.getBoundingClientRect();
-    const pw=pop.offsetWidth||252,ph=pop.offsetHeight||300;
+    const pw=pop.offsetWidth||252,ph=pop.offsetHeight||(showRec?380:300);
     if(sr.left-pw-10>=8){
       pop.style.left=(sr.left-pw-10)+'px';
       pop.style.top=Math.max(8,Math.min(window.innerHeight-ph-8,sr.bottom-ph))+'px';
@@ -2624,8 +2650,8 @@ function openDatePopover(anchorEl,curVal,onPick){
       pop.style.top=Math.max(8,sr.top-ph-8)+'px';
     }
   }else{
-    pop.style.left=Math.min(window.innerWidth-260,Math.max(8,r.left))+'px';
-    pop.style.top=Math.max(8,Math.min(window.innerHeight-320,r.bottom+6))+'px';
+    pop.style.left=Math.min(window.innerWidth-280,Math.max(8,r.left))+'px';
+    pop.style.top=Math.max(8,Math.min(window.innerHeight-(showRec?400:320),r.bottom+6))+'px';
   }
 }
 function openColorPopover(anchorEl,curVal,onPick){
@@ -2724,22 +2750,84 @@ async function syncTaskToWalkTodos(task){
    - monthly: if day overflows (e.g. Jan 31 → Feb), JS Date clamps; we re-clamp to last day of target month.
    - weekdays: advance 1 day then skip Sat/Sun.
    - Returns local YYYY-MM-DD (not UTC-shifted). */
+/* Canonical recurrence presets — due picker, ↻ control, spawn-on-complete */
+const PC_RECUR_OPTS=[
+  {v:'',l:'None'},
+  {v:'daily',l:'Daily'},
+  {v:'weekly',l:'Weekly'},
+  {v:'monthly',l:'Monthly'},
+  {v:'weekdays',l:'Weekdays'},
+  {v:'yearly',l:'Yearly'}
+];
+function recurBase(v){
+  const s=String(v||'').toLowerCase().trim();
+  if(!s)return '';
+  if(s.startsWith('weekly:'))return 'weekly';
+  if(s.startsWith('monthly:'))return 'monthly';
+  if(['daily','weekly','monthly','yearly','weekdays'].includes(s))return s;
+  return s;
+}
+function recurLabel(v){
+  const s=String(v||'');
+  if(!s)return 'None';
+  const hit=PC_RECUR_OPTS.find(o=>o.v===s);
+  if(hit)return hit.l;
+  const wm=s.match(/^weekly:([a-z]+)$/i);
+  if(wm){
+    const full={sun:'Sun',mon:'Mon',tue:'Tue',wed:'Wed',thu:'Thu',fri:'Fri',sat:'Sat'};
+    const k=wm[1].toLowerCase().slice(0,3);
+    return 'Weekly · '+(full[k]||wm[1]);
+  }
+  const mm=s.match(/^monthly:(\d{1,2})$/i);
+  if(mm){
+    const n=Number(mm[1]);
+    const suf=n===1?'st':n===2?'nd':n===3?'rd':'th';
+    return 'Monthly · '+n+suf;
+  }
+  const base=recurBase(s);
+  const hit2=PC_RECUR_OPTS.find(o=>o.v===base);
+  return hit2?hit2.l:(s||'None');
+}
+function _pcWeekdayIndex(name){
+  const map={sun:0,sunday:0,mon:1,monday:1,tue:2,tues:2,tuesday:2,wed:3,wednesday:3,thu:4,thur:4,thurs:4,thursday:4,fri:5,friday:5,sat:6,saturday:6};
+  const k=String(name||'').toLowerCase().trim();
+  return Object.prototype.hasOwnProperty.call(map,k)?map[k]:null;
+}
 function nextRecurDate(baseDate,rec,dueTime){
   const base=(baseDate||now().slice(0,10)).slice(0,10);
   const parts=base.split('-').map(Number);
   if(parts.length<3||parts.some(n=>!Number.isFinite(n)))return null;
   const [y,m,day]=parts;
   const d=new Date(y,m-1,day,12,0,0,0);
-  const r=String(rec||'').toLowerCase();
+  const r=String(rec||'').toLowerCase().trim();
+  const weeklyDay=r.match(/^weekly:([a-z]+)$/);
+  const monthlyNth=r.match(/^monthly:(\d{1,2})$/);
   if(r==='daily'){d.setDate(d.getDate()+1)}
-  else if(r==='weekly'){d.setDate(d.getDate()+7)}
-  else if(r==='monthly'){
+  else if(weeklyDay){
+    const want=_pcWeekdayIndex(weeklyDay[1]);
+    if(want==null)return null;
+    d.setDate(d.getDate()+1);
+    let guard=0;
+    while(d.getDay()!==want&&guard++<8)d.setDate(d.getDate()+1);
+  }else if(r==='weekly'){d.setDate(d.getDate()+7)}
+  else if(monthlyNth){
+    const nth=Math.max(1,Math.min(31,Number(monthlyNth[1])||1));
+    /* jump to next month, clamp day for short months */
+    const ny=d.getFullYear(), nm=d.getMonth()+1;
+    const probe=new Date(ny,nm,1,12,0,0,0);
+    const last=new Date(ny,nm+1,0,12,0,0,0).getDate();
+    probe.setDate(Math.min(nth,last));
+    d.setTime(probe.getTime());
+  }else if(r==='monthly'){
     const targetMonth=d.getMonth()+1;
     d.setMonth(targetMonth);
-    /* month-end clamp: if day overflowed, set to last day of target month */
     if(d.getMonth()!==((targetMonth)%12)){
-      d.setDate(0); /* last day of previous (= target) month */
+      d.setDate(0);
     }
+  }else if(r==='yearly'){
+    const targetMonth=d.getMonth();
+    d.setFullYear(d.getFullYear()+1);
+    if(d.getMonth()!==targetMonth)d.setDate(0);
   }else if(r==='weekdays'){
     d.setDate(d.getDate()+1);
     while(d.getDay()===0||d.getDay()===6)d.setDate(d.getDate()+1);
@@ -3269,37 +3357,43 @@ function openHubCardMenu(taskId,anchorEl){
   const isDone=typeof isTaskDone==='function'?isTaskDone(t):false;
   const menu=document.createElement('div');
   menu.id='hub-card-menu';
-  menu.className='hub-card-menu pc-menu';
+  menu.className='hub-card-menu';
   menu.setAttribute('role','menu');
   menu.innerHTML=`
-    <button type="button" class="pc-menu-item" role="menuitem" data-hcm="focus">${ico('bookmark',15)}<span>${t.focus?'Remove from Focus':'Add to Focus'}</span></button>
-    <button type="button" class="pc-menu-item" role="menuitem" data-hcm="done">${ico('check',15)}<span>${isDone?'Reopen':'Completed'}</span></button>
-    <button type="button" class="pc-menu-item" role="menuitem" data-hcm="delegate">${ico('user',15)}<span>Delegate…</span></button>
-    <button type="button" class="pc-menu-item" role="menuitem" data-hcm="snooze">${ico('clock',15)}<span>Snooze…</span></button>
+    <button type="button" class="pc-menu-item" role="menuitem" data-hcm="focus"><span class="hcm-ico">${ico('bookmark',15)}</span><span>${t.focus?'Remove from Focus':'Add to Focus'}</span></button>
+    <button type="button" class="pc-menu-item" role="menuitem" data-hcm="done"><span class="hcm-ico">${ico('check',15)}</span><span>${isDone?'Reopen':'Completed'}</span></button>
+    <button type="button" class="pc-menu-item" role="menuitem" data-hcm="delegate"><span class="hcm-ico">${ico('user',15)}</span><span>Delegate…</span></button>
+    <button type="button" class="pc-menu-item" role="menuitem" data-hcm="snooze"><span class="hcm-ico">${ico('clock',15)}</span><span>Snooze…</span></button>
     <div class="pc-menu-sep" role="separator"></div>
-    <button type="button" class="pc-menu-item pc-menu-item--danger" role="menuitem" data-hcm="remove">${ico('trash',15)}<span>Remove</span></button>`;
+    <button type="button" class="pc-menu-item pc-menu-item--danger" role="menuitem" data-hcm="remove"><span class="hcm-ico">${ico('trash',15)}</span><span>Remove</span></button>`;
   document.body.appendChild(menu);
   const r=anchorEl.getBoundingClientRect();
-  const mw=200;
+  const mw=Math.max(200, Math.min(240, Math.round(r.width*2.2)||200));
   let top=r.bottom+6, left=Math.min(window.innerWidth-mw-8, Math.max(8, r.right-mw));
-  if(top+220>window.innerHeight)top=Math.max(8,r.top-220);
-  menu.style.cssText=`position:fixed;top:${top}px;left:${left}px;z-index:360;min-width:${mw}px`;
+  if(top+240>window.innerHeight)top=Math.max(8,r.top-240);
+  menu.style.top=top+'px';
+  menu.style.left=left+'px';
+  menu.style.minWidth=mw+'px';
   document.addEventListener('mousedown',_hubMenuOutside,true);
+  const refreshAfterHubCard=async()=>{
+    try{if(typeof renderRemBarSummary==='function')renderRemBarSummary()}catch(_){}
+    try{
+      if(document.getElementById('global-side-sheet')?.classList.contains('open'))await openReminderHub();
+    }catch(_){}
+    try{if(S.module==='workspace')await renderWorkspace()}catch(_){}
+    try{if(S.module==='dashboard')await renderDashboard()}catch(_){}
+  };
   const run=async(act)=>{
     closeHubCardMenu();
     if(act==='focus'){
       await toggleTaskFocus(taskId);
-      if(document.getElementById('global-side-sheet')?.classList.contains('open'))openReminderHub();
-      if(S.module==='workspace')renderWorkspace();
-      if(S.module==='dashboard')renderDashboard();
+      await refreshAfterHubCard();
       return;
     }
     if(act==='done'){
       await toggleTaskComplete(t.id,!isDone);
       toast(isDone?'Reopened':'Completed');
-      if(document.getElementById('global-side-sheet')?.classList.contains('open'))openReminderHub();
-      if(S.module==='workspace')renderWorkspace();
-      renderRemBarSummary();
+      await refreshAfterHubCard();
       return;
     }
     if(act==='delegate'){openHubTriageDock(taskId,{sub:'delegate'});return}
@@ -3309,9 +3403,7 @@ function openHubCardMenu(taskId,anchorEl){
       await dbDel('tasks',t.id);
       toast('Moved to Recycle Bin');
       await refreshWorkspaceData();
-      if(document.getElementById('global-side-sheet')?.classList.contains('open'))openReminderHub();
-      if(S.module==='workspace')renderWorkspace();
-      renderRemBarSummary();
+      await refreshAfterHubCard();
     }
   };
   menu.querySelectorAll('[data-hcm]').forEach(b=>b.onclick=e=>{e.stopPropagation();run(b.dataset.hcm)});
@@ -3595,7 +3687,7 @@ async function openReminderHub(){
     <div class="rem-hub-tabs seg-tabs" role="tablist" aria-label="Reminder Hub views">
       ${tabs.map(([k,lbl])=>`<button type="button" role="tab" class="rem-hub-tab" data-rh-tab="${k}" aria-label="${esc(lbl)}" aria-selected="${rhTab===k?'true':'false'}" tabindex="${rhTab===k?'0':'-1'}">${esc(lbl)}</button>`).join('')}
     </div>
-    ${typeof renderQuickAddHtml==='function'?renderQuickAddHtml({idPrefix:'rh-add',placeholder:'Add a reminder (@owner #proj ~3d)…',ariaLabel:'Add a reminder',dueDefault:(window.__rhAddDue||'today'),projects:S.projects||[]}):''}
+    ${typeof renderQuickAddHtml==='function'?renderQuickAddHtml({idPrefix:'rh-add',placeholder:'Add a reminder (@owner #proj ~monday weekly)…',ariaLabel:'Add a reminder',dueDefault:(window.__rhAddDue||'today'),projects:S.projects||[]}):''}
     <div class="rem-hub-scroll">`;
   const renderByDue=(prefix,items,rowOpts={})=>{
     const td=now().slice(0,10),tm=dayOff(1);
@@ -5358,9 +5450,7 @@ function isSplitSupported(){
   return false; /* v6.5.1: split-screen removed */
 }
 function isSplitRightReadOnly(){
-  const lowEnd=document.documentElement.dataset.lowEnd==='true';
-  const redMot=typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  return !!(lowEnd||redMot);
+  return false; /* split-screen removed */
 }
 /** Wait for deferred TipTap vendor bundle (fixes race on first note open). */
 function waitForTiptap(maxMs=3500){
@@ -5377,35 +5467,17 @@ function waitForTiptap(maxMs=3500){
 }
 async function flushAllHostEditors(){
   await flushHostEditor(document.getElementById('sl-detail'));
-  await flushHostEditor(document.getElementById('sl-detail-right'));
 }
 async function closeSplitPane(){
-  if(!S.splitOpen)return;
-  await flushAllHostEditors();
-  const rHost=document.getElementById('sl-detail-right');
-  if(rHost&&rHost._tipTapNote&&typeof rHost._tipTapNote.destroy==='function'){
-    try{rHost._tipTapNote.destroy()}catch(_){}
-    rHost._tipTapNote=null;rHost._tipTapTaskId=null;
+  /* split-screen removed — clear any legacy state */
+  if(S.splitOpen||S.splitRightId){
+    S.splitOpen=false;S.splitRightId=null;S.splitActivePane='left';
+    try{await saveUI()}catch(_){}
   }
-  S.splitOpen=false;S.splitRightId=null;S.splitActivePane='left';
-  await saveUI();
-  if(S.module==='workspace')await renderWorkspace();
 }
-async function toggleSplitScreen(optTaskId){
-  if(!isSplitSupported()){toast('Split Screen is not available in this version');return}
-  await flushAllHostEditors();
-  if(S.splitOpen&&!optTaskId){await closeSplitPane();return}
-  if(!S.activeId){
-    const first=(S.allTasks||[])[0];
-    if(first)S.activeId=first.id;
-  }
-  const target=optTaskId||S.splitRightId||(S.allTasks.find(t=>t.id!==S.activeId)||S.allTasks.find(t=>t.id===S.activeId))?.id||null;
-  if(!target){toast('No items available to open in split');return}
-  S.splitOpen=true;
-  S.splitRightId=target;
-  S.splitActivePane='right';
-  if(S.module!=='workspace'){S.module='workspace';await saveUI();await render()}
-  else{await saveUI();await renderWorkspace()}
+async function toggleSplitScreen(){
+  /* split-screen removed */
+  toast('Split Screen is not available in this version');
 }
 function getSwitcherProjects(){
   const list=[...(S.projects||[])];
@@ -5420,7 +5492,7 @@ async function switchToProjectById(pid,opts={}){
   await flushAllHostEditors();
   const p=S.projects.find(x=>x.id===pid)||null;
   if(!p&&pid!=='all')return;
-  if(opts.inSplit&&isSplitSupported()){
+  if(false&&opts.inSplit&&isSplitSupported()){
     const firstTask=(S.allTasks||[]).find(t=>t.projectId===pid)||S.allTasks[0];
     if(firstTask){
       await toggleSplitScreen(firstTask.id);
@@ -5475,7 +5547,7 @@ async function openProjectSwitcher(){
   const cards=getSwitcherProjects();
   let selIdx=Math.max(0,cards.findIndex(p=>(S.module==='flows'?S.project?.id:S.wsProj)===p.id));
   if(selIdx<0)selIdx=0;
-  const splitOk=isSplitSupported();
+  const splitOk=false;
   const reducedMotion=typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const renderSwitcher=()=>{
     const selProj=cards[selIdx]||null;
@@ -6360,11 +6432,13 @@ async function createQuickAddTask(opts={}){
   const raw=String(opts.raw||'').trim();
   if(!raw)return null;
   const hubApi=typeof ensureTasksHubInit==='function'?ensureTasksHubInit():null;
-  const parse=hubApi?.parseQuickAddShorthand||((s)=>({title:s,projectId:null,assignee:'',dueDate:''}));
+  const parse=hubApi?.parseQuickAddShorthand||((s)=>({title:s,projectId:null,assignee:'',dueDate:'',dueTime:'',recurrence:''}));
   const parsed=parse(raw,S.projects||[]);
   const dueDate=parsed.dueDate||opts.dueDate||now().slice(0,10);
+  const dueTime=String(parsed.dueTime||opts.dueTime||'').slice(0,5);
   const pid=parsed.projectId||opts.projectId||null;
   const source=opts.source||'reminder';
+  const rec=String(parsed.recurrence||'').trim();
   const t={
     id:uid('task'),
     projectId:pid||null,
@@ -6379,9 +6453,11 @@ async function createQuickAddTask(opts={}){
     fields:{
       status:'01. Todo',
       dueDate,
+      dueTime:dueTime||null,
       owner:parsed.assignee||'',
       category:'Task',
       source,
+      recurrence:rec||'',
       modified:now().replace('T',' ').slice(0,16)
     }
   };
@@ -6405,6 +6481,7 @@ function renderQuickAddHtml(opts={}){
     <div class="rem-hub-add-row">
       <span class="v95-q-add-plus" style="color:var(--pc-brand);display:inline-flex;flex-shrink:0">${ico('plus',16)}</span>
       <input id="${idPrefix}-inp" type="text" placeholder="${esc(placeholder)}" aria-label="${esc(opts.ariaLabel||'Add a task')}"/>
+      <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn rh-add-tip-btn" id="${idPrefix}-tip" title="Quick Add tips" aria-label="Quick Add tips" aria-expanded="false" aria-controls="${idPrefix}-hint">!</button>
       <button type="button" class="pc-btn pc-btn--primary pc-btn--sm" id="${idPrefix}-go">Add</button>
     </div>
     <div class="rem-hub-add-opts">
@@ -6415,7 +6492,14 @@ function renderQuickAddHtml(opts={}){
         ${projects.map(p=>`<option value="${esc(p.id)}">${esc(p.code||p.title)}</option>`).join('')}
       </select>
     </div>
-    <div class="rh-add-hint">Tip: <code>@owner</code> · <code>#project</code> · <code>~3d</code> · default <b>N/A</b> → <b>Tasks</b></div>
+    <div class="rh-add-hint" id="${idPrefix}-hint" hidden>
+      <div class="rh-add-hint-title">Quick Add tips</div>
+      <div><code>@owner</code> · <code>#project</code> · <code>~3d</code></div>
+      <div><code>~on 2026/12/29 yearly</code> · <code>~daily</code> · <code>~weekly</code> · <code>~monthly</code> · <code>~yearly</code></div>
+      <div><code>~monday weekly</code> · <code>~3rd monthly</code></div>
+      <div>Time: <code>~09:30</code> · <code>at 14:00</code> · <code>~on 2026/12/29 09:00 yearly</code></div>
+      <div>Default <b>N/A</b> → <b>Tasks</b>. Or open the card → <b>Due</b> / ↻ → Repeat.</div>
+    </div>
   </div>`;
 }
 function wireQuickAdd(root,opts={}){
@@ -6426,6 +6510,17 @@ function wireQuickAdd(root,opts={}){
   const go=root.querySelector(`#${idPrefix}-go`);
   if(!inp)return;
   let dueChoice=opts.dueDefault||'today';
+  const tipBtn=root.querySelector(`#${idPrefix}-tip`);
+  const tipPanel=root.querySelector(`#${idPrefix}-hint`);
+  tipBtn?.addEventListener('click',e=>{
+    e.preventDefault();e.stopPropagation();
+    const open=tipPanel&&tipPanel.hasAttribute('hidden');
+    if(tipPanel){
+      if(open)tipPanel.removeAttribute('hidden');
+      else tipPanel.setAttribute('hidden','');
+    }
+    tipBtn.setAttribute('aria-expanded',open?'true':'false');
+  });
   const expand=()=>wrap?.classList.add('is-expanded');
   const collapse=()=>{
     if(document.activeElement===inp)return;
@@ -6433,7 +6528,7 @@ function wireQuickAdd(root,opts={}){
     wrap?.classList.remove('is-expanded');
   };
   wrap?.addEventListener('click',e=>{
-    if(e.target.closest(`#${idPrefix}-go`)||e.target.closest('.rem-hub-add-opts')||e.target.closest('select'))return;
+    if(e.target.closest(`#${idPrefix}-go`)||e.target.closest(`#${idPrefix}-tip`)||e.target.closest('.rem-hub-add-opts')||e.target.closest('select')||e.target.closest('.rh-add-hint'))return;
     expand();inp.focus();
   });
   inp.addEventListener('focus',expand);
@@ -6492,14 +6587,16 @@ async function toggleTaskFocus(taskId,{removeRowIfUnfocused=false,rowEl=null}={}
   if(typeof renderRemBarSummary==='function')renderRemBarSummary();
   return t;
 }
-function renderFocusPinGroupHtml(task,{pinId='dt-pin-note-top',showPin=true}={}){
+function renderFocusPinGroupHtml(task,{pinId='dt-pin-note-top',showPin=true,showMore=false}={}){
   const pinned=typeof isHubPinned==='function'&&isHubPinned('note',task.id);
   const focusIco=task.focus
     ?`<svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`
     :ico('bookmark',15);
-  return `<div class="pc-btn-group dt-focus-pin-group">
-    <button type="button" class="fn-btn ${task.focus?'on':''}" id="dt-focus-btn" title="${task.focus?'Remove from Focus':'Add to Focus'}" aria-label="Focus" aria-pressed="${task.focus?'true':'false'}">${focusIco}</button>
-    ${showPin?`<button type="button" class="fn-btn dt-pin-btn ${pinned?'on':''}" id="${pinId}" title="${pinned?'Unpin from left menu':'Pin to left menu'}" aria-label="Pin" aria-pressed="${pinned?'true':'false'}">${ico('pin',15)}</button>`:''}
+  /* Standard segmented button group (same language as Reminder Hub card-act-group) */
+  return `<div class="card-act-group dt-note-act-group pc-btn-group dt-focus-pin-group" role="group" aria-label="Note actions">
+    <button type="button" class="card-act-seg focus-ico-btn fn-btn ${task.focus?'on':''}" id="dt-focus-btn" title="${task.focus?'Remove from Focus':'Add to Focus'}" aria-label="Focus" aria-pressed="${task.focus?'true':'false'}">${focusIco}</button>
+    ${showPin?`<button type="button" class="card-act-seg fn-btn dt-pin-btn ${pinned?'on':''}" id="${pinId}" title="${pinned?'Unpin from left menu':'Pin to left menu'}" aria-label="Pin" aria-pressed="${pinned?'true':'false'}">${ico('pin',15)}</button>`:''}
+    ${showMore?`<button type="button" class="card-act-seg dt-meta-more-btn rh-more-btn" id="dt-meta-toggle" aria-expanded="false" title="Owners &amp; tags" aria-label="Owners and tags">${ico('more',16)}</button>`:''}
   </div>`;
 }
 
@@ -7040,13 +7137,9 @@ async function renderWorkspace(){
     </div>`;
   }
 
-  const splitCapable=isSplitSupported();
-  if(!splitCapable&&S.splitOpen){S.splitOpen=false;S.splitActivePane='left'}
-  const splitActive=!!(splitCapable&&S.splitOpen&&S.activeId);
-  if(splitActive&&(!S.splitRightId||!S.allTasks.some(t=>t.id===S.splitRightId))){
-    const alt=items.find(it=>it.t.id!==S.activeId)?.t||S.allTasks.find(t=>t.id!==S.activeId)||S.allTasks.find(t=>t.id===S.activeId);
-    S.splitRightId=alt?alt.id:null;
-  }
+  /* split-screen removed — never activate is-split */
+  if(S.splitOpen||S.splitRightId){S.splitOpen=false;S.splitRightId=null;S.splitActivePane='left'}
+  const splitActive=false;
   const curProjLabel=activeProj?activeProj.code:(S.wsProj==='projects'?'Projects':'All');
   const tagCounts=new Map();
   for(const t of S.allTasks){for(const tg of (t.fields?.tags||'').split(',').map(x=>x.trim()).filter(Boolean)){tagCounts.set(tg,(tagCounts.get(tg)||0)+1)}}
@@ -7056,8 +7149,7 @@ async function renderWorkspace(){
   const ps=S.wsProjStatus||'all';
   const hasActiveFilter=!!(S.wsTag||(S.wsProj!=='all'&&S.wsProj!=='projects')||(ps&&ps!=='all'));
   const filterIco='<svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>';
-  const splitRightPct=Math.min(75,Math.max(20,Math.round((S.splitRatio||0.5)*1000)/10));
-  root.innerHTML=`<div class="sl-shell ${splitActive?'is-split':''}">
+  root.innerHTML=`<div class="sl-shell">
     <div class="sl-side-backdrop pc-sidebar-bd ${S.drawerOpen?'show':''}" id="sl-side-bd"></div>
     <aside class="sl-side ${S.railPinned?'pinned':''} ${S.drawerOpen?'open':''}">
       <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="sl-side-close" title="Close drawer" aria-label="Close drawer" style="display:none;align-self:flex-end;margin-bottom:4px">${ico('x',16)}</button>
@@ -7087,7 +7179,6 @@ async function renderWorkspace(){
           ${S.wsView==='today'?`<span class="sub" style="flex-shrink:0">${esc(todayLabel)}</span>`:''}
           ${S.wsView==='followup'?`<span class="sub" style="flex-shrink:0">Captures + in progress</span>`:''}
           <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm hide-sm" id="sl-map-btn" title="Project Map" style="margin-left:auto;min-height:28px;padding:0 9px;font-size:11.5px;flex-shrink:0">Map</button>
-          ${splitCapable?`<button type="button" class="pc-btn ${splitActive?'pc-btn--primary':'pc-btn--secondary'} pc-btn--sm sl-split-only" id="sl-split-btn" title="Toggle Split Screen (Ctrl/Cmd+\\)" aria-pressed="${splitActive?'true':'false'}" style="min-height:28px;padding:0 9px;font-size:11.5px;flex-shrink:0">Split</button>`:''}
           <button type="button" class="pc-btn ${S.wsFiltersOpen?'pc-btn--primary':'pc-btn--secondary'} pc-icon-btn" id="sl-filters-toggle" aria-expanded="${S.wsFiltersOpen?'true':'false'}" aria-haspopup="true" aria-label="Filters" title="${S.wsFiltersOpen?'Close filters':'Filters & view'}" style="flex-shrink:0;width:30px;height:30px;min-width:30px;position:relative">
             ${filterIco}${hasActiveFilter?'<span style="position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:var(--pc-brand)"></span>':''}
           </button>
@@ -7139,9 +7230,7 @@ async function renderWorkspace(){
     </section>
 
     <div class="sl-resizer" id="sl-resizer" title="Drag to resize note panel"></div>
-    <aside class="sl-detail ${S.activeId?'':'empty'} ${splitActive&&S.splitActivePane!=='right'?'is-active-pane':''}" id="sl-detail" ${splitActive?'':detStyle}></aside>
-    ${splitActive?`<div class="sl-resizer sl-split-only" id="sl-split-resizer" title="Drag to resize split pane"></div>
-    <aside class="sl-detail sl-detail-right sl-split-only ${S.splitActivePane==='right'?'is-active-pane':''}" id="sl-detail-right" style="width:${splitRightPct}%"></aside>`:''}
+    <aside class="sl-detail ${S.activeId?'':'empty'}" id="sl-detail" ${detStyle}></aside>
     <div class="side-sheet-bd" id="cc-bd" ${S.commentsOpen?'':'hidden'}></div>
     <aside class="comments-col" id="comments-col" ${S.commentsOpen?'':'hidden'}></aside>
 
@@ -7197,7 +7286,6 @@ async function renderWorkspace(){
   root.querySelector('#sl-switch-proj')?.addEventListener('click',()=>{S.drawerOpen=false;openProjectSwitcher()});
   try{wireHubPinsNav(root)}catch(_){}
   root.querySelector('#sl-map-btn')?.addEventListener('click',()=>openProjectMap());
-  root.querySelector('#sl-split-btn')?.addEventListener('click',async()=>{await toggleSplitScreen()});
   root.querySelectorAll('[data-wsp]').forEach(el=>el.onclick=async()=>{
     await flushAllHostEditors();
     const w=el.dataset.wsp;S.drawerOpen=false;
@@ -8513,9 +8601,9 @@ async function renderDetailPane(host,optTaskId){
   const isFs=host.id==='dt-popout-host';
   const isRightSplit=host.id==='sl-detail-right';
   const sameTaskAsLeft=isRightSplit&&taskId===S.activeId;
-  const isReadOnly=!!(isSplitSupported()&&isRightSplit&&(sameTaskAsLeft||isSplitRightReadOnly()));
+  const isReadOnly=false; /* split-screen removed */
   const taskProj=task.projectId?S.projects.find(p=>p.id===task.projectId):null;
-  const showSplitBar=!isFs&&S.splitOpen&&isSplitSupported()&&(host.id==='sl-detail'||isRightSplit);
+  const showSplitBar=false;
 
   host.innerHTML=`
     ${showSplitBar?`<div class="sl-split-pane-bar">
@@ -8532,9 +8620,7 @@ async function renderDetailPane(host,optTaskId){
       ${src==='flows'?`<button type="button" class="btn btn-s btn-sm" id="dt-jump">${ico('flow',14)} Flow Step ↗</button>`:''}
       ${task.parentTaskId?`<button type="button" class="btn btn-s btn-sm" id="dt-parent" title="Jump to parent note">${ico('note',14)} Parent Note ↗</button>`:''}
       ${host.id==='sl-detail'?`<button type="button" class="fn-btn" id="dt-popout" title="Edit in Full Screen" aria-label="Edit in Full Screen">${ico('extWin',15)}</button>`:''}
-      ${host.id==='sl-detail'&&isSplitSupported()?`<button type="button" class="fn-btn sl-split-only" id="dt-open-split" title="Open in split (Ctrl/Cmd+\\)" aria-label="Open in split">${ico('layers',14)}</button>`:''}
-      <div style="margin-left:auto">${typeof renderFocusPinGroupHtml==='function'?renderFocusPinGroupHtml(task,{pinId:'dt-pin-note-top',showPin:true}):''}</div>
-      <div class="fn-group">
+            <div class="fn-group" style="margin-left:auto">
         <button type="button" class="fn-btn" id="dt-dup" title="Duplicate">${ico('copy',14)} Duplicate</button>
         <button type="button" class="fn-btn" id="dt-cover-btn" title="Cover Image">${ico('image',14)} ${task.coverImage?'Cover':'+ Cover'}</button>
         <button type="button" class="fn-btn" id="dt-more-menu" title="Share, Template, MD, ODT &amp; Print" aria-label="Share">${ico('share',14)} Share</button>
@@ -8561,23 +8647,25 @@ async function renderDetailPane(host,optTaskId){
             <span class="m3-split" id="dt-date-split">
               <button type="button" class="m3-split-main ${od?'on':''}" id="dt-due-btn" title="Set due date &amp; time">${ico('cal',13)} <span>${esc(task.fields?.dueDate||'Due')}</span></button>
               <span class="m3-split-sep"></span>
-              <button type="button" class="m3-split-more" id="dt-rec-btn" title="Recurrence (${esc(task.fields?.recurrence||'None')})">${task.fields?.recurrence?esc(task.fields.recurrence):'↻'}</button>
+              <button type="button" class="m3-split-more" id="dt-rec-btn" title="${task.fields?.recurrence?`Repeats ${esc(task.fields.recurrence)}`:'Repeat — open schedule'}">${task.fields?.recurrence?('↻ '+esc(typeof recurLabel==='function'?recurLabel(task.fields.recurrence):task.fields.recurrence)):'↻'}</button>
             </span>
-            <label class="sl-chip dt-chip-status">● <select id="dt-status" data-prev="${esc(curStatusKey)}" ${isReadOnly?'disabled':''} aria-label="Status">${Status.allOptions().map(v=>`<option value="${esc(v)}" ${curStatusKey===v?'selected':''}>${esc(Status.label(v))}</option>`).join('')}</select></label>
+            <label class="sl-chip dt-chip-status pc-rounded-field">● <select id="dt-status" data-prev="${esc(curStatusKey)}" ${isReadOnly?'disabled':''} aria-label="Status">${Status.allOptions().map(v=>`<option value="${esc(v)}" ${curStatusKey===v?'selected':''}>${esc(Status.label(v))}</option>`).join('')}</select></label>
+            <div class="dt-wait-inline" id="dt-wait-inline" ${isWaitingOrDelegated(task)?'':'hidden'} style="${isWaitingOrDelegated(task)?'':'display:none'}" aria-label="Waiting details">
+              <button type="button" class="sl-chip dt-follow-chip pc-rounded-field" id="dt-follow-wrap" title="Follow-up date" ${isReadOnly?'disabled':''}><span class="dt-follow-lbl">Follow-up</span> <span id="dt-follow-up-lbl" class="dt-follow-val">${esc((task.followUpAt||'').slice(0,10)||'Set date')}</span><input type="hidden" id="dt-follow-up" value="${esc((task.followUpAt||'').slice(0,10))}"/></button>
+              <label class="sl-chip dt-wait-chip pc-rounded-field" id="dt-waitfor-wrap" title="Delegated person / Waiting for">${ico('hourglass',13)} <input type="text" id="dt-wait-for" class="pc-rounded-input" placeholder="Waiting for…" value="${esc(task.waitingFor||task.fields?.waitingFor||'')}" ${isReadOnly?'readonly':''} autocomplete="off"/></label>
+            </div>
           </div>
-          <div class="dt-meta-right">
-            <button type="button" class="dt-meta-more-btn pc-btn pc-btn--ghost pc-icon-btn" id="dt-meta-toggle" aria-expanded="false" title="Owners &amp; tags" aria-label="Owners and tags">${ico('more',16)}</button>
+          <div class="dt-meta-right dt-meta-actions" aria-label="Note actions">
+            ${typeof renderFocusPinGroupHtml==='function'?renderFocusPinGroupHtml(task,{pinId:'dt-pin-note-top',showPin:true,showMore:true}):''}
           </div>
         </div>
         <div class="dt-meta-panel" id="dt-meta-panel">
           <div class="sl-meta-group" id="dt-people-tags">
-            <label class="sl-chip pill-waiting" id="dt-waitfor-wrap" style="${isWaitingOrDelegated(task)?'':'display:none'}" title="Waiting for">${ico('hourglass',13)} <input type="text" id="dt-wait-for" placeholder="Waiting for…" value="${esc(task.waitingFor||task.fields?.waitingFor||'')}" style="border:none;outline:none;background:transparent;color:inherit;width:120px;font-size:inherit"/></label>
-            <label class="sl-chip" id="dt-follow-wrap" style="${isWaitingOrDelegated(task)?'':'display:none'}" title="Follow-up date">Follow-up <input type="date" id="dt-follow-up" value="${esc((task.followUpAt||'').slice(0,10))}"/></label>
-            ${owners.map((o,i)=>`<span class="owner-chip">${ico('user',14)} ${esc(o)}<button type="button" class="pc-inline-icon-btn pc-inline-icon-btn--danger" data-rm-own="${i}" title="Remove" aria-label="Remove owner">${ico('x',14)}</button></span>`).join('')}
-            <input class="sl-chip" id="dt-own-in" placeholder="+ owner (A; B)" style="width:128px;outline:none" title="Separate multiple owners with ;"/>
+            ${owners.map((o,i)=>`<span class="owner-chip pc-rounded-field">${ico('user',14)} ${esc(o)}<button type="button" class="pc-inline-icon-btn pc-inline-icon-btn--danger" data-rm-own="${i}" title="Remove" aria-label="Remove owner">${ico('x',14)}</button></span>`).join('')}
+            <input class="sl-chip pc-rounded-field" id="dt-own-in" placeholder="+ owner (A; B)" title="Separate multiple owners with ;"/>
             <span class="dt-meta-sep" aria-hidden="true"></span>
-            ${tags.map((tg,i)=>{const c=getTagColor(tg);return`<span class="pill" style="background:${c}22;color:${c}">#${esc(tg)} <button type="button" class="pc-inline-icon-btn pc-inline-icon-btn--danger" data-rm-tg="${i}" aria-label="Remove tag">${ico('x',14)}</button></span>`}).join('')}
-            <input class="sl-chip" id="dt-tag-in" placeholder="+ tag" style="width:84px;outline:none"/>
+            ${tags.map((tg,i)=>{const c=getTagColor(tg);return`<span class="pill pc-rounded-field" style="background:${c}22;color:${c}">#${esc(tg)} <button type="button" class="pc-inline-icon-btn pc-inline-icon-btn--danger" data-rm-tg="${i}" aria-label="Remove tag">${ico('x',14)}</button></span>`}).join('')}
+            <input class="sl-chip pc-rounded-field" id="dt-tag-in" placeholder="+ tag"/>
           </div>
         </div>
         ${task.noteMode==='md'?'':noteToolbarHtml()}<div class="note-tiptap-table-bar ${isMobile()?'is-collapsed':''}" id="dt-table-bar" hidden><button type="button" class="tbl-mob-tog" id="dt-tbl-mob-tog" aria-expanded="false">Table ▾</button><button type="button" data-tact="row-before">+ Row ↑</button><button type="button" data-tact="row-after">+ Row ↓</button><button type="button" data-tact="row-del">− Row</button><button type="button" data-tact="col-before">+ Col ←</button><button type="button" data-tact="col-after">+ Col →</button><button type="button" data-tact="col-del">− Col</button><button type="button" data-tact="header">Header</button><button type="button" data-tact="tbl-del">Delete table</button><button type="button" id="dt-tbl-export" aria-haspopup="menu" aria-expanded="false" title="Export table (.xlsx / .ods)">Export ▾</button></div>
@@ -8667,7 +8755,7 @@ async function renderDetailPane(host,optTaskId){
         if(localStorage.getItem('pc_hint_slash_seen')==='1'||document.getElementById('pc-slash-hint'))return;
         if(!window.PCUI)return;
         const wrap=document.createElement('div');
-        wrap.innerHTML=PCUI.inlineHint({id:'pc-slash-hint',dismissId:'pc-slash-hint-dismiss',text:'Tip: Type / anywhere in a note to insert a sub-task, table, tag, flow step, or linked note.'});
+        wrap.innerHTML=PCUI.inlineHint({id:'pc-slash-hint',dismissId:'pc-slash-hint-dismiss',text:'Tip: Type / for commands. Set Due (or ↻) on this card to add Daily / Weekly / Monthly / Yearly repeat.'});
         ed.parentNode?.insertBefore(wrap.firstElementChild,ed);
         document.getElementById('pc-slash-hint-dismiss')?.addEventListener('click',()=>{
           try{localStorage.setItem('pc_hint_slash_seen','1')}catch(_){}
@@ -8930,22 +9018,34 @@ async function renderDetailPane(host,optTaskId){
       if(dueBtn){
         dueBtn.classList.toggle('on',isTaskOverdue(task));
         const sp=dueBtn.querySelector('span');
-        if(sp)sp.textContent=task.fields?.dueDate?(task.fields.dueDate+(task.fields.dueTime?' '+task.fields.dueTime.slice(0,5):'')):'Due date';
+        if(sp){
+          const d=task.fields?.dueDate||'';
+          const t=(task.fields?.dueTime||'').slice(0,5);
+          sp.textContent=d?(d+(t?' '+t:'')):'Due date';
+        }
+        dueBtn.title=task.fields?.recurrence
+          ?`Due date & time · repeats ${recurLabel(task.fields.recurrence)}`
+          :'Set due date & time (and optional repeat)';
       }
       const recBtn=host.querySelector('#dt-rec-btn');
       if(recBtn){
-        recBtn.title=`Recurrence (${task.fields?.recurrence||'None'})`;
-        recBtn.textContent=`↻${task.fields?.recurrence?' '+task.fields.recurrence:''} ▾`;
+        const rv=task.fields?.recurrence||'';
+        recBtn.title=rv?`Repeats ${recurLabel(rv)} — open schedule`:'Repeat — open schedule';
+        recBtn.textContent=rv?`↻ ${recurLabel(rv)}`:'↻';
       }
       const stEl=host.querySelector('#dt-status');
       if(stEl)stEl.dataset.prev=Status.normalize(task.fields?.status||'01. Todo');
-      const wfw=host.querySelector('#dt-waitfor-wrap');
-      if(wfw)wfw.style.display=isWaitingOrDelegated(task)?'':'none';
+      const inline=host.querySelector('#dt-wait-inline');
+      if(inline){
+        const show=isWaitingOrDelegated(task);
+        inline.style.display=show?'':'none';
+        inline.hidden=!show;
+      }
       if(waitForEl)waitForEl.value=task.waitingFor||'';
-      const fw=host.querySelector('#dt-follow-wrap');
-      if(fw)fw.style.display=isWaitingOrDelegated(task)?'':'none';
       const fuEl=host.querySelector('#dt-follow-up');
       if(fuEl)fuEl.value=(task.followUpAt||'').slice(0,10);
+      const fuLblEl=host.querySelector('#dt-follow-up-lbl');
+      if(fuLblEl)fuLblEl.textContent=(task.followUpAt||'').slice(0,10)||'Set date';
       const fBtn=host.querySelector('#dt-focus-btn');
       if(fBtn){
         fBtn.classList.toggle('on',!!task.focus);
@@ -8956,7 +9056,7 @@ async function renderDetailPane(host,optTaskId){
       if(ptWrap){
         const curOwners=parseOwners(task.fields?.owner);
         const curTags=parseTagList(task.fields?.tags);
-        ptWrap.querySelectorAll('.owner-chip, .pill:not(#dt-waitfor-wrap)').forEach(el=>el.remove());
+        ptWrap.querySelectorAll('.owner-chip, .pill').forEach(el=>el.remove());
         const ownIn=ptWrap.querySelector('#dt-own-in');
         if(ownIn){
           curOwners.forEach((o,i)=>{
@@ -9589,7 +9689,13 @@ async function renderDetailPane(host,optTaskId){
   host.querySelector('#dt-due-btn').onclick=e=>{
     e.stopPropagation();
     const curDue=(task.fields?.dueDate||'')+(task.fields?.dueTime?' '+task.fields.dueTime.slice(0,5):'');
-    openDatePopover(e.currentTarget,curDue.trim(),async ds=>{const [dPart,tPart]=String(ds||'').trim().split(/\s+/);task.fields={...task.fields,dueDate:dPart||'',dueTime:tPart?tPart.slice(0,5):null};await saveTask(true)});
+    openDatePopover(e.currentTarget,curDue.trim(),async(ds,meta)=>{
+      const [dPart,tPart]=String(ds||'').trim().split(/\s+/);
+      const rec=(meta&&meta.recurrence!=null)?meta.recurrence:(task.fields?.recurrence||'');
+      task.fields={...task.fields,dueDate:dPart||'',dueTime:tPart?tPart.slice(0,5):null,recurrence:rec||''};
+      await saveTask(true);
+      if(rec)toast(`Due set · repeats ${recurLabel(rec)}`);
+    },{showRecurrence:true,recurrence:task.fields?.recurrence||''});
   };
   // In-app Tag Picker (click or type in #dt-tag-in; supports multiple comma/semicolon tags)
   const tagIn=host.querySelector('#dt-tag-in');
@@ -9837,7 +9943,6 @@ async function renderDetailPane(host,optTaskId){
   q('#dt-pin-note')&&(q('#dt-pin-note').onclick=pinNote);
   q('#dt-pin-note-top')&&(q('#dt-pin-note-top').onclick=pinNote);
   q('#dt-del').onclick=()=>confirmAction('Move to Recycle Bin',`Move <b>${esc(task.title||'this item')}</b> to Recycle Bin?`,async()=>{await dbDel('tasks',task.id);S.activeId=null;await refreshWorkspaceData();if(isFs)document.querySelector('#dt-fs-title-slot')?.closest('.modal')?.querySelector('#mx')?.click();else renderWorkspace();toast('Moved to Recycle Bin')},'Move to Bin');
-  host.querySelector('#dt-open-split')?.addEventListener('click',()=>toggleSplitScreen(taskId));
   host.querySelector('#dt-split-close')?.addEventListener('click',e=>{e.stopPropagation();closeSplitPane()});
   host.querySelector('[data-split-switch-proj]')?.addEventListener('click',e=>{e.stopPropagation();S.splitActivePane=isRightSplit?'right':'left';openProjectSwitcher()});
   const mobActBtn=host.querySelector('#dt-mob-actions');
@@ -9847,8 +9952,7 @@ async function renderDetailPane(host,optTaskId){
     pop.innerHTML=`
       <div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:4px">Actions</div>
       <div style="display:grid;gap:4px;min-width:200px">
-        ${isSplitSupported()?`<button type="button" class="user-menu-item sl-split-only" id="ma-split">${ico('layers',14)} Open in split</button>`:''}
-        <button type="button" class="user-menu-item" id="ma-map">${ico('flow',14)} Project Map</button>
+                <button type="button" class="user-menu-item" id="ma-map">${ico('flow',14)} Project Map</button>
         <button type="button" class="user-menu-item" id="ma-dup">${ico('copy',14)} Duplicate</button>
         <button type="button" class="user-menu-item" id="ma-cov">${ico('image',14)} ${task.coverImage?'Cover Image':'Add Cover Image'}</button>
         <button type="button" class="user-menu-item" id="ma-hsave">${ico('clock',14)} Save Snapshot</button>
@@ -9861,7 +9965,6 @@ async function renderDetailPane(host,optTaskId){
     pop.hidden=false;
     pop.style.left=Math.min(window.innerWidth-(pop.offsetWidth||216)-8,Math.max(8,r.right-(pop.offsetWidth||216)))+'px';
     pop.style.top=Math.max(8,Math.min(window.innerHeight-280,r.bottom+6))+'px';
-    pop.querySelector('#ma-split')?.addEventListener('click',()=>{pop.hidden=true;toggleSplitScreen(taskId)});
     pop.querySelector('#ma-map')?.addEventListener('click',()=>{pop.hidden=true;openProjectMap({projectId:task.projectId||'all'})});
     pop.querySelector('#ma-dup').onclick=()=>{pop.hidden=true;host.querySelector('#dt-dup')?.click()};
     pop.querySelector('#ma-cov').onclick=()=>{pop.hidden=true;host.querySelector('#dt-cover-btn')?.click()};
@@ -9896,13 +9999,13 @@ async function renderDetailPane(host,optTaskId){
     const quickNames=[...poolSet].slice(0,12);
     const formHtml=`<div class="pc-wait-pop" style="display:flex;flex-direction:column;gap:10px;min-width:260px">
       <div>
-        <label for="wait-for-in" style="display:block;font-size:11.5px;font-weight:700;color:var(--text2);margin-bottom:4px">Waiting for</label>
-        <input type="text" class="pc-input" id="wait-for-in" placeholder="Person, team, or dependency…" value="${esc(curWf)}" style="width:100%"/>
-        ${quickNames.length?`<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px" aria-label="Quick pick name">${quickNames.map(n=>`<button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" data-wait-pick="${esc(n)}" style="min-height:28px;font-size:11.5px">${ico('user',12)} ${esc(n)}</button>`).join('')}</div>`:''}
+        <label for="wait-for-in" class="pc-field-label">Waiting for</label>
+        <input type="text" class="pc-input pc-rounded-field" id="wait-for-in" placeholder="Person, team, or dependency…" value="${esc(curWf)}" style="width:100%"/>
+        ${quickNames.length?`<div class="pc-wait-picks" aria-label="Quick pick name">${quickNames.map(n=>`<button type="button" class="pc-btn pc-btn--secondary pc-btn--sm pc-rounded-field" data-wait-pick="${esc(n)}">${ico('user',12)} ${esc(n)}</button>`).join('')}</div>`:''}
       </div>
       <div>
-        <label for="wait-fu-in" style="display:block;font-size:11.5px;font-weight:700;color:var(--text2);margin-bottom:4px">Follow-up date</label>
-        <input type="date" class="pc-input" id="wait-fu-in" value="${esc(curFu)}" style="width:100%"/>
+        <label for="wait-fu-in" class="pc-field-label">Follow-up date</label>
+        <input type="date" class="pc-input pc-rounded-field" id="wait-fu-in" value="${esc(curFu)}" style="width:100%"/>
       </div>
     </div>`;
     const restorePrev=()=>{
@@ -9916,10 +10019,14 @@ async function renderDetailPane(host,optTaskId){
       task.fields={...task.fields,status:'waiting',waitingFor:task.waitingFor};
       const stEl=host.querySelector('#dt-status');
       if(stEl){stEl.value='waiting';stEl.dataset.prev='waiting';}
+      const inline=host.querySelector('#dt-wait-inline');
+      if(inline){inline.style.display='';inline.hidden=false}
       const wfIn=host.querySelector('#dt-wait-for');
       if(wfIn)wfIn.value=task.waitingFor;
       const fuIn=host.querySelector('#dt-follow-up');
       if(fuIn)fuIn.value=task.followUpAt||'';
+      const fuLbl2=host.querySelector('#dt-follow-up-lbl');
+      if(fuLbl2)fuLbl2.textContent=task.followUpAt||'Set date';
       await saveTask(true);
     };
     const wireContent=(rootEl,closeFn,confirmBtn,cancelBtn)=>{
@@ -9996,14 +10103,36 @@ async function renderDetailPane(host,optTaskId){
       return;
     }
     sel.dataset.prev=Status.normalize(next);
-    const wfw=host.querySelector('#dt-waitfor-wrap');
-    if(wfw)wfw.style.display='none';
-    const wrap=host.querySelector('#dt-follow-wrap');
-    if(wrap)wrap.style.display='none';
+    const inline=host.querySelector('#dt-wait-inline');
+    if(inline){inline.style.display='none';inline.hidden=true}
+    /* Leaving Waiting: clear follow-up / delegated so chips stay hidden next open */
+    if(!Status.isWaiting(next)){
+      task.waitingFor='';
+      task.followUpAt=null;
+      if(task.fields){const{waitingFor:_,...rest}=task.fields;task.fields={...rest}}
+      const wf=host.querySelector('#dt-wait-for');if(wf)wf.value='';
+      const fu=host.querySelector('#dt-follow-up');if(fu)fu.value='';
+      const fl=host.querySelector('#dt-follow-up-lbl');if(fl)fl.textContent='Set date';
+    }
     saveTask(true);
   };
   host.querySelector('#dt-wait-for')?.addEventListener('change',()=>saveTask(true));
-  host.querySelector('#dt-follow-up')?.addEventListener('change',()=>saveTask(true));
+  host.querySelector('#dt-wait-for')?.addEventListener('input',()=>{ /* live */ });
+  const fuWrap=host.querySelector('#dt-follow-wrap');
+  const fuHidden=host.querySelector('#dt-follow-up');
+  const fuLbl=host.querySelector('#dt-follow-up-lbl');
+  fuWrap?.addEventListener('click',e=>{
+    if(isReadOnly)return;
+    e.preventDefault();e.stopPropagation();
+    const cur=fuHidden?.value||task.followUpAt||'';
+    openDatePopover(fuWrap,String(cur).slice(0,10),(ds)=>{
+      const d=String(ds||'').slice(0,10);
+      if(fuHidden)fuHidden.value=d;
+      if(fuLbl)fuLbl.textContent=d||'Set date';
+      task.followUpAt=d||null;
+      saveTask(true);
+    },{showRecurrence:false});
+  });
   host.querySelector('#dt-focus-btn')?.addEventListener('click',async()=>{
     const updated=await toggleTaskFocus(task.id);
     if(!updated)return;
@@ -10023,19 +10152,18 @@ async function renderDetailPane(host,optTaskId){
   });
   host.querySelector('#dt-rec-btn').onclick=e=>{
     e.stopPropagation();
-    const pop=document.getElementById('inapp-pop');
-    const cur=task.fields?.recurrence||'';
-    const opts=[['','No repeat'],['daily','Daily'],['weekly','Weekly'],['monthly','Monthly'],['weekdays','Weekdays']];
-    pop.innerHTML=`<div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:4px">Repeat</div><div style="display:grid;gap:3px;min-width:140px">${opts.map(([v,l])=>`<button type="button" class="user-menu-item ${v===cur?'on':''}" data-rec-v="${v}" style="${v===cur?'background:var(--md-secondary-container);color:var(--md-on-secondary-container)':''}">${v===cur?'✓ ':'  '}${l}</button>`).join('')}</div>`;
-    const r=e.currentTarget.getBoundingClientRect();
-    pop.hidden=false;
-    pop.style.left=Math.min(window.innerWidth-170,Math.max(8,r.left))+'px';
-    pop.style.top=Math.max(8,Math.min(window.innerHeight-180,r.bottom+6))+'px';
-    pop.querySelectorAll('[data-rec-v]').forEach(b=>b.onclick=async ev=>{
-      ev.stopPropagation();pop.hidden=true;
-      task.fields={...task.fields,recurrence:b.dataset.recV};
-      await saveTask(true);toast(b.dataset.recV?`Repeats ${b.dataset.recV}`:'Recurrence cleared');
-    });
+    /* Same unified due+repeat picker as #dt-due-btn — notes/actions share one control */
+    const curDue=(task.fields?.dueDate||'')+(task.fields?.dueTime?' '+task.fields.dueTime.slice(0,5):'');
+    openDatePopover(e.currentTarget,curDue.trim(),async(ds,meta)=>{
+      const [dPart,tPart]=String(ds||'').trim().split(/\s+/);
+      const rec=(meta&&meta.recurrence!=null)?meta.recurrence:'';
+      task.fields={...task.fields,
+        dueDate:dPart||task.fields?.dueDate||'',
+        dueTime:tPart?tPart.slice(0,5):(dPart?(null):(task.fields?.dueTime||null)),
+        recurrence:rec||''};
+      await saveTask(true);
+      toast(rec?`Repeats ${recurLabel(rec)}`:'Recurrence cleared');
+    },{showRecurrence:true,recurrence:task.fields?.recurrence||''});
   };
   q('#dt-chk').onclick=async()=>{await toggleTaskComplete(task.id,!done);renderWorkspace();if(isFs&&document.body.contains(host))renderDetailPane(host)};
   host.querySelectorAll('#dt-mode-sw [data-nmode]').forEach(b=>b.onclick=async()=>{
@@ -11622,7 +11750,7 @@ function ensureGlobalListeners(){
   if(_globalListenersWired)return;_globalListenersWired=true;
   document.addEventListener('click',e=>{
     if(!e.target.closest('.dock-stack')&&!e.target.closest('#fl-layers')&&!e.target.closest('#fl-snap')&&!e.target.closest('#fl-print'))document.querySelectorAll('.dock-stack').forEach(d=>d.classList.remove('open'));
-    if(Date.now()-(window._inAppPopOpenedAt||0)>=200&&!e.target.closest('#inapp-pop')&&!e.target.closest('#dt-status')&&!e.target.closest('label:has(#dt-status)')&&!e.target.closest('#dt-due-btn')&&!e.target.closest('[data-sub-due-btn]')&&!e.target.closest('#dt-tag-in')&&!e.target.closest('[data-fc-pop]')&&!e.target.closest('[data-hl-pop]')&&!e.target.closest('[data-custom]')&&!e.target.closest('[data-act="tpl"]'))closeInAppPop();
+    if(Date.now()-(window._inAppPopOpenedAt||0)>=200&&!e.target.closest('#inapp-pop')&&!e.target.closest('#dt-status')&&!e.target.closest('label:has(#dt-status)')&&!e.target.closest('#dt-due-btn')&&!e.target.closest('#dt-rec-btn')&&!e.target.closest('[data-sub-due-btn]')&&!e.target.closest('#dt-tag-in')&&!e.target.closest('[data-fc-pop]')&&!e.target.closest('[data-hl-pop]')&&!e.target.closest('[data-custom]')&&!e.target.closest('[data-act="tpl"]'))closeInAppPop();
   },{capture:true});
   document.addEventListener('keydown',e=>{
     if(e.key!=='Enter'&&e.key!==' ')return;
@@ -11652,8 +11780,7 @@ function ensureGlobalListeners(){
   });
   window.addEventListener('keydown',async e=>{
     if((e.metaKey||e.ctrlKey)&&e.shiftKey&&e.key.toLowerCase()==='p'){e.preventDefault();openProjectSwitcher();return}
-    if((e.metaKey||e.ctrlKey)&&e.key==='\\'){e.preventDefault();if(isSplitSupported())toggleSplitScreen();return}
-    if(e.altKey&&!e.ctrlKey&&!e.metaKey&&/^[1-9]$/.test(e.key)){
+        if(e.altKey&&!e.ctrlKey&&!e.metaKey&&/^[1-9]$/.test(e.key)){
       const list=getSwitcherProjects();
       const target=list[Number(e.key)-1];
       if(target){e.preventDefault();await switchToProjectById(target.id);return}
@@ -13730,10 +13857,10 @@ function renderSettings(){
 
   let detailHtml='';
   if(sec==='appearance'){
-    const lowEndActive=document.documentElement.dataset.lowEnd==='true';
+    const lowEndActive=false;
     const reducedMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const fallbackNote=(lowEndActive||reducedMotion)
-      ?'<div style="margin-top:6px;font-size:11.5px;color:var(--text2)">Fallback active on this device (reduced motion or low-end hardware): extra blur and animations are disabled automatically.</div>'
+      ?'<div style="margin-top:6px;font-size:11.5px;color:var(--text2)">Reduced motion is on: extra blur and animations are disabled automatically.</div>'
       :'';
     detailHtml=`
       <div class="set-inset-group">
@@ -14232,6 +14359,8 @@ function initChromeIcons(){
     const nc=fnav.querySelector('#nav-comments');if(nc)nc.innerHTML=ico('comment',15);
     const nr=fnav.querySelector('#nav-reminders');
     if(nr){nr.innerHTML=ico('bell',15);nr.hidden=false;nr.style.display=''}
+    /* re-apply reminder badge after icon innerHTML wipe */
+    try{if(window.RemHub&&typeof RemHub.updateBadge==='function')RemHub.updateBadge()}catch(_){}
   }
 
   const bnav=document.getElementById('bnav');
@@ -15009,7 +15138,7 @@ async function renderDashboard(){
               ${qTab==='date'?`<span class="v95-date-chip">${esc(sel)}</span>`:''}
             </div>
           </div>
-          ${typeof renderQuickAddHtml==='function'?renderQuickAddHtml({idPrefix:'v95-q-add',placeholder:'Add a task (@owner #proj ~3d)…',ariaLabel:'Add task to queue',dueDefault:(addTargetDate===dayOff(1)?'tomorrow':'today'),projects:projects||S.projects||[]}):''}
+          ${typeof renderQuickAddHtml==='function'?renderQuickAddHtml({idPrefix:'v95-q-add',placeholder:'Add a task (@owner #proj ~3rd monthly)…',ariaLabel:'Add task to queue',dueDefault:(addTargetDate===dayOff(1)?'tomorrow':'today'),projects:projects||S.projects||[]}):''}
           <div class="v95-q-body" id="v95-q-body">
             ${renderQueueBody()}
           </div>
@@ -15256,9 +15385,10 @@ async function renderDashboard(){
       renderRemBarSummary();
       await renderDashboard();
     });
+    /* Unify with Reminder Hub: same compact ⋯ menu (Focus / Done / Delegate / Snooze / Remove) */
     qBody.querySelectorAll('[data-hub-more]').forEach(b=>b.onclick=e=>{
       e.stopPropagation();
-      openHubTriageDock(b.dataset.hubMore,{sub:'main'});
+      openHubCardMenu(b.dataset.hubMore,b);
     });
     qBody.querySelectorAll('[data-hub-delegate]').forEach(b=>b.onclick=e=>{
       e.stopPropagation();
