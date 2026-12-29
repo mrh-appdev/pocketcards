@@ -392,12 +392,110 @@
     var assignee = '';
     var projectId = null;
     var dueDate = '';
+    var dueTime = '';
+    var recurrence = '';
     var plist = Array.isArray(projects) ? projects : (x.getState().projects || []);
 
+    function normDate(y, m, d) {
+      var yy = String(y).padStart(4, '0');
+      var mm = String(Number(m)).padStart(2, '0');
+      var dd = String(Number(d)).padStart(2, '0');
+      if (Number(mm) < 1 || Number(mm) > 12 || Number(dd) < 1 || Number(dd) > 31) return '';
+      return yy + '-' + mm + '-' + dd;
+    }
+    function parseDateToken(tok) {
+      var s = String(tok || '').trim();
+      var m = s.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/);
+      if (m) return normDate(m[1], m[2], m[3]);
+      m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
+      if (m) return normDate(m[3], m[1], m[2]);
+      return '';
+    }
+    function normRecur(r) {
+      var k = String(r || '').toLowerCase().trim();
+      if (k === 'weekday' || k === 'weekdays') return 'weekdays';
+      if (k === 'day') return 'daily';
+      if (k === 'week') return 'weekly';
+      if (k === 'month') return 'monthly';
+      if (k === 'year') return 'yearly';
+      if (['daily', 'weekly', 'monthly', 'yearly', 'weekdays'].indexOf(k) >= 0) return k;
+      return '';
+    }
+
+    /* ~on 2026/12/29 09:30 yearly  |  ~on 2026-12-29  |  ~on 29/12/2026 monthly */
+    text = text.replace(/(?:^|\s)~on\s+(\d{1,4}[\/\-.]\d{1,2}[\/\-.]\d{1,4})(?:\s+([01]?\d|2[0-3]):([0-5]\d))?(?:\s+(daily|weekly|monthly|yearly|weekdays|day|week|month|year))?\b/gi, function (_, dtok, hh, mm, rec) {
+      var iso = parseDateToken(dtok);
+      if (iso) dueDate = iso;
+      if (hh != null && mm != null) dueTime = String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+      if (rec) recurrence = normRecur(rec) || recurrence;
+      return ' ';
+    });
+    /* ~2026-12-29 or ~12/29/2026 (date only) */
+    text = text.replace(/(?:^|\s)~(\d{1,4}[\/\-.]\d{1,2}[\/\-.]\d{1,4})\b/g, function (_, dtok) {
+      var iso = parseDateToken(dtok);
+      if (iso) { dueDate = iso; return ' '; }
+      return ' ~' + dtok;
+    });
+    /* ~09:30 or ~9:30 — time of day */
+    text = text.replace(/(?:^|\s)~([01]?\d|2[0-3]):([0-5]\d)\b/g, function (_, hh, mm) {
+      dueTime = String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+      return ' ';
+    });
+    /* at 9:30 / at 14:00 */
+    text = text.replace(/(?:^|\s)at\s+([01]?\d|2[0-3]):([0-5]\d)\b/gi, function (_, hh, mm) {
+      dueTime = String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+      return ' ';
+    });
+    /* ~3d relative due */
     text = text.replace(/(?:^|\s)~(\d+)d\b/gi, function (_, days) {
       dueDate = x.dayOff(Number(days) || 0);
       return ' ';
     });
+    /* ~monday weekly  |  ~mon weekly  → weekly on that weekday; due = next that day */
+    text = text.replace(/(?:^|\s)~(sun(?:day)?|mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:rs|rsday|r)?|fri(?:day)?|sat(?:urday)?)\s+weekly\b/gi, function (_, dayName) {
+      var map = {sun:0,sunday:0,mon:1,monday:1,tue:2,tues:2,tuesday:2,wed:3,wednesday:3,thu:4,thur:4,thurs:4,thursday:4,fri:5,friday:5,sat:6,saturday:6};
+      var key = String(dayName).toLowerCase();
+      var want = map[key];
+      if (want == null) return ' ';
+      var short = ['sun','mon','tue','wed','thu','fri','sat'][want];
+      recurrence = 'weekly:' + short;
+      var d = new Date();
+      d.setHours(12, 0, 0, 0);
+      var guard = 0;
+      while (d.getDay() !== want && guard++ < 8) d.setDate(d.getDate() + 1);
+      var yy = d.getFullYear(), mm = String(d.getMonth() + 1).padStart(2, '0'), dd = String(d.getDate()).padStart(2, '0');
+      dueDate = yy + '-' + mm + '-' + dd;
+      return ' ';
+    });
+    /* ~3rd monthly  |  ~3 monthly  → day-of-month recurrence; due = that day this/next month */
+    text = text.replace(/(?:^|\s)~(\d{1,2})(?:st|nd|rd|th)?\s+monthly\b/gi, function (_, n) {
+      var nth = Math.max(1, Math.min(31, Number(n) || 1));
+      recurrence = 'monthly:' + nth;
+      var d = new Date();
+      d.setHours(12, 0, 0, 0);
+      var y = d.getFullYear(), m = d.getMonth();
+      var last = new Date(y, m + 1, 0).getDate();
+      var day = Math.min(nth, last);
+      if (d.getDate() > day) {
+        m += 1;
+        if (m > 11) { m = 0; y += 1; }
+        last = new Date(y, m + 1, 0).getDate();
+        day = Math.min(nth, last);
+      }
+      dueDate = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+      return ' ';
+    });
+    /* ~daily | ~weekly | ~monthly | ~yearly | ~weekdays */
+    text = text.replace(/(?:^|\s)~(daily|weekly|monthly|yearly|weekdays|day|week|month|year)\b/gi, function (_, rec) {
+      recurrence = normRecur(rec) || recurrence;
+      return ' ';
+    });
+    /* trailing bare keyword after remaining text: "… yearly" only when alone as last token */
+    text = text.replace(/(?:^|\s)(daily|weekly|monthly|yearly|weekdays)\s*$/i, function (_, rec) {
+      if (!recurrence) recurrence = normRecur(rec);
+      return ' ';
+    });
+
     text = text.replace(/(?:^|\s)@([^\s@#~\[\]]+)/g, function (_, who) {
       if (!assignee) assignee = who.trim();
       return ' ';
@@ -419,7 +517,9 @@
       title: cleanTitle || String(raw || '').trim(),
       assignee: assignee,
       projectId: projectId,
-      dueDate: dueDate
+      dueDate: dueDate,
+      dueTime: dueTime || '',
+      recurrence: recurrence || ''
     };
   }
 

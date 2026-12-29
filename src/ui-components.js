@@ -12,34 +12,17 @@
   }
 
   function isLowEndDevice() {
-    // Prefer explicit capability signals. Avoid treating modern dual/quad-core
-    // desktop CPUs as low-end solely on hardwareConcurrency.
-    var cores = typeof navigator.hardwareConcurrency === 'number' ? navigator.hardwareConcurrency : 8;
-    var mem = typeof navigator.deviceMemory === 'number' ? navigator.deviceMemory : null;
-    var saveData = !!(navigator.connection && navigator.connection.saveData);
-    var isMobileUa = /(Android|iPhone|iPad|Mobile)/i.test(navigator.userAgent || '');
-    if (saveData) return true;
-    if (mem !== null) {
-      // deviceMemory is approximate GB (Chrome). ≤2 is genuinely constrained.
-      if (mem <= 2) return true;
-      if (mem <= 4 && cores <= 2) return true;
-      return false;
-    }
-    // No deviceMemory (Firefox/Safari): only flag clearly constrained mobiles.
-    if (isMobileUa && cores <= 2) return true;
+    /* Removed: no low-end hardware path. Always false. */
     return false;
   }
 
   function applyDeviceCapabilities() {
-    if (isLowEndDevice()) {
-      document.documentElement.dataset.lowEnd = 'true';
-    } else {
-      delete document.documentElement.dataset.lowEnd;
-    }
+    /* Clear legacy attribute if present from older builds */
+    try { delete document.documentElement.dataset.lowEnd; } catch (_) {}
   }
 
   function prefersReducedMotion() {
-    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || isLowEndDevice();
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
 
   function withViewTransition(fn) {
