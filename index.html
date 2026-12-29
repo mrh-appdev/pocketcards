@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=6.5.34" />
-<script src="./vendor/tiptap-note-editor.js?v=6.5.34" defer></script>
-<script src="./vendor/cytoscape.min.js?v=6.5.34" defer></script>
-<script src="./src/ui-components.js?v=6.5.34" defer></script>
-<script src="./src/tasks-hub.js?v=6.5.34" defer></script>
-<script src="./src/project-map.js?v=6.5.34" defer></script>
-<script src="./src/table-export.js?v=6.5.34" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=6.5.34" />
-<link rel="stylesheet" href="./styles/components.css?v=6.5.34" />
+<link rel="manifest" href="./manifest.webmanifest?v=6.5.36" />
+<script src="./vendor/tiptap-note-editor.js?v=6.5.36" defer></script>
+<script src="./vendor/cytoscape.min.js?v=6.5.36" defer></script>
+<script src="./src/ui-components.js?v=6.5.36" defer></script>
+<script src="./src/tasks-hub.js?v=6.5.36" defer></script>
+<script src="./src/project-map.js?v=6.5.36" defer></script>
+<script src="./src/table-export.js?v=6.5.36" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=6.5.36" />
+<link rel="stylesheet" href="./styles/components.css?v=6.5.36" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -2505,7 +2505,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:5,minor:34,build:'20261229.1710'};
+const APP_VER={significant:6,major:5,minor:36,build:'20261229.1726'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -15128,31 +15128,13 @@ async function renderDashboard(){
   const queueCount=qTab==='today'?todayItems.length:(qTab==='date'?dateItems.length:(qTab==='focus'?focusItems.length:(qTab==='wait'?waitItems.length:summary.total)));
   const refreshSvg='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>';
 
-  // Collect recent non-archived comments for PC-only 3rd column
-  const recentComments=[];
-  const projMapDash=new Map((projects||[]).map(p=>[p.id,p]));
-  for(const t of (tasks||[])){
-    for(const c of (t.comments||[])){
-      if(c&&!c.archived)recentComments.push({source:'note',task:t,projectId:t.projectId,title:t.title||'Untitled Note',cmt:c});
-    }
-  }
-  try{
-    const dashNodes=await dbAll('nodes');
-    for(const n of (dashNodes||[])){
-      for(const c of (n.comments||[])){
-        if(c&&!c.archived)recentComments.push({source:'flow',node:n,projectId:n.projectId,title:(n.label||n.kind||'Flow Step').split('\n')[0],cmt:c});
-      }
-    }
-  }catch{}
-  recentComments.sort((a,b)=>String(b.cmt.createdAt||'').localeCompare(String(a.cmt.createdAt||'')));
-  const recentCmtSlice=recentComments.slice(0,6);
   if(_dashGen!==renderDashboard._gen)return;
 
   root.innerHTML=`<div class="dash-shell v95-shell">
     <div class="dash-main dash-v2 v95-dash-main">
       <header class="v95-topbar">
         <div class="v95-top-title-wrap">
-          <h1 class="v95-top-title">PocketCards Dashboard</h1>
+          <h1 class="v95-top-title">${esc((()=>{const h=new Date().getHours();const g=h<12?'Good morning':(h<18?'Good afternoon':'Good evening');const n=(S.settings&&S.settings.name)||'there';return g+', '+n})())}</h1>
         </div>
         <div class="v95-topbar-acts">
           <button type="button" class="pc-btn pc-btn--secondary v95-pc-map-btn" id="v95-pc-map-btn">Project Map</button>
@@ -15229,33 +15211,6 @@ async function renderDashboard(){
           </div>
         </section>
 
-        <section class="v95-panel v95-comments-panel" id="dash-sec-comments" aria-label="Recent Comments">
-          <div class="v95-panel-hd">
-            <div class="queue-hd-title-grp">
-              <strong class="queue-hd-title">Recent Comments</strong>
-              <span class="pill pill-n queue-cnt-pill">${recentComments.length}</span>
-            </div>
-            <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm v95-cal-open-hub" id="v95-cmt-open-hub">Open Hub →</button>
-          </div>
-          <div class="v95-cmt-list">
-            ${recentCmtSlice.length?recentCmtSlice.map(it=>{
-              const pj=projMapDash.get(it.projectId);
-              return `<div class="v95-cmt-item" data-dash-cmt-open="${esc(it.cmt.id)}">
-                <div class="v95-cmt-top">
-                  <span class="pill ${it.source==='note'?'pill-b':'pill-p'}">${it.source==='note'?'Note':'Flow'}</span>
-                  ${pj?`<span class="pill pill-n">${esc(pj.code)}</span>`:''}
-                  <span class="v95-cmt-src">${esc(it.title)}</span>
-                </div>
-                <div class="v95-cmt-txt">${esc(it.cmt.text||'')}</div>
-                <div class="v95-cmt-foot">
-                  <span>${esc(it.cmt.author||'User')} · ${esc(it.cmt.createdAt||'')}</span>
-                  <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" data-dash-cmt-arch="${esc(it.cmt.id)}" style="min-height:24px;padding:0 7px;font-size:11px">Archive</button>
-                </div>
-              </div>`;
-            }).join(''):`<div class="v95-q-empty">No active comments yet.</div>`}
-          </div>
-        </section>
-
       </div>
     </div>
   </div>`;
@@ -15290,33 +15245,6 @@ async function renderDashboard(){
     saveDashReturn();
     openReminderHub();
   });
-  root.querySelector('#v95-cmt-open-hub')?.addEventListener('click',()=>{
-    saveDashReturn();
-    S.commentsOpen=true;
-    syncChrome();
-    renderCommentsHub();
-  });
-  root.querySelectorAll('[data-dash-cmt-arch]').forEach(b=>b.addEventListener('click',async e=>{
-    e.stopPropagation();
-    const cid=b.dataset.dashCmtArch;
-    const it=recentComments.find(x=>x.cmt.id===cid);
-    if(!it)return;
-    it.cmt.archived=true;
-    it.cmt.updatedAt=now().slice(0,16).replace('T',' ');
-    if(it.source==='note'){await dbPut('tasks',it.task);await refreshWorkspaceData()}
-    else{await dbPut('nodes',it.node);await refreshFlow()}
-    toast('Comment archived');
-    hubApi.scheduleRender(renderDashboard);
-  }));
-  root.querySelectorAll('[data-dash-cmt-open]').forEach(el=>el.addEventListener('click',async e=>{
-    if(e.target.closest('button'))return;
-    const cid=el.dataset.dashCmtOpen;
-    const it=recentComments.find(x=>x.cmt.id===cid);
-    if(!it)return;
-    saveDashReturn();
-    if(it.source==='note'&&it.task)await jumpToAction(it.task);
-    else if(it.source==='flow'&&it.node)await jumpToFlowNode(it.node.projectId,it.node.diagramId,it.node.id);
-  }));
   const qRefBtn=root.querySelector('#queue-refresh-btn');
   qRefBtn?.addEventListener('click',()=>hubApi.refreshQueue(qRefBtn));
 
