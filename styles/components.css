@@ -1742,25 +1742,79 @@
 .dt-backlinks.is-open .dt-backlinks-body{display:block}
 .dt-backlinks.is-empty .dt-bl-badge{opacity:.7}
 
-/* Hub card compact menu */
+/* Hub / Dashboard card ⋯ menu (fixed popover; do not use .pc-menu absolute) */
 .hub-card-menu{
+  position:fixed;
+  z-index:360;
+  box-sizing:border-box;
+  min-width:200px;
+  max-width:min(280px,92vw);
+  padding:6px;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
   background:var(--surface,#fff);
+  color:var(--text);
   border:1px solid var(--line);
   border-radius:12px;
-  box-shadow:0 12px 32px rgba(15,23,42,.16);
-  padding:6px;
-  display:flex;flex-direction:column;gap:2px;
+  box-shadow:0 12px 32px rgba(15,23,42,.14),0 2px 6px rgba(15,23,42,.06);
+  font-family:Helvetica,Arial,sans-serif;
 }
 .hub-card-menu .pc-menu-item{
-  display:flex;align-items:center;gap:8px;
-  width:100%;text-align:left;
-  padding:10px 12px;border:0;border-radius:8px;
-  background:transparent;cursor:pointer;
-  font:600 13px/1.2 inherit;color:var(--text);
+  display:flex;
+  align-items:center;
+  gap:10px;
+  width:100%;
+  box-sizing:border-box;
+  min-height:36px;
+  margin:0;
+  padding:8px 10px;
+  border:0;
+  border-radius:10px;
+  background:transparent;
+  color:var(--text);
+  text-align:left;
+  cursor:pointer;
+  font:600 13px/1.25 Helvetica,Arial,sans-serif;
+  appearance:none;
+  -webkit-appearance:none;
 }
-.hub-card-menu .pc-menu-item:hover{background:var(--hover)}
+.hub-card-menu .pc-menu-item:hover,
+.hub-card-menu .pc-menu-item:focus-visible{
+  background:color-mix(in srgb,var(--pc-brand,#0F5B54) 8%, var(--surface));
+  outline:none;
+}
+.hub-card-menu .pc-menu-item .hcm-ico{
+  width:18px;
+  height:18px;
+  flex-shrink:0;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--text2);
+}
+.hub-card-menu .pc-menu-item .hcm-ico svg{
+  width:15px;
+  height:15px;
+  display:block;
+}
+.hub-card-menu .pc-menu-item span:not(.hcm-ico){
+  flex:1;
+  min-width:0;
+}
 .hub-card-menu .pc-menu-item--danger{color:var(--red,#b91c1c)}
-.hub-card-menu .pc-menu-sep{height:1px;margin:4px 6px;background:var(--line)}
+.hub-card-menu .pc-menu-item--danger .hcm-ico{color:var(--red,#b91c1c)}
+.hub-card-menu .pc-menu-item--danger:hover,
+.hub-card-menu .pc-menu-item--danger:focus-visible{
+  background:color-mix(in srgb,var(--red,#b91c1c) 10%, var(--surface));
+}
+.hub-card-menu .pc-menu-sep{
+  height:1px;
+  margin:4px 8px;
+  background:var(--line);
+  border:0;
+  flex-shrink:0;
+}
 /* Pins in left rail */
 .sl-pin-item{opacity:.95}
 .ps-card-pin{border:0;background:transparent;cursor:pointer;font-size:14px;padding:2px 4px;border-radius:6px}
@@ -2296,7 +2350,7 @@ button.pc-btn,
   visibility:hidden !important;
 }
 
-/* ---- v6.5.26 notes editor reliability ---- */
+/* ---- v6.5.27 notes editor reliability ---- */
 /* Keep footer chrome from stealing pointer events over the editor hit area */
 .sl-det-foot{
   position:relative;
@@ -2338,4 +2392,766 @@ button.pc-btn,
 }
 .pc-editor-fail button{
   min-height:36px;
+}
+
+/* Unified due+recurrence popover (notes / actions) */
+.cal-recur{
+  margin-top:10px;
+  padding-top:10px;
+  border-top:1px solid var(--line);
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.cal-recur-lbl{
+  font-size:11px;
+  font-weight:700;
+  color:var(--text2);
+  letter-spacing:.02em;
+}
+.cal-recur-chips{
+  display:flex;
+  flex-wrap:wrap;
+  gap:5px;
+}
+.cal-recur-chip{
+  min-height:28px;
+  padding:0 10px;
+  border-radius:999px;
+  border:1px solid rgba(203,213,225,.75);
+  background:var(--card2, var(--subtle));
+  color:var(--text2);
+  font-size:11.5px;
+  font-weight:600;
+  cursor:pointer;
+  transition:background .12s,border-color .12s,color .12s;
+}
+.cal-recur-chip:hover{
+  border-color:color-mix(in srgb, var(--pc-brand,#0F5B54) 35%, var(--line));
+  color:var(--text);
+}
+.cal-recur-chip.on{
+  background:var(--brand-soft, color-mix(in srgb, var(--pc-brand,#0F5B54) 14%, var(--surface)));
+  border-color:var(--pc-brand,#0F5B54);
+  color:var(--pc-brand,#0F5B54);
+}
+.cal-recur-hint{
+  font-size:11px;
+  color:var(--text3);
+  line-height:1.35;
+}
+.cal-recur-hint strong{color:var(--text2);font-weight:700}
+
+/* ---- Detail meta: Waiting sits beside Status; rounded-rectangle controls ---- */
+.dt-meta-primary .m3-split{
+  border-radius:10px !important; /* was pill; standardise to rounded rectangle */
+}
+.dt-meta-primary .sl-chip,
+.dt-meta-primary .dt-chip-status,
+.dt-meta-primary .dt-chip-proj,
+.dt-meta-panel .sl-chip,
+.dt-meta-panel .owner-chip,
+.dt-meta-panel .pill,
+.pc-rounded-field{
+  border-radius:10px !important;
+}
+.dt-wait-inline{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+  min-width:0;
+}
+.dt-wait-chip,
+.dt-follow-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  min-height:32px;
+  padding:0 10px;
+  border:1px solid color-mix(in srgb,#6D5BD0 28%, var(--line));
+  background:color-mix(in srgb,#6D5BD0 10%, var(--surface));
+  color:#5B46C4;
+  font-size:12.5px;
+  font-weight:600;
+  box-sizing:border-box;
+}
+.dt-wait-chip input,
+.dt-follow-chip input,
+.pc-rounded-input{
+  border:none !important;
+  outline:none !important;
+  background:transparent !important;
+  color:inherit;
+  font:inherit;
+  font-weight:600;
+  min-width:0;
+  border-radius:8px;
+}
+.dt-wait-chip input{
+  width:118px;
+  max-width:28vw;
+}
+.dt-follow-chip input[type="date"]{
+  width:auto;
+  max-width:11.5rem;
+  color:inherit;
+}
+.dt-follow-lbl{
+  flex-shrink:0;
+  font-size:11.5px;
+  font-weight:700;
+  opacity:.88;
+}
+.pc-field-label{
+  display:block;
+  font-size:11.5px;
+  font-weight:700;
+  color:var(--text2);
+  margin-bottom:4px;
+}
+.pc-wait-picks{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin-top:6px;
+}
+.pc-wait-picks .pc-btn{
+  min-height:28px;
+  font-size:11.5px;
+  border-radius:10px;
+}
+.pc-wait-pop .pc-input{
+  border-radius:10px;
+  min-height:36px;
+}
+@media (max-width:640px){
+  .dt-wait-inline{width:100%; margin-top:2px}
+  .dt-wait-chip input{width:min(160px,42vw)}
+}
+
+/* ---- Detail meta actions: Focus + Pin sit next to ⋯ ---- */
+.dt-meta-actions{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  flex-shrink:0;
+  margin-left:auto;
+}
+.dt-meta-actions .dt-focus-pin-group{
+  border-radius:10px;
+}
+.dt-meta-actions .dt-meta-more-btn{
+  width:34px;
+  height:34px;
+  min-height:34px;
+  border-radius:10px;
+}
+
+/* Waiting inline chips — clean mobile wrap */
+.dt-wait-inline{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+  max-width:100%;
+}
+.dt-wait-chip,
+.dt-follow-chip{
+  max-width:100%;
+}
+.dt-meta-left{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+  flex:1 1 auto;
+  min-width:0;
+}
+.dt-meta-primary{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:nowrap;
+}
+
+@media (max-width:767px){
+  .dt-meta-primary{
+    flex-wrap:wrap;
+    align-items:center;
+    row-gap:8px;
+  }
+  .dt-meta-left{
+    flex:1 1 100%;
+    order:1;
+  }
+  .dt-meta-actions{
+    order:0;
+    width:100%;
+    justify-content:flex-end;
+    margin-left:0;
+  }
+  /* Prefer actions on same visual row as status when space allows */
+  .dt-meta-primary{
+    display:grid;
+    grid-template-columns:1fr auto;
+    align-items:start;
+  }
+  .dt-meta-left{grid-column:1 / -1}
+  .dt-meta-actions{
+    grid-column:2;
+    grid-row:1;
+    width:auto;
+    justify-self:end;
+  }
+  .dt-meta-left > .dt-chip-proj,
+  .dt-meta-left > .m3-split,
+  .dt-meta-left > .dt-chip-status{
+    flex:0 1 auto;
+  }
+  .dt-wait-inline{
+    flex:1 1 100%;
+    width:100%;
+    display:flex;
+    flex-direction:row;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-top:2px;
+  }
+  .dt-wait-chip,
+  .dt-follow-chip{
+    flex:1 1 auto;
+    min-width:min(140px,100%);
+    min-height:34px;
+  }
+  .dt-wait-chip input{
+    width:100%;
+    max-width:none;
+    min-width:0;
+  }
+  .dt-follow-chip input[type="date"]{
+    flex:1;
+    max-width:none;
+    min-width:0;
+  }
+  .dt-focus-pin-group > .fn-btn{
+    min-width:34px;
+    min-height:34px;
+  }
+}
+
+/* Quick-add polish */
+.rem-hub-add-wrap .rh-add-hint{
+  font-size:11px;
+  line-height:1.45;
+  border-radius:10px;
+}
+.rem-hub-add-wrap input,
+.rem-hub-add-wrap .sel,
+.rem-hub-add-chip{
+  border-radius:10px;
+  font-family:Helvetica,Arial,sans-serif;
+}
+
+/* ---- Topbar: unify control heights ---- */
+.topbar{
+  --tb-ctrl-h: 36px;
+}
+.topbar .float-nav{
+  height: var(--tb-ctrl-h);
+  min-height: var(--tb-ctrl-h);
+  padding: 2px;
+  box-sizing: border-box;
+  align-items: stretch;
+}
+.topbar .float-nav button{
+  height: calc(var(--tb-ctrl-h) - 4px);
+  min-height: calc(var(--tb-ctrl-h) - 4px);
+  padding: 0 12px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.topbar .float-nav button.ico-only{
+  width: calc(var(--tb-ctrl-h) - 4px);
+  min-width: calc(var(--tb-ctrl-h) - 4px);
+  padding: 0;
+}
+.topbar .float-nav .sep{
+  height: 16px;
+  align-self: center;
+}
+.topbar .top-act{
+  align-items: center;
+  gap: 6px;
+}
+.topbar .pc-icon-btn,
+.topbar .pc-btn.pc-icon-btn,
+.topbar #btn-shortcuts,
+.topbar #btn-theme,
+.topbar #btn-install,
+.topbar .mob-menu-btn{
+  height: var(--tb-ctrl-h) !important;
+  min-height: var(--tb-ctrl-h) !important;
+  width: var(--tb-ctrl-h);
+  min-width: var(--tb-ctrl-h);
+  padding: 0 !important;
+  box-sizing: border-box;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+}
+/* Mobile-only topbar icons: size when visible; never force display on desktop */
+@media (max-width: 640px) {
+  .topbar .pc-icon-btn.mob-top-only,
+  .topbar .pc-btn.mob-top-only,
+  .topbar .mob-top-only{
+    height: var(--tb-ctrl-h) !important;
+    min-height: var(--tb-ctrl-h) !important;
+    width: var(--tb-ctrl-h) !important;
+    min-width: var(--tb-ctrl-h) !important;
+    padding: 0 !important;
+    box-sizing: border-box;
+    display: inline-flex !important;
+    visibility: visible !important;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    pointer-events: auto !important;
+    overflow: visible !important;
+  }
+}
+@media (min-width: 641px) {
+  /* Must beat .topbar .pc-icon-btn { display:inline-flex !important } */
+  .topbar .pc-icon-btn.mob-top-only,
+  .topbar .pc-btn.mob-top-only,
+  .topbar .mob-top-only,
+  #mob-btn-cmd,
+  #mob-nav-reminders{
+    display: none !important;
+    visibility: hidden !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: hidden !important;
+    pointer-events: none !important;
+  }
+}
+.topbar .pc-plus-wrap,
+.topbar .pc-plus-wrap:not(.pc-btn--split){
+  height: var(--tb-ctrl-h);
+  min-height: var(--tb-ctrl-h);
+  align-items: stretch;
+}
+.topbar .pc-plus-main,
+.topbar .pc-plus-wrap:not(.pc-btn--split) .pc-plus-main{
+  height: var(--tb-ctrl-h) !important;
+  min-height: var(--tb-ctrl-h) !important;
+  padding: 0 14px !important;
+  box-sizing: border-box;
+  display: inline-flex !important;
+  align-items: center;
+  border-radius: 10px;
+  line-height: 1;
+}
+.topbar .top-profile{
+  height: var(--tb-ctrl-h) !important;
+  min-height: var(--tb-ctrl-h) !important;
+  max-height: var(--tb-ctrl-h);
+  padding: 0 10px 0 4px !important;
+  box-sizing: border-box;
+  display: inline-flex !important;
+  align-items: center;
+  border-radius: 10px; /* match rounded rectangle, not mismatched oval vs 36px circle */
+  gap: 6px;
+}
+.topbar .top-profile img,
+.topbar .top-profile .avatar,
+.topbar .top-profile .top-av{
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+/* Quick Add tip "!" — hidden panel until opened */
+.rh-add-tip-btn{
+  width: 32px !important;
+  min-width: 32px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 !important;
+  border-radius: 10px !important;
+  font-weight: 800 !important;
+  font-size: 14px !important;
+  line-height: 1 !important;
+  color: var(--text2) !important;
+  border: 1px solid var(--line) !important;
+  background: var(--surface) !important;
+  flex-shrink: 0;
+}
+.rh-add-tip-btn[aria-expanded="true"]{
+  background: color-mix(in srgb, var(--pc-brand, #0F5B54) 12%, var(--surface)) !important;
+  color: var(--pc-brand, #0F5B54) !important;
+  border-color: color-mix(in srgb, var(--pc-brand, #0F5B54) 35%, var(--line)) !important;
+}
+.rh-add-hint{
+  display: none;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--card2) 75%, var(--surface));
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--text2);
+}
+.rh-add-hint:not([hidden]){
+  display: block;
+}
+.rh-add-hint[hidden]{
+  display: none !important;
+}
+.rh-add-hint-title{
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.rh-add-hint code{
+  font-size: 11px;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+/* expanded state no longer forces tip visible */
+.v95-q-add:not(.is-expanded) .rh-add-hint,
+.rem-hub-add-wrap:not(.is-expanded) .rh-add-hint{
+  /* still respect [hidden] — do not auto-show */
+}
+
+/* Date popover time row — single HH:MM pair */
+.cal-time-row{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin-top:8px;
+  padding-top:8px;
+  border-top:1px solid var(--line);
+}
+.cal-time-sel{
+  min-height:30px;
+  font-size:12.5px;
+  padding:2px 6px;
+  width:58px;
+  border-radius:10px;
+  font-variant-numeric:tabular-nums;
+}
+.cal-time-colon{
+  font-weight:700;
+  color:var(--text2);
+}
+.cal-time-row .btn{
+  min-height:30px;
+  padding:0 10px;
+  font-size:12px;
+  border-radius:10px;
+}
+.cal-recur-chip.on{
+  background:var(--pc-brand,#0F5B54);
+  color:#fff;
+  border-color:var(--pc-brand,#0F5B54);
+}
+
+/* Waiting: Follow-up → Delegated → Focus/Pin → ⋯ same cluster */
+.dt-meta-actions{
+  display:inline-flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:6px;
+  max-width:100%;
+}
+.dt-meta-actions .dt-wait-inline{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  flex-wrap:nowrap;
+  order:0;
+}
+.dt-meta-actions .dt-focus-pin-group{order:1}
+.dt-meta-actions .dt-meta-more-btn{order:2}
+@media (max-width:767px){
+  .dt-meta-actions{
+    width:100%;
+    justify-content:flex-start;
+  }
+  .dt-meta-actions .dt-wait-inline{
+    flex:1 1 auto;
+    min-width:0;
+  }
+  .dt-meta-actions .dt-wait-chip input{
+    width:min(120px,28vw);
+  }
+}
+
+/* ---- Notes: standard Focus | Pin | ⋯ button group ---- */
+.dt-note-act-group.card-act-group{
+  display:inline-flex;
+  align-items:stretch;
+  flex-shrink:0;
+  border-radius:11px;
+  border:1px solid rgba(203,213,225,.68);
+  background:var(--surface,#fff);
+  overflow:hidden;
+  box-shadow:0 1px 2px rgba(15,23,42,.04);
+  gap:0;
+}
+.dt-note-act-group .card-act-seg,
+.dt-note-act-group .fn-btn,
+.dt-note-act-group .dt-meta-more-btn{
+  min-width:34px;
+  min-height:34px;
+  width:34px;
+  padding:0 !important;
+  margin:0;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent;
+  color:var(--text2);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  box-shadow:none !important;
+}
+.dt-note-act-group .card-act-seg + .card-act-seg,
+.dt-note-act-group .fn-btn + .fn-btn,
+.dt-note-act-group .fn-btn + .dt-meta-more-btn,
+.dt-note-act-group .card-act-seg + .dt-meta-more-btn{
+  border-left:1px solid rgba(203,213,225,.68) !important;
+}
+.dt-note-act-group .focus-ico-btn.on,
+.dt-note-act-group #dt-focus-btn.on{
+  color:#b45309 !important;
+  background:color-mix(in srgb,#f59e0b 16%, transparent) !important;
+}
+.dt-note-act-group .dt-pin-btn.on{
+  color:var(--pc-brand,#0f5b54) !important;
+  background:color-mix(in srgb,var(--pc-brand,#0f5b54) 12%, transparent) !important;
+}
+.dt-note-act-group .dt-meta-more-btn[aria-expanded="true"]{
+  background:var(--md-secondary-container);
+  color:var(--md-on-secondary-container);
+}
+.dt-note-act-group .card-act-seg:hover,
+.dt-note-act-group .fn-btn:hover{
+  background:var(--card2);
+  color:var(--text);
+}
+
+/* Waiting fields row under 360px — keep Follow-up → person → group */
+@media (max-width:360px){
+  .dt-meta-actions{
+    display:flex;
+    flex-wrap:wrap;
+    width:100%;
+    gap:6px;
+  }
+  .dt-meta-actions .dt-wait-inline{
+    flex:1 1 100%;
+    display:flex;
+    flex-wrap:nowrap;
+    gap:6px;
+  }
+  .dt-meta-actions .dt-note-act-group{
+    margin-left:auto;
+  }
+}
+
+/* Flattened menu item hover (avoid nested &:hover reliance for hub/detail menus) */
+.hub-card-menu .pc-menu-item:hover,
+.hub-card-menu .pc-menu-item:focus-visible{
+  background:color-mix(in srgb,var(--pc-brand,#0F5B54) 8%, var(--surface));
+}
+.pc-menu .pc-menu-item:hover{
+  background:var(--hover);
+}
+
+
+/* Follow-up / Waiting chips must stay interactive (native date + text) */
+.dt-meta-actions .dt-wait-inline,
+.dt-wait-inline{
+  pointer-events: auto !important;
+  position: relative;
+  z-index: 2;
+}
+.dt-follow-chip,
+.dt-wait-chip,
+.dt-meta-actions .dt-follow-chip,
+.dt-meta-actions .dt-wait-chip{
+  overflow: visible !important;
+  max-height: none !important;
+  pointer-events: auto !important;
+  position: relative;
+  z-index: 2;
+}
+.dt-follow-chip input,
+.dt-wait-chip input,
+.dt-follow-chip input[type="date"],
+#dt-follow-up,
+#dt-wait-for{
+  pointer-events: auto !important;
+  cursor: text;
+  position: relative;
+  z-index: 3;
+  min-height: 28px;
+  -webkit-appearance: auto;
+  appearance: auto;
+}
+.dt-follow-chip input[type="date"]{
+  cursor: pointer;
+  min-width: 8.5rem;
+  max-width: none;
+  color-scheme: inherit;
+}
+/* Do not clip date picker chrome inside meta row */
+.dt-meta-primary .dt-follow-chip.sl-chip,
+.dt-meta-primary .dt-wait-chip.sl-chip,
+.dt-meta-actions .sl-chip.dt-follow-chip,
+.dt-meta-actions .sl-chip.dt-wait-chip{
+  overflow: visible !important;
+  max-height: none !important;
+  height: auto !important;
+  min-height: 32px;
+}
+.dt-meta-actions{
+  overflow: visible !important;
+  flex-wrap: wrap;
+  gap: 6px !important;
+}
+/* Reminder badge only on bell; keep contained */
+#nav-reminders,
+#mob-nav-reminders{
+  position: relative;
+  overflow: visible;
+}
+#nav-comments .rem-badge{ display: none !important; }
+.float-nav button.ico-only{
+  position: relative;
+}
+.rem-badge{
+  top: 0;
+  right: 0;
+  transform: translate(35%, -25%);
+}
+
+
+/* ===== Meta row layout (canonical): left scroll · right pinned actions =====
+   [Project] [Due] [Status] [Follow-up?] [Delegated?]  |  [Focus|Pin|⋯]
+*/
+.sl-chips.dt-meta-primary,
+.dt-meta-primary{
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden; /* right stays put; left scrolls inside */
+  padding: 2px 0 6px;
+}
+.dt-meta-primary .dt-meta-left{
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  width: auto !important;
+  margin: 0 !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  order: 0 !important;
+}
+.dt-meta-primary .dt-meta-left::-webkit-scrollbar{ display: none; }
+.dt-meta-primary .dt-meta-left > .dt-chip-proj,
+.dt-meta-primary .dt-meta-left > .m3-split,
+.dt-meta-primary .dt-meta-left > .dt-chip-status,
+.dt-meta-primary .dt-meta-left > .dt-wait-inline{
+  flex: 0 0 auto !important;
+}
+.dt-meta-primary .dt-wait-inline{
+  display: inline-flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+  width: auto !important;
+  max-width: none !important;
+  margin: 0 !important;
+}
+.dt-meta-primary .dt-meta-right,
+.dt-meta-primary .dt-meta-actions{
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  margin-left: auto !important;
+  order: 1 !important;
+  gap: 0 !important;
+  position: relative;
+  z-index: 2;
+  background: var(--surface, #fff);
+  /* small fade edge so scrolled chips don’t sit under buttons */
+  box-shadow: -8px 0 10px -6px color-mix(in srgb, var(--surface, #fff) 90%, transparent);
+}
+/* Kill prior mobile grid that reordered actions above the chips */
+@media (max-width: 767px){
+  .dt-meta-primary{
+    display: flex !important;
+    grid-template-columns: none !important;
+    flex-wrap: nowrap !important;
+  }
+  .dt-meta-primary .dt-meta-left{
+    grid-column: auto !important;
+    flex: 1 1 auto !important;
+    order: 0 !important;
+    width: auto !important;
+  }
+  .dt-meta-primary .dt-meta-actions{
+    grid-column: auto !important;
+    grid-row: auto !important;
+    order: 1 !important;
+    width: auto !important;
+    justify-self: auto !important;
+    margin-left: auto !important;
+  }
+  .dt-meta-primary .dt-wait-inline{
+    flex: 0 0 auto !important;
+    width: auto !important;
+  }
+}
+
+/* Follow-up + Delegated only when Waiting */
+.dt-wait-inline[hidden],
+.dt-wait-inline[style*="display: none"],
+.dt-wait-inline[style*="display:none"]{
+  display: none !important;
 }

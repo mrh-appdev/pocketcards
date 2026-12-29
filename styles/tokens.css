@@ -44,8 +44,8 @@
     --pc-btn-font: 600 14px/1 var(--pc-font-sans);
 
     /* Typography scale & roles */
-    --pc-font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --pc-font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+    --pc-font-sans: Helvetica, Arial, sans-serif;
+    --pc-font-serif: Helvetica, Arial, sans-serif;
     --pc-font-mono: ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, monospace;
     --pc-text-xs: 0.75rem;    /* 12px caption / mono meta */
     --pc-text-sm: 0.84375rem; /* 13.5px body compact */
