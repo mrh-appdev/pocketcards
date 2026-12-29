@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=6.5.29" />
-<script src="./vendor/tiptap-note-editor.js?v=6.5.29" defer></script>
-<script src="./vendor/cytoscape.min.js?v=6.5.29" defer></script>
-<script src="./src/ui-components.js?v=6.5.29" defer></script>
-<script src="./src/tasks-hub.js?v=6.5.29" defer></script>
-<script src="./src/project-map.js?v=6.5.29" defer></script>
-<script src="./src/table-export.js?v=6.5.29" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=6.5.29" />
-<link rel="stylesheet" href="./styles/components.css?v=6.5.29" />
+<link rel="manifest" href="./manifest.webmanifest?v=6.5.34" />
+<script src="./vendor/tiptap-note-editor.js?v=6.5.34" defer></script>
+<script src="./vendor/cytoscape.min.js?v=6.5.34" defer></script>
+<script src="./src/ui-components.js?v=6.5.34" defer></script>
+<script src="./src/tasks-hub.js?v=6.5.34" defer></script>
+<script src="./src/project-map.js?v=6.5.34" defer></script>
+<script src="./src/table-export.js?v=6.5.34" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=6.5.34" />
+<link rel="stylesheet" href="./styles/components.css?v=6.5.34" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -2505,7 +2505,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:5,minor:29,build:'20261229.1111'};
+const APP_VER={significant:6,major:5,minor:34,build:'20261229.1710'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -3695,45 +3695,46 @@ async function openReminderHub(){
     </div>
     ${typeof renderQuickAddHtml==='function'?renderQuickAddHtml({idPrefix:'rh-add',placeholder:'Add a reminder (@owner #proj ~monday weekly)…',ariaLabel:'Add a reminder',dueDefault:(window.__rhAddDue||'today'),projects:S.projects||[]}):''}
     <div class="rem-hub-scroll">`;
-  const renderByDue=(prefix,items,rowOpts={})=>{
+  /* Unified: Overdue → Today → Tomorrow → Waiting → Upcoming 7 Days → Remaining scheduled */
+  const end7Str=(()=>{const d=new Date();d.setDate(d.getDate()+7);return d.toISOString().slice(0,10)})();
+  const renderUnifiedTimeline=(prefix,items,rowOpts={})=>{
     const td=now().slice(0,10),tm=dayOff(1);
-    const od=[],tod=[],tom=[],up=[],nodue=[];
-    items.forEach(it=>{
-      const d=(it.task?.fields?.dueDate||it.task?.followUpAt||'').slice(0,10);
-      if(!d)nodue.push(it);
-      else if(Boolean(d)&&d<td)od.push(it);
-      else if(d===td)tod.push(it);
-      else if(d===tm)tom.push(it);
-      else up.push(it);
+    const od=[],tod=[],tom=[],wait=[],up7=[],rest=[];
+    const seen=new Set();
+    (items||[]).forEach(it=>{
+      const t=it.task||it; if(!t||!t.id||seen.has(t.id))return; seen.add(t.id);
+      const entry=it.task?it:{task:t};
+      if(typeof isWaitingOrDelegated==='function'&&isWaitingOrDelegated(t)){wait.push(entry);return}
+      const d=(typeof taskEffectiveDueDate==='function'?taskEffectiveDueDate(t):(t.fields?.dueDate||'')).toString().slice(0,10);
+      if(d&&d<td)od.push(entry);
+      else if(d===td)tod.push(entry);
+      else if(d===tm)tom.push(entry);
+      else if(d&&d>tm&&d<=end7Str)up7.push(entry);
+      else rest.push(entry);
     });
     return [
       section(prefix+'-overdue','Overdue',od,false,'rem-hub-sec--overdue','',rowOpts),
       section(prefix+'-today','Today',tod,false,'rem-hub-sec--today','',{...rowOpts,timeline:true}),
       section(prefix+'-tomorrow','Tomorrow',tom,false,'','',rowOpts),
-      section(prefix+'-upcoming','Upcoming',up,false,'','',rowOpts),
-      section(prefix+'-nodue','No Due Date',nodue,false,'','',rowOpts)
+      section(prefix+'-waiting','Waiting',wait,true,'','',rowOpts),
+      section(prefix+'-upcoming','Upcoming 7 Days',up7,true,'','',rowOpts),
+      section(prefix+'-remaining','Remaining scheduled',rest,true,'','',rowOpts)
     ].join('');
   };
   if(rhTab==='focus'){
-    const secHtml=renderByDue('focus',groups.allFocus);
+    const secHtml=renderUnifiedTimeline('focus',groups.allFocus,{});
     html+=`<div role="tabpanel" id="rh-panel-focus">${secHtml||focusEmptyHtml}</div>`;
   }else if(rhTab==='waiting'){
     const waitAll=groups.waiting.concat(groups.overdue.filter(it=>isWaitingOrDelegated(it.task)));
     const seenW=new Set();
     const waitDedup=waitAll.filter(it=>{const id=it.task?.id;if(!id||seenW.has(id))return false;seenW.add(id);return true});
-    const secHtml=renderByDue('wait',waitDedup);
+    const secHtml=renderUnifiedTimeline('wait',waitDedup);
     html+=`<div role="tabpanel" id="rh-panel-waiting">${secHtml||waitEmptyHtml}</div>`;
   }else{
     const todayCombined=groups.todayDue.concat(groups.todayFocus).concat(groups.todayOther);
-    const seenT=new Set();
-    const todayItems=todayCombined.filter(it=>{const id=it.task?.id;if(!id||seenT.has(id))return false;seenT.add(id);return true});
-    const allSecs=[
-      section('overdue','Overdue',groups.overdue,false,'rem-hub-sec--overdue'),
-      section('today','Today',todayItems,false,'rem-hub-sec--today','',{timeline:true}),
-      section('waiting','Waiting',groups.waiting,true),
-      section('upcoming','Upcoming 7 Days',groups.upcoming,true)
-    ].join('');
-    html+=`<div role="tabpanel" id="rh-panel-all">${allSecs||emptyHtml}</div>`;
+    const allPool=[].concat(groups.overdue||[],todayCombined,groups.waiting||[],groups.upcoming||[],groups.tomorrow||[],groups.remaining||[]);
+    const secHtml=renderUnifiedTimeline('all',allPool);
+    html+=`<div role="tabpanel" id="rh-panel-all">${secHtml||emptyHtml}</div>`;
   }
   html+=`</div>
   </div>`;
@@ -5217,7 +5218,7 @@ async function jumpToAction(t){
   S.module='workspace';
   S.wsView='all';
   S.wsProj='all';
-  S.wsStatus='all';
+  S.wsStatus='open';
   S.wsTag='';
   S.activeId=t.id;
   await saveUI();
@@ -6451,7 +6452,8 @@ async function createQuickAddTask(opts={}){
   const parsed=parse(raw,S.projects||[]);
   const dueDate=parsed.dueDate||opts.dueDate||now().slice(0,10);
   const dueTime=String(parsed.dueTime||opts.dueTime||'').slice(0,5);
-  const pid=parsed.projectId||opts.projectId||null;
+  const rawPid=parsed.projectId||opts.projectId||null;
+  const pid=(rawPid&&String(rawPid).trim())?String(rawPid).trim():null;
   const source=opts.source||'reminder';
   const rec=String(parsed.recurrence||'').trim();
   const t={
@@ -6639,8 +6641,9 @@ function isHubTaskItem(t){
   if(t.parentTaskId)return false;
   const cat=String(t.fields?.category||'');
   const src=String(t.fields?.source||'');
-  if(cat==='Task'||src==='reminder'||src==='dash-reminder')return true;
-  if(!t.projectId&&(t.remindState||t.fields?.dueDate||cat==='Manual'))return true;
+  if(cat==='Task'||src==='reminder'||src==='dash-reminder'||src==='quick-add')return true;
+  if(!t.projectId)return true;
+  if(t.remindState||t.fields?.dueDate||cat==='Manual')return true;
   return false;
 }
 function isPhoneCaptureTask(t){
@@ -7312,7 +7315,7 @@ async function renderWorkspace(){
   root.querySelectorAll('[data-ws-tag]').forEach(el=>el.onclick=()=>{const tg=el.dataset.wsTag;S.wsTag=(S.wsTag===tg?'':tg);S.drawerOpen=false;renderWorkspace()});
   root.querySelectorAll('[data-wsv]').forEach(el=>el.onclick=async()=>{
     S.wsView=el.dataset.wsv;S.activeId=null;S.drawerOpen=false;
-    if(el.dataset.wsv==='all')S.wsProj='all'; // All Actions includes standalone notes
+    if(el.dataset.wsv==='all'){S.wsProj='all';S.wsStatus='open'} // All Actions: open/active only by default
     if(el.dataset.wsv==='tasks'){S.wsProj='all';S.wsStatus='open';S.wsTag=''} // unassigned reminder tasks
     if(el.dataset.wsv==='followup'){S.wsStatus='open';S.wsProj='all';S.wsTag=''}
     await saveUI();renderWorkspace();
@@ -15050,26 +15053,68 @@ async function renderDashboard(){
     }
     if(qTab==='focus'){
       if(!focusItems.length)return `<div class="v95-q-empty">No focused items yet. Tap the bookmark icon on any card.</div>`;
-      return `<div class="v95-q-list">${focusItems.map((it,i)=>hubRowHtml(it,{index:i})).join('')}</div>`;
+      const end7F=(()=>{const d=new Date();d.setDate(d.getDate()+7);return d.toISOString().slice(0,10)})();
+      const td=todayYmd,tm=dayOff(1);
+      const od=[],tod=[],tom=[],wait=[],up7=[],rest=[];
+      focusItems.forEach(it=>{
+        const t=it.task||it; if(!t)return;
+        if(typeof isWaitingOrDelegated==='function'&&isWaitingOrDelegated(t)){wait.push(it);return}
+        const d=(typeof taskEffectiveDueDate==='function'?taskEffectiveDueDate(t):(t.fields?.dueDate||'')).toString().slice(0,10);
+        if(d&&d<td)od.push(it);
+        else if(d===td)tod.push(it);
+        else if(d===tm)tom.push(it);
+        else if(d&&d>tm&&d<=end7F)up7.push(it);
+        else rest.push(it);
+      });
+      const partsF=[];
+      const pushSec=(title,arr,cls='',tl=false)=>{
+        if(!arr.length)return;
+        const body=tl&&hubApi&&hubApi.renderTimelineHtml
+          ?hubApi.renderTimelineHtml(arr,(entry,idx)=>hubRowHtml(entry,{index:idx}),{includeNow:true})
+          :arr.map((it,i)=>hubRowHtml(it,{index:i})).join('');
+        partsF.push(`<div class="v95-q-sec"><div class="v95-q-sec-hd ${cls}"><span>${title}</span><span class="pill pill-n">${arr.length}</span></div>${body}</div>`);
+      };
+      pushSec('Overdue',od,'is-od');
+      pushSec('Today',tod,'',true);
+      pushSec('Tomorrow',tom);
+      pushSec('Waiting',wait,'is-del');
+      pushSec('Upcoming 7 Days',up7);
+      pushSec('Remaining scheduled',rest);
+      return partsF.join('')||`<div class="v95-q-empty">No focused items yet.</div>`;
     }
     if(qTab==='wait'){
       if(!waitItems.length)return `<div class="v95-q-empty">Nothing waiting or delegated right now.</div>`;
       return `<div class="v95-q-list">${waitItems.map((it,i)=>hubRowHtml(it,{index:i})).join('')}</div>`;
     }
-    // 'all': Sakura overdue pinned first, then Today timeline, then Waiting & Upcoming
+    const end7A=(()=>{const d=new Date();d.setDate(d.getDate()+7);return d.toISOString().slice(0,10)})();
+    const tdA=todayYmd,tmA=dayOff(1);
+    const pool=[].concat(groups.overdue||[],todayItems||[],groups.waiting||[],groups.upcoming||[]);
+    const seenA=new Set();
+    const odA=[],todA=[],tomA=[],waitA=[],upA=[],restA=[];
+    pool.forEach(it=>{
+      const t=it.task||it; if(!t||!t.id||seenA.has(t.id))return; seenA.add(t.id);
+      if(typeof isWaitingOrDelegated==='function'&&isWaitingOrDelegated(t)){waitA.push(it);return}
+      const d=(typeof taskEffectiveDueDate==='function'?taskEffectiveDueDate(t):(t.fields?.dueDate||'')).toString().slice(0,10);
+      if(d&&d<tdA)odA.push(it);
+      else if(d===tdA)todA.push(it);
+      else if(d===tmA)tomA.push(it);
+      else if(d&&d>tmA&&d<=end7A)upA.push(it);
+      else restA.push(it);
+    });
     const parts=[];
-    if(groups.overdue.length){
-      parts.push(`<div class="v95-q-sec"><div class="v95-q-sec-hd is-od"><span>Overdue</span><span class="pill pill-n">${groups.overdue.length}</span></div>${groups.overdue.map((it,i)=>hubRowHtml(it,{index:i})).join('')}</div>`);
-    }
-    if(todayItems.length){
-      parts.push(`<div class="v95-q-sec"><div class="v95-q-sec-hd"><span>Today</span><span class="pill pill-n">${todayItems.length}</span></div>${hubApi.renderTimelineHtml(todayItems,(entry,idx)=>hubRowHtml(entry,{index:idx}),{includeNow:true})}</div>`);
-    }
-    if(groups.waiting.length){
-      parts.push(`<div class="v95-q-sec"><div class="v95-q-sec-hd is-del"><span>Waiting</span><span class="pill pill-n">${groups.waiting.length}</span></div>${groups.waiting.map((it,i)=>hubRowHtml(it,{index:i})).join('')}</div>`);
-    }
-    if(groups.upcoming.length){
-      parts.push(`<div class="v95-q-sec"><div class="v95-q-sec-hd"><span>Upcoming 7 Days</span><span class="pill pill-n">${groups.upcoming.length}</span></div>${groups.upcoming.map((it,i)=>hubRowHtml(it,{index:i})).join('')}</div>`);
-    }
+    const pushA=(title,arr,cls='',tl=false)=>{
+      if(!arr.length)return;
+      const body=tl&&hubApi&&hubApi.renderTimelineHtml
+        ?hubApi.renderTimelineHtml(arr,(entry,idx)=>hubRowHtml(entry,{index:idx}),{includeNow:true})
+        :arr.map((it,i)=>hubRowHtml(it,{index:i})).join('');
+      parts.push(`<div class="v95-q-sec"><div class="v95-q-sec-hd ${cls}"><span>${title}</span><span class="pill pill-n">${arr.length}</span></div>${body}</div>`);
+    };
+    pushA('Overdue',odA,'is-od');
+    pushA('Today',todA,'',true);
+    pushA('Tomorrow',tomA);
+    pushA('Waiting',waitA,'is-del');
+    pushA('Upcoming 7 Days',upA);
+    pushA('Remaining scheduled',restA);
     return parts.join('')||`<div class="v95-q-empty">All clear! No pending reminders.</div>`;
   };
 
@@ -15178,7 +15223,7 @@ async function renderDashboard(){
               ${qTab==='date'?`<span class="v95-date-chip">${esc(sel)}</span>`:''}
             </div>
           </div>
-          ${typeof renderQuickAddHtml==='function'?renderQuickAddHtml({idPrefix:'v95-q-add',placeholder:'Add a task (@owner #proj ~3rd monthly)…',ariaLabel:'Add task to queue',dueDefault:(addTargetDate===dayOff(1)?'tomorrow':'today'),projects:projects||S.projects||[]}):''}
+          ${typeof renderQuickAddHtml==='function'?renderQuickAddHtml({idPrefix:'v95-q-add',placeholder:'Add a task…',ariaLabel:'Add task to queue',dueDefault:(addTargetDate===dayOff(1)?'tomorrow':'today'),projects:projects||S.projects||[]}):''}
           <div class="v95-q-body" id="v95-q-body">
             ${renderQueueBody()}
           </div>
@@ -15224,7 +15269,7 @@ async function renderDashboard(){
     if(!id)return;
     saveDashReturn();
     await touchActiveWork(id);
-    S.module='workspace';S.wsView='all';S.wsStatus='';S.wsProj='all';
+    S.module='workspace';S.wsView='all';S.wsStatus='open';S.wsProj='all';
     await saveUI();await render();
   };
 
