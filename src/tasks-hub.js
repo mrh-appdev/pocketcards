@@ -221,7 +221,7 @@
     var in7 = new Date();
     in7.setDate(in7.getDate() + 7);
     var end7 = in7.toISOString().slice(0, 10);
-    var overdue = [], todayDue = [], todayFocus = [], todayOther = [], waiting = [], upcoming = [], allFocus = [], suggestions = [];
+    var overdue = [], todayDue = [], todayFocus = [], todayOther = [], waiting = [], upcoming = [], tomorrow = [], remaining = [], allFocus = [], suggestions = [];
     var flowNodes = [], diags = [];
     try {
       flowNodes = await x.dbAll('nodes');
@@ -275,8 +275,17 @@
         else todayDue.push({ task: t, reason: 'today' });
         continue;
       }
+      var tmDate = (function(){ var d=new Date(); d.setDate(d.getDate()+1); return d.toISOString().slice(0,10); })();
+      if (due === tmDate) {
+        tomorrow.push({ task: t, due: due });
+        continue;
+      }
       if (due && due > today && due <= end7) {
         upcoming.push({ task: t, due: due });
+        continue;
+      }
+      if (due && due > end7) {
+        remaining.push({ task: t, due: due });
       }
     }
     var byDue = compareByDue;
@@ -296,6 +305,8 @@
       otherToday = todayFocus.slice(focusCap).concat(todayOther);
     }
     var immediate = overdue.concat(todayDue);
+    tomorrow.sort(byDue);
+    remaining.sort(byDue);
     return {
       immediate: immediate,
       overdue: overdue,
@@ -303,7 +314,9 @@
       todayFocus: focusTop,
       todayOther: otherToday,
       waiting: waiting,
+      tomorrow: tomorrow,
       upcoming: upcoming,
+      remaining: remaining,
       allFocus: allFocus,
       suggestions: suggestions
     };
