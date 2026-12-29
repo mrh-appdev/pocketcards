@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=6.5.36" />
-<script src="./vendor/tiptap-note-editor.js?v=6.5.36" defer></script>
-<script src="./vendor/cytoscape.min.js?v=6.5.36" defer></script>
-<script src="./src/ui-components.js?v=6.5.36" defer></script>
-<script src="./src/tasks-hub.js?v=6.5.36" defer></script>
-<script src="./src/project-map.js?v=6.5.36" defer></script>
-<script src="./src/table-export.js?v=6.5.36" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=6.5.36" />
-<link rel="stylesheet" href="./styles/components.css?v=6.5.36" />
+<link rel="manifest" href="./manifest.webmanifest?v=6.5.37" />
+<script src="./vendor/tiptap-note-editor.js?v=6.5.37" defer></script>
+<script src="./vendor/cytoscape.min.js?v=6.5.37" defer></script>
+<script src="./src/ui-components.js?v=6.5.37" defer></script>
+<script src="./src/tasks-hub.js?v=6.5.37" defer></script>
+<script src="./src/project-map.js?v=6.5.37" defer></script>
+<script src="./src/table-export.js?v=6.5.37" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=6.5.37" />
+<link rel="stylesheet" href="./styles/components.css?v=6.5.37" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -2505,7 +2505,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:5,minor:36,build:'20261229.1726'};
+const APP_VER={significant:6,major:5,minor:37,build:'20261229.1731'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -15135,10 +15135,11 @@ async function renderDashboard(){
       <header class="v95-topbar">
         <div class="v95-top-title-wrap">
           <h1 class="v95-top-title">${esc((()=>{const h=new Date().getHours();const g=h<12?'Good morning':(h<18?'Good afternoon':'Good evening');const n=(S.settings&&S.settings.name)||'there';return g+', '+n})())}</h1>
+          <p class="v95-top-sub">${esc(new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}))}</p>
         </div>
         <div class="v95-topbar-acts">
-          <button type="button" class="pc-btn pc-btn--secondary v95-pc-map-btn" id="v95-pc-map-btn">Project Map</button>
-          <button type="button" class="pc-btn pc-btn--primary v95-pc-hub-btn" id="v95-pc-hub-btn">Reminders Hub${summary.badgeDue?` (${summary.badgeDue})`:''}</button>
+          <button type="button" class="pc-btn pc-btn--secondary v95-pc-map-btn" id="v95-pc-map-btn">${ico('folder',14)} Project Map</button>
+          <button type="button" class="pc-btn pc-btn--primary v95-pc-hub-btn" id="v95-pc-hub-btn">${ico('bell',14)} Reminders${summary.badgeDue?` · ${summary.badgeDue}`:''}</button>
         </div>
       </header>
 
