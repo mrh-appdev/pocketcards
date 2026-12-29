@@ -1050,13 +1050,23 @@
     .v95-pc-map-btn,.v95-pc-hub-btn{display:inline-flex}
   }
 
-  /* Tablet (768px - 1119px): 2-Column Bento + right-docked 480px Hub slide sheet */
-  @media (min-width: 768px) and (max-width: 1119px){
-    .v95-dash-main{max-width:92%!important;margin-inline:auto!important}
-    .v95-bento{grid-template-columns:minmax(320px,380px) minmax(0,1fr);gap:16px}
+  /* Tablet landscape (horizontal): 2-column bento — calendar | queue */
+  @media (min-width: 768px) and (max-width: 1119px) and (orientation: landscape){
+    .v95-dash-main{width:100%!important;max-width:100%!important;margin-inline:0!important;box-sizing:border-box}
+    .v95-bento{grid-template-columns:minmax(260px,320px) minmax(0,1fr)!important;gap:14px;width:100%}
     .v95-cal-panel{position:static;transform:none}
-    .v95-comments-panel{display:flex;grid-column:1 / -1;position:static;max-height:none}
+    .v95-comments-panel{display:none!important} /* keep two columns clean on iPad landscape */
     .global-side-sheet.rem-hub-sheet{width:min(480px,92vw)!important}
+  }
+
+  /* Tablet portrait (vertical scroll): same as mobile — single column */
+  @media (min-width: 768px) and (max-width: 1119px) and (orientation: portrait){
+    .v95-dash-main{width:100%!important;max-width:100%!important;margin-inline:0!important;box-sizing:border-box;padding:12px max(12px,env(safe-area-inset-right)) calc(var(--bnav-h,58px) + 24px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left));gap:10px}
+    .v95-bento{grid-template-columns:minmax(0,1fr)!important;gap:12px;width:100%}
+    .v95-cal-panel{position:static;transform:none}
+    .v95-comments-panel{display:none!important}
+    .v95-panel{padding:12px}
+    .global-side-sheet.rem-hub-sheet{width:min(100vw,420px)!important}
   }
 
   /* Mobile (<= 767px): Full-Bleed Single Column + Bottom Sheets */
@@ -2350,7 +2360,7 @@ button.pc-btn,
   visibility:hidden !important;
 }
 
-/* ---- v6.5.29 notes editor reliability ---- */
+/* ---- v6.5.34 notes editor reliability ---- */
 /* Keep footer chrome from stealing pointer events over the editor hit area */
 .sl-det-foot{
   position:relative;
@@ -3241,3 +3251,97 @@ button.pc-btn,
   font-weight: 600;
 }
 .sl-switch-btn:hover{ background: var(--hover) !important; }
+
+
+/* ===== iPad / tablet Queue panel: tabs + quick-add fit ===== */
+.v95-queue-panel{
+  min-width: 0 !important;
+  max-width: 100%;
+  overflow: hidden;
+}
+.v95-queue-panel .queue-hd-row2{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+.v95-queue-panel .v95-q-tabs{
+  display: inline-flex !important;
+  flex: 1 1 auto;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  width: auto;
+  overflow-x: auto !important;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  flex-wrap: nowrap !important;
+}
+.v95-queue-panel .v95-q-tabs::-webkit-scrollbar{ display: none; }
+.v95-queue-panel .v95-q-tabs > button,
+.v95-queue-panel .v95-q-tab{
+  flex: 0 0 auto !important;
+  padding: 0 10px !important;
+  min-height: 30px;
+  white-space: nowrap;
+}
+/* Quick Add: never clip the field on narrow queue column */
+.v95-queue-panel .rem-hub-add-wrap,
+.v95-queue-panel .pc-quick-add{
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.v95-queue-panel .rem-hub-add-row{
+  display: flex !important;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.v95-queue-panel .rem-hub-add-row input{
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  width: auto !important;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.v95-queue-panel .rem-hub-add-row .pc-btn,
+.v95-queue-panel .rem-hub-add-row .rh-add-tip-btn{
+  flex: 0 0 auto !important;
+}
+
+/* iPad landscape only: compact queue chrome in 2-col layout */
+@media (min-width: 768px) and (max-width: 1119px) and (orientation: landscape){
+  .v95-queue-panel .v95-q-tabs > button,
+  .v95-queue-panel .v95-q-tab{
+    padding: 0 8px !important;
+    min-height: 28px !important;
+    font-size: 12px !important;
+  }
+  .v95-queue-panel .rem-hub-add-row input{ font-size: 13px; }
+  .v95-queue-panel .rem-hub-add-opts .sel,
+  .v95-queue-panel .rh-add-proj{ max-width: min(140px, 42vw); }
+}
+/* iPad portrait: queue full width (single column) */
+@media (min-width: 768px) and (max-width: 1119px) and (orientation: portrait){
+  .v95-queue-panel .v95-q-tabs{ width: 100%; }
+  .v95-queue-panel .v95-q-tabs > button,
+  .v95-queue-panel .v95-q-tab{
+    padding: 0 10px !important;
+    font-size: 12.5px !important;
+  }
+}
+/* Wide phone / small tablet portrait */
+@media (max-width: 767px){
+  .v95-queue-panel .v95-q-tabs > button,
+  .v95-queue-panel .v95-q-tab{
+    padding: 0 8px !important;
+    font-size: 12px !important;
+  }
+}
