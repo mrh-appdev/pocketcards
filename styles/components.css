@@ -2350,7 +2350,7 @@ button.pc-btn,
   visibility:hidden !important;
 }
 
-/* ---- v6.5.27 notes editor reliability ---- */
+/* ---- v6.5.29 notes editor reliability ---- */
 /* Keep footer chrome from stealing pointer events over the editor hit area */
 .sl-det-foot{
   position:relative;
@@ -3155,3 +3155,89 @@ button.pc-btn,
 .dt-wait-inline[style*="display:none"]{
   display: none !important;
 }
+
+
+/* ===== Unified switcher / segmented control language ===== */
+.pc-switcher,
+.seg-tabs,
+.rem-hub-tabs,
+.v95-q-tabs,
+.ch-toggle.seg-tabs,
+.v95-seg.seg-tabs,
+.set-theme-switcher{
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  box-sizing: border-box;
+  max-width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--subtle, var(--bg));
+  box-shadow: inset 0 1px 2px rgba(15,23,42,.04);
+}
+[data-theme="dark"] .pc-switcher,
+[data-theme="dark"] .seg-tabs,
+[data-theme="dark"] .rem-hub-tabs,
+[data-theme="dark"] .v95-q-tabs,
+[data-theme="dark"] .ch-toggle.seg-tabs{
+  background: var(--card2);
+}
+.pc-switcher > button,
+.seg-tabs > button,
+.rem-hub-tabs > button,
+.rem-hub-tab,
+.v95-q-tabs > button,
+.v95-q-tab,
+.ch-toggle.seg-tabs > button,
+.set-theme-switcher > button{
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  margin: 0;
+  border-radius: 9px;
+  min-height: 30px;
+  padding: 0 12px;
+  background: transparent;
+  color: var(--text2);
+  font: 600 12.5px/1 Helvetica, Arial, sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background .14s, color .14s, box-shadow .14s;
+}
+.pc-switcher > button:hover,
+.seg-tabs > button:hover,
+.rem-hub-tab:hover,
+.v95-q-tab:hover,
+.ch-toggle.seg-tabs > button:hover,
+.set-theme-switcher > button:hover{
+  color: var(--text);
+  background: color-mix(in srgb, var(--hover) 80%, transparent);
+}
+.pc-switcher > button.on,
+.pc-switcher > button[aria-selected="true"],
+.pc-switcher > button[aria-pressed="true"],
+.seg-tabs > button.on,
+.seg-tabs > button[aria-selected="true"],
+.rem-hub-tab.on,
+.v95-q-tab[aria-selected="true"],
+.ch-toggle.seg-tabs > button.on,
+.set-theme-switcher > button[aria-pressed="true"]{
+  background: var(--surface, #fff);
+  color: var(--pc-brand, var(--brand));
+  box-shadow: 0 1px 3px rgba(15,23,42,.10), 0 0 0 1px color-mix(in srgb, var(--pc-brand, #0F5B54) 14%, transparent);
+  font-weight: 700;
+}
+.sl-switch-btn{
+  border-radius: 10px !important;
+  border: 1px solid var(--line) !important;
+  background: var(--surface) !important;
+  min-height: 36px;
+  padding: 0 10px !important;
+  font-weight: 600;
+}
+.sl-switch-btn:hover{ background: var(--hover) !important; }
