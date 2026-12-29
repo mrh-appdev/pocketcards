@@ -2360,7 +2360,7 @@ button.pc-btn,
   visibility:hidden !important;
 }
 
-/* ---- v6.5.34 notes editor reliability ---- */
+/* ---- v6.5.36 notes editor reliability ---- */
 /* Keep footer chrome from stealing pointer events over the editor hit area */
 .sl-det-foot{
   position:relative;
@@ -3345,3 +3345,22 @@ button.pc-btn,
     font-size: 12px !important;
   }
 }
+
+
+/* Recent Comments: desktop only — hide on mobile & tablet */
+.v95-comments-panel,
+.dash-comments-panel{
+  display: none !important;
+}
+@media (min-width: 1120px){
+  .v95-comments-panel,
+  .dash-comments-panel{
+    display: flex !important;
+  }
+}
+
+
+/* Recent Comments widget removed from dashboard */
+.v95-comments-panel,
+.dash-comments-panel,
+#dash-sec-comments{ display: none !important; }
