@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=6.5.27" />
-<script src="./vendor/tiptap-note-editor.js?v=6.5.27" defer></script>
-<script src="./vendor/cytoscape.min.js?v=6.5.27" defer></script>
-<script src="./src/ui-components.js?v=6.5.27" defer></script>
-<script src="./src/tasks-hub.js?v=6.5.27" defer></script>
-<script src="./src/project-map.js?v=6.5.27" defer></script>
-<script src="./src/table-export.js?v=6.5.27" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=6.5.27" />
-<link rel="stylesheet" href="./styles/components.css?v=6.5.27" />
+<link rel="manifest" href="./manifest.webmanifest?v=6.5.28" />
+<script src="./vendor/tiptap-note-editor.js?v=6.5.28" defer></script>
+<script src="./vendor/cytoscape.min.js?v=6.5.28" defer></script>
+<script src="./src/ui-components.js?v=6.5.28" defer></script>
+<script src="./src/tasks-hub.js?v=6.5.28" defer></script>
+<script src="./src/project-map.js?v=6.5.28" defer></script>
+<script src="./src/table-export.js?v=6.5.28" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=6.5.28" />
+<link rel="stylesheet" href="./styles/components.css?v=6.5.28" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -2505,7 +2505,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:5,minor:27,build:'20261229.1044'};
+const APP_VER={significant:6,major:5,minor:28,build:'20261229.1101'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -6325,13 +6325,22 @@ function attachQuickAddAutocomplete(inp,{getOwners,getProjects}={}){
   inp.addEventListener('input',scan);
   inp.addEventListener('keydown',e=>{
     if(!pop)return;
-    if(e.key==='ArrowDown'){e.preventDefault();if(items.length){active=(active+1)%items.length;render()}return}
-    if(e.key==='ArrowUp'){e.preventDefault();if(items.length){active=(active-1+items.length)%items.length;render()}return}
-    if(e.key==='Enter'&&active>=0&&items[active]){e.preventDefault();e.stopPropagation();pick(active);return}
-    if(e.key==='Escape'){close();return}
+    if(e.key==='ArrowDown'){e.preventDefault();e.stopPropagation();if(items.length){active=(active+1)%items.length;render()}return}
+    if(e.key==='ArrowUp'){e.preventDefault();e.stopPropagation();if(items.length){active=(active-1+items.length)%items.length;render()}return}
+    if(e.key==='Enter'){
+      e.preventDefault();e.stopPropagation();
+      if(active>=0&&items[active])pick(active);
+      else close();
+      return;
+    }
+    if(e.key==='Escape'){e.preventDefault();close();return}
     if(e.key==='Tab'&&active>=0&&items[active]){e.preventDefault();pick(active);return}
   });
-  inp.addEventListener('blur',()=>setTimeout(close,120));
+  /* Do not clear input on blur — only dismiss the suggestion list */
+  inp.addEventListener('blur',()=>setTimeout(()=>{
+    if(document.activeElement&&document.activeElement.closest?.('.qa-ac-pop'))return;
+    close();
+  },160));
 }
 
 async function toggleHubPin(entry){
@@ -6509,6 +6518,9 @@ function wireQuickAdd(root,opts={}){
   const inp=root.querySelector(`#${idPrefix}-inp`);
   const go=root.querySelector(`#${idPrefix}-go`);
   if(!inp)return;
+  /* Prevent double-binding when hub/dashboard re-renders the same node */
+  if(inp.dataset.qaWired==='1')return;
+  inp.dataset.qaWired='1';
   let dueChoice=opts.dueDefault||'today';
   const tipBtn=root.querySelector(`#${idPrefix}-tip`);
   const tipPanel=root.querySelector(`#${idPrefix}-hint`);
@@ -6523,45 +6535,61 @@ function wireQuickAdd(root,opts={}){
   });
   const expand=()=>wrap?.classList.add('is-expanded');
   const collapse=()=>{
+    /* Never clear text — only collapse chrome when empty and unfocused */
     if(document.activeElement===inp)return;
+    if(document.activeElement&&wrap?.contains(document.activeElement))return;
     if((inp.value||'').trim())return;
     wrap?.classList.remove('is-expanded');
   };
   wrap?.addEventListener('click',e=>{
-    if(e.target.closest(`#${idPrefix}-go`)||e.target.closest(`#${idPrefix}-tip`)||e.target.closest('.rem-hub-add-opts')||e.target.closest('select')||e.target.closest('.rh-add-hint'))return;
+    if(e.target.closest(`#${idPrefix}-go`)||e.target.closest(`#${idPrefix}-tip`)||e.target.closest('.rem-hub-add-opts')||e.target.closest('select')||e.target.closest('.rh-add-hint')||e.target.closest('.qa-ac-pop'))return;
     expand();inp.focus();
   });
   inp.addEventListener('focus',expand);
-  inp.addEventListener('blur',()=>setTimeout(collapse,140));
+  inp.addEventListener('blur',()=>setTimeout(collapse,180));
   root.querySelectorAll('[data-qa-due]').forEach(b=>{
-    b.onclick=()=>{
+    b.onclick=e=>{
+      e.preventDefault();e.stopPropagation();
       dueChoice=b.dataset.qaDue||'today';
       root.querySelectorAll('[data-qa-due]').forEach(x=>x.classList.toggle('on',x===b));
+      expand();
+      inp.focus();
     };
   });
   try{attachQuickAddAutocomplete(inp)}catch(_){}
+  let submitting=false;
   const submit=async()=>{
+    if(submitting)return;
     const raw=(inp.value||'').trim();
     if(!raw){inp.focus();return}
-    const selPid=(root.querySelector(`#${idPrefix}-proj`)?.value||'').trim();
-    const dueDate=dueChoice==='tomorrow'?dayOff(1):now().slice(0,10);
-    const t=await createQuickAddTask({
-      raw,
-      dueDate:opts.resolveDue?opts.resolveDue(dueChoice):dueDate,
-      projectId:selPid||null,
-      focus:!!(typeof opts.focus==='function'?opts.focus():opts.focus),
-      source:opts.source||'reminder'
-    });
-    if(!t)return;
-    inp.value='';
-    toast(opts.toast||'Task added · find it under Tasks');
-    if(typeof opts.onCreated==='function')await opts.onCreated(t);
-  };
-  go?.addEventListener('click',submit);
-  inp.addEventListener('keydown',e=>{
-    if(e.key==='Enter'&&!document.querySelector('.qa-ac-pop .qa-ac-item.on')){
-      e.preventDefault();submit();
+    /* Autocomplete open → let it handle Enter; do not create/clear */
+    if(document.querySelector('.qa-ac-pop'))return;
+    submitting=true;
+    try{
+      const selPid=(root.querySelector(`#${idPrefix}-proj`)?.value||'').trim();
+      const dueDate=dueChoice==='tomorrow'?dayOff(1):now().slice(0,10);
+      const t=await createQuickAddTask({
+        raw,
+        dueDate:opts.resolveDue?opts.resolveDue(dueChoice):dueDate,
+        projectId:selPid||null,
+        focus:!!(typeof opts.focus==='function'?opts.focus():opts.focus),
+        source:opts.source||'reminder'
+      });
+      if(!t)return;
+      inp.value='';
+      wrap?.classList.remove('is-expanded');
+      toast(opts.toast||'Task added · find it under Tasks');
+      if(typeof opts.onCreated==='function')await opts.onCreated(t);
+    }finally{
+      submitting=false;
     }
+  };
+  go?.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();submit()});
+  inp.addEventListener('keydown',e=>{
+    if(e.key!=='Enter')return;
+    if(document.querySelector('.qa-ac-pop'))return;
+    e.preventDefault();
+    submit();
   });
 }
 async function toggleTaskFocus(taskId,{removeRowIfUnfocused=false,rowEl=null}={}){
@@ -13867,8 +13895,10 @@ function renderSettings(){
         <div class="set-inset-row" style="flex-wrap:wrap;gap:10px">
           <div style="flex:1;min-width:160px"><div style="font-size:13.5px;font-weight:600">Color Mode</div><div style="font-size:12px;color:var(--text2)">Switch between Day (Light) and Night (Dark) surfaces</div></div>
           <div style="display:inline-flex;gap:6px;flex-shrink:0">
-            <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="set-theme-light" aria-pressed="${!isDark}">${ico('sun',14)} Day</button>
-            <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="set-theme-dark" aria-pressed="${isDark}">${ico('moon',14)} Night</button>
+            <div class="set-theme-switcher pc-switcher" role="group" aria-label="Theme">
+              <button type="button" id="set-theme-light" aria-pressed="${!isDark}">${ico('sun',14)} Day</button>
+              <button type="button" id="set-theme-dark" aria-pressed="${isDark}">${ico('moon',14)} Night</button>
+            </div>
           </div>
         </div>
         <div class="set-inset-row" style="flex-direction:column;align-items:stretch;gap:10px">
