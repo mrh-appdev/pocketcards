@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=6.5.28" />
-<script src="./vendor/tiptap-note-editor.js?v=6.5.28" defer></script>
-<script src="./vendor/cytoscape.min.js?v=6.5.28" defer></script>
-<script src="./src/ui-components.js?v=6.5.28" defer></script>
-<script src="./src/tasks-hub.js?v=6.5.28" defer></script>
-<script src="./src/project-map.js?v=6.5.28" defer></script>
-<script src="./src/table-export.js?v=6.5.28" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=6.5.28" />
-<link rel="stylesheet" href="./styles/components.css?v=6.5.28" />
+<link rel="manifest" href="./manifest.webmanifest?v=6.5.29" />
+<script src="./vendor/tiptap-note-editor.js?v=6.5.29" defer></script>
+<script src="./vendor/cytoscape.min.js?v=6.5.29" defer></script>
+<script src="./src/ui-components.js?v=6.5.29" defer></script>
+<script src="./src/tasks-hub.js?v=6.5.29" defer></script>
+<script src="./src/project-map.js?v=6.5.29" defer></script>
+<script src="./src/table-export.js?v=6.5.29" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=6.5.29" />
+<link rel="stylesheet" href="./styles/components.css?v=6.5.29" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -2505,7 +2505,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:5,minor:28,build:'20261229.1101'};
+const APP_VER={significant:6,major:5,minor:29,build:'20261229.1111'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -2567,7 +2567,7 @@ function openDatePopover(anchorEl,curVal,onPick,opts){
   const emit=async(ds)=>{
     pop.hidden=true;
     const payload=ds||'';
-    if(showRec)await onPick(payload,{recurrence:selRec});
+    if(showRec)await onPick(payload,{recurrence:String(selRec??'')});
     else await onPick(payload);
   };
   const paint=()=>{
@@ -2620,19 +2620,25 @@ function openDatePopover(anchorEl,curVal,onPick,opts){
     pop.querySelector('#cp-apply')?.addEventListener('click',async e=>{e.stopPropagation();syncTimeFromSels();const tm=normTime(selTime);await emit(selDate+(tm?' '+tm:''))});
     pop.querySelectorAll('[data-cd]').forEach(el=>el.onclick=async e=>{
       e.stopPropagation();
-      const ds=el.dataset.cd;
+      const ds=el.getAttribute('data-cd'); /* '' for Clear */
       syncTimeFromSels();
+      if(ds===''||ds==null){
+        selDate='';selTime='';
+        if(showRec)selRec='';
+        await emit('');
+        return;
+      }
       if(ds&&showRec){
         selDate=ds;
         paint();
         return;
       }
       const tm=normTime(selTime);
-      await emit(ds?(ds+(tm?' '+tm:'')):'');
+      await emit(ds+(tm?' '+tm:''));
     });
     pop.querySelectorAll('[data-rec-v]').forEach(b=>b.onclick=e=>{
       e.stopPropagation();
-      selRec=b.dataset.recV||'';
+      selRec=b.getAttribute('data-rec-v')??'';
       paint();
     });
   };
@@ -9719,10 +9725,14 @@ async function renderDetailPane(host,optTaskId){
     const curDue=(task.fields?.dueDate||'')+(task.fields?.dueTime?' '+task.fields.dueTime.slice(0,5):'');
     openDatePopover(e.currentTarget,curDue.trim(),async(ds,meta)=>{
       const [dPart,tPart]=String(ds||'').trim().split(/\s+/);
-      const rec=(meta&&meta.recurrence!=null)?meta.recurrence:(task.fields?.recurrence||'');
-      task.fields={...task.fields,dueDate:dPart||'',dueTime:tPart?tPart.slice(0,5):null,recurrence:rec||''};
+      const rec=(meta&&typeof meta==='object'&&'recurrence' in meta)
+        ?String(meta.recurrence||'')
+        :(task.fields?.recurrence||'');
+      task.fields={...task.fields,dueDate:dPart||'',dueTime:tPart?tPart.slice(0,5):null,recurrence:rec};
       await saveTask(true);
-      if(rec)toast(`Due set · repeats ${recurLabel(rec)}`);
+      if(!dPart&&!rec)toast('Due date & repeat cleared');
+      else if(rec)toast(`Due set · repeats ${recurLabel(rec)}`);
+      else toast(dPart?'Due updated · no repeat':'Due cleared');
     },{showRecurrence:true,recurrence:task.fields?.recurrence||''});
   };
   // In-app Tag Picker (click or type in #dt-tag-in; supports multiple comma/semicolon tags)
@@ -10184,11 +10194,11 @@ async function renderDetailPane(host,optTaskId){
     const curDue=(task.fields?.dueDate||'')+(task.fields?.dueTime?' '+task.fields.dueTime.slice(0,5):'');
     openDatePopover(e.currentTarget,curDue.trim(),async(ds,meta)=>{
       const [dPart,tPart]=String(ds||'').trim().split(/\s+/);
-      const rec=(meta&&meta.recurrence!=null)?meta.recurrence:'';
+      const rec=(meta&&typeof meta==='object'&&'recurrence' in meta)?String(meta.recurrence||''):'';
       task.fields={...task.fields,
         dueDate:dPart||task.fields?.dueDate||'',
-        dueTime:tPart?tPart.slice(0,5):(dPart?(null):(task.fields?.dueTime||null)),
-        recurrence:rec||''};
+        dueTime:tPart?tPart.slice(0,5):(dPart?null:(task.fields?.dueTime||null)),
+        recurrence:rec};
       await saveTask(true);
       toast(rec?`Repeats ${recurLabel(rec)}`:'Recurrence cleared');
     },{showRecurrence:true,recurrence:task.fields?.recurrence||''});
