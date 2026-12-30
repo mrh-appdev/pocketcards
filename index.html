@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  PocketCards — Hubs & Flows
+  PocketCards — Workspace & Flows
   Copyright (c) 2026 Mr H
   Licensed under the MIT License.
   This is a personal utility built for my own workflow.
@@ -20,15 +20,15 @@
 <meta name="apple-mobile-web-app-title" content="PocketCards" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="PocketCards — offline-first hubs, notes, and process flows." />
-<link rel="manifest" href="./manifest.webmanifest?v=6.5.37" />
-<script src="./vendor/tiptap-note-editor.js?v=6.5.37" defer></script>
-<script src="./vendor/cytoscape.min.js?v=6.5.37" defer></script>
-<script src="./src/ui-components.js?v=6.5.37" defer></script>
-<script src="./src/tasks-hub.js?v=6.5.37" defer></script>
-<script src="./src/project-map.js?v=6.5.37" defer></script>
-<script src="./src/table-export.js?v=6.5.37" defer></script>
-<link rel="stylesheet" href="./styles/tokens.css?v=6.5.37" />
-<link rel="stylesheet" href="./styles/components.css?v=6.5.37" />
+<link rel="manifest" href="./manifest.webmanifest?v=6.5.62" />
+<script src="./vendor/tiptap-note-editor.js?v=6.5.62" defer></script>
+<script src="./vendor/cytoscape.min.js?v=6.5.62" defer></script>
+<script src="./src/ui-components.js?v=6.5.62" defer></script>
+<script src="./src/tasks-hub.js?v=6.5.62" defer></script>
+<script src="./src/project-map.js?v=6.5.62" defer></script>
+<script src="./src/table-export.js?v=6.5.62" defer></script>
+<link rel="stylesheet" href="./styles/tokens.css?v=6.5.62" />
+<link rel="stylesheet" href="./styles/components.css?v=6.5.62" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -38,7 +38,7 @@
 <link rel="apple-touch-icon" sizes="152x152" href="./icons/icon-152.png" />
 <link rel="apple-touch-icon" sizes="167x167" href="./icons/icon-167.png" />
 <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png" />
-<title>PocketCards — Hubs &amp; Flows</title>
+<title>PocketCards — Workspace &amp; Flows</title>
 <style>
 /* Tokens & base components live in ./styles/tokens.css and ./styles/components.css */
 @layer base {
@@ -486,7 +486,7 @@ html[data-theme="dark"] .dash-metric .m-ico,html[data-theme="dark"] .dash-metric
 .oc-switch input:checked::after{left:20px}
 .oc-switch .lbl-on{color:var(--text)}
 
-/* Hubs 3-Pane workspace */
+/* Workspace 3-Pane */
 .sl-shell{display:flex;height:100%;min-height:0;width:100%;background:var(--bg);position:relative;overflow:hidden}
 .sl-side{width:76px;background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;overflow-x:hidden;padding:10px 6px 12px;transition:width .2s var(--ease);align-items:center;z-index:20}
 .sl-side.pinned{width:256px;padding:12px 12px 12px;align-items:stretch}
@@ -568,6 +568,99 @@ html[data-theme="dark"] .dash-metric .m-ico,html[data-theme="dark"] .dash-metric
 
 @media(max-width:767px){.sl-adv{width:36px;height:36px}.sl-sub-toggle{min-height:34px;padding:0 10px}}
 .prio-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0}
+
+
+.pc-detail-summary{font-family:var(--pc-font-sans,Helvetica,Arial,sans-serif)}
+.pc-detail-summary span{display:inline-flex;align-items:center;gap:4px}
+
+
+
+/* PC & large tablet: two columns */
+@media (min-width:1024px){
+  .v95-bento{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  .v95-cal-panel{grid-column:1}
+  .v95-queue-panel{grid-column:2}
+  #dash-sec-projects{grid-column:1 / -1}
+}
+
+/* Small tablet & mobile: single column */
+@media (max-width:1023px){
+  .v95-bento{display:flex;flex-direction:column;gap:14px;width:100%}
+  #dash-sec-projects{order:1}
+  .v95-cal-panel{order:2}
+  .v95-queue-panel{order:3}
+}
+
+@media (max-width:640px){
+  .v95-topbar{flex-wrap:wrap;gap:8px}
+  .v95-topbar-acts .pc-btn{min-height:40px;font-size:13px}
+  .dash-primary-cta .pc-btn{flex:1 1 auto}
+  .v95-kpi-strip{gap:6px}
+  .v95-kpi{padding:10px 8px}
+}
+
+
+/* Dark theme polish */
+html[data-theme="dark"] .pc-task-card,
+html[data-theme="dark"] .dash-proj-card,
+html[data-theme="dark"] .pm-card{
+  background:var(--pc-surface);
+  border-color:color-mix(in srgb, var(--pc-line) 130%, var(--text3));
+}
+html[data-theme="dark"] .pc-task-card:hover,
+html[data-theme="dark"] .dash-proj-card:hover{
+  border-color:var(--pc-brand);
+  box-shadow:var(--pc-shadow-2);
+}
+html[data-theme="dark"] .topbar,
+html[data-theme="dark"] .sl-side{
+  background:color-mix(in srgb, var(--pc-paper) 92%, transparent);
+}
+
+/* ===== Unified Task Card (.pc-task-card) — v6.5.62 ===== */
+.pc-task-card{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:12px 14px;margin-bottom:8px;
+  border-radius:var(--pc-radius-md,12px);
+  border:1px solid var(--line);
+  background:var(--surface);
+  cursor:pointer;position:relative;
+  transition:background .14s var(--ease),border-color .14s var(--ease),box-shadow .14s;
+}
+.pc-task-card:hover{border-color:color-mix(in srgb,var(--brand) 32%,var(--line));background:var(--paper)}
+.pc-task-card.on{background:var(--surface);border-color:var(--line)}
+.pc-task-card.on::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--brand);border-radius:var(--pc-radius-md,12px) 0 0 var(--pc-radius-md,12px);pointer-events:none}
+.pc-task-card:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.pc-task-card.done .pc-task-title{text-decoration:line-through;color:var(--text3)}
+.pc-task-card.is-waiting{background:color-mix(in srgb,#6D5BD0 6%,var(--surface))}
+.pc-task-card.is-waiting::before,
+.pc-task-card.is-overdue::before,
+.pc-task-card.is-due-today::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:4px;pointer-events:none;border-radius:var(--pc-radius-md,12px) 0 0 var(--pc-radius-md,12px)
+}
+.pc-task-card.is-waiting::before{background:#6D5BD0}
+.pc-task-card.is-overdue::before{background:var(--pc-clay,#D94F45)}
+.pc-task-card.is-due-today::before{background:var(--pc-amber,#D97706)}
+.pc-task-card.is-sub{margin-left:20px}
+.pc-task-leading{flex-shrink:0;margin-top:2px}
+.pc-task-body{flex:1;min-width:0}
+.pc-task-title{
+  font-size:15px;font-weight:600;line-height:1.35;color:var(--text);
+  display:flex;align-items:center;gap:6px
+}
+.pc-task-title span[data-row-title]{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc-task-meta{
+  display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;
+  margin-top:6px;font-size:12.5px;color:var(--text2);line-height:1.35
+}
+.pc-task-meta .pc-task-who,
+.pc-task-meta .pc-task-when{display:inline-flex;align-items:center;gap:4px;font-weight:400}
+.pc-task-meta .pc-task-who{font-weight:500}
+.pc-task-meta .pc-task-who{color:var(--text)}
+.pc-task-meta .pc-task-when.is-overdue{color:var(--pc-clay,#D94F45);font-weight:700}
+.pc-task-meta .pc-task-when.is-today{color:var(--pc-amber,#D97706);font-weight:700}
+.pc-task-trailing{display:flex;align-items:center;gap:6px;flex-shrink:0;margin-top:2px}
+
 .prio-high{background:var(--red)}.prio-med{background:var(--orange)}.prio-low{background:var(--accent)}
 
 .sl-resizer{width:5px;cursor:col-resize;background:transparent;flex-shrink:0;transition:background .15s}.sl-resizer:hover,.sl-resizer.drag{background:var(--accent)}
@@ -1598,11 +1691,21 @@ body:has(.fl-side.open,.dock-stack.open) .rem-bar{display:none}
 
 /* Optional Glass Chrome (chrome-only: topbar, bottom nav, floating sheets, command palette, Flows floating dock) */
 html[data-chrome="glass"] .topbar{
-  background:var(--pc-glass-bg);
-  backdrop-filter:var(--pc-glass-blur);
-  -webkit-backdrop-filter:var(--pc-glass-blur);
+  background:color-mix(in srgb, var(--pc-surface) 48%, transparent) !important;
+  backdrop-filter:blur(28px) saturate(200%) !important;
+  -webkit-backdrop-filter:blur(28px) saturate(200%) !important;
   border-bottom-color:var(--pc-glass-border);
   box-shadow:var(--pc-glass-specular), var(--pc-shadow-1);
+  position:sticky;
+  top:0;
+  z-index:40;
+}
+html[data-chrome="glass"] .sl-side,
+html[data-chrome="glass"] .v95-panel,
+html[data-chrome="glass"] .pc-task-card{
+  background:color-mix(in srgb, var(--pc-surface) 78%, transparent);
+  backdrop-filter:blur(12px) saturate(140%);
+  -webkit-backdrop-filter:blur(12px) saturate(140%);
 }
 html[data-chrome="glass"] .bnav{
   background:var(--pc-glass-bg);
@@ -1758,20 +1861,7 @@ html[data-low-end="true"] .ps-dialog{backdrop-filter:none!important;-webkit-back
   .ps-popover{display:none}
 }
 
-/* PC-only Split Screen */
-.sl-shell.is-split .sl-list-pane{flex:0 0 280px;min-width:240px;max-width:340px}
-.sl-shell.is-split .sl-detail{flex:1 1 0%;width:auto!important;min-width:260px;max-width:none!important}
-.sl-detail-right{display:none;flex-direction:column;background:var(--surface);overflow:hidden;position:relative;min-width:260px;flex-shrink:0}
-.sl-shell.is-split .sl-detail-right{display:flex}
-.sl-detail.is-active-pane,.sl-detail-right.is-active-pane{box-shadow:inset 0 2px 0 var(--pc-brand)}
-.sl-split-pane-bar{display:none;align-items:center;gap:8px;padding:5px 12px;border-bottom:1px solid var(--line);background:var(--paper);font-size:11.5px;min-height:32px;flex-shrink:0}
-.sl-shell.is-split .sl-split-pane-bar{display:flex}
-.sl-split-pane-badge{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:1px 6px;border-radius:999px;background:var(--brand-soft);color:var(--pc-brand)}
-.sl-split-pane-title{font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
-.sl-split-ro-banner{padding:6px 12px;background:var(--md-secondary-container);color:var(--md-on-secondary-container);font-size:11.5px;font-weight:600;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:6px;flex-shrink:0}
-@media(max-width:1023px),(pointer:coarse){
-  .sl-split-only,#sl-split-resizer,#sl-detail-right,.sl-split-pane-bar{display:none!important}
-}
+/* Split Screen CSS removed — v6.5+ cleanup */
 </style>
 </head>
 <body>
@@ -1781,7 +1871,7 @@ html[data-low-end="true"] .ps-dialog{backdrop-filter:none!important;-webkit-back
   <div class="brand"><div class="brand-mark" id="brand-mark"></div><span>PocketCards</span></div>
   <nav class="float-nav" id="float-nav" aria-label="Main navigation">
     <button type="button" data-mod="dashboard" aria-label="Home" title="Home"></button>
-    <button type="button" data-mod="workspace" aria-label="Hubs" title="Hubs"></button>
+    <button type="button" data-mod="workspace" aria-label="Workspace" title="Workspace"></button>
     <button type="button" data-mod="flows" aria-label="Flows" title="Flows"></button>
     <span class="sep"></span>
     <button type="button" id="btn-cmd" class="ico-only" title="Search &amp; Quick Jump (Ctrl/Cmd+K)" aria-label="Search"></button>
@@ -1807,7 +1897,7 @@ html[data-low-end="true"] .ps-dialog{backdrop-filter:none!important;-webkit-back
 <aside class="global-side-sheet" id="global-side-sheet"><div class="drawer-h"><div id="global-side-title">Panel</div><button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="global-side-close" title="Close" aria-label="Close panel"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div><div class="drawer-b" id="global-side-body"></div></aside>
 <div class="demo-banner" id="demo-banner" hidden>
   <span class="badge">DEMO</span>
-  <span class="demo-banner-full" style="flex:1">Exploring sample data. Hubs &amp; Flows work normally; Settings are limited to Recycle Bin &amp; Reset.</span>
+  <span class="demo-banner-full" style="flex:1">Exploring sample data. Workspace &amp; Flows work normally; Settings are limited to Recycle Bin &amp; Reset.</span>
   <span class="demo-banner-short">Sample data · Limited settings</span>
   <button type="button" class="pc-btn pc-btn--primary pc-btn--sm" id="btn-exit-demo">Exit Demo<span class="hide-sm"> &amp; Set Up</span></button>
 </div>
@@ -2505,7 +2595,7 @@ function projectLatestStage(p){
   return cur?cur.name:(p?.status||'active');
 }
 
-const APP_VER={significant:6,major:5,minor:37,build:'20261229.1731'};
+const APP_VER={significant:6,major:5,minor:62,build:'20261230.1643'};
 const APP_VERSION=`${APP_VER.significant}.${APP_VER.major}.${APP_VER.minor}`;
 const APP_BUILD=APP_VER.build;
 const appVersionLabel=()=>`v${APP_VERSION}`;
@@ -2514,7 +2604,7 @@ const appVersionFull=()=>`v${APP_VERSION} (Build ${APP_BUILD})`;
 const S={
   project:null,projects:[],allTasks:[],tasks:[],allNodes:[],attCounts:{},binCount:0,
   module:'workspace',wsView:'today',wsStatus:'open',wsProj:'all',wsTag:'',wsSearch:'',wsFiltersOpen:false,itemSort:'dueDate',itemGroup:'due',collapsedGroups:new Set(),dashDate:null,dashDayFilter:false,dashSection:'focus',dashMonthPopOpen:false,dashStatusFilter:null,dashScrollTo:null,dashScrollTop:null,
-  activeId:null,lastActiveId:null,lastActiveAt:null,detailWidth:null,detailRatio:null,splitOpen:false,splitRightId:null,splitActivePane:'left',splitRatio:0.5,mobSideOpen:false,sideCollapsed:true,scCollapsed:false,tagsCollapsed:false,commentsOpen:false,setSection:'profile',
+  activeId:null,lastActiveId:null,lastActiveAt:null,detailWidth:null,detailRatio:null,mobSideOpen:false,sideCollapsed:true,scCollapsed:false,tagsCollapsed:false,commentsOpen:false,setSection:'profile',
   settings:{name:'User',avatar:'a1',avatarEmoji:'🧭',avatarBg:'#0F5B54',theme:'light',palette:'default',chrome:'standard',version:APP_VERSION,backupEveryDays:7,lastBackup:null,pinHash:'',pinSalt:'',onboarded:false,demoMode:false,shortcuts:[],defaultMilestoneStages:['Engagement','Planning','Fieldwork','Reporting'],updatePolicy:'prompt',dismissedUpdateVersion:null,applyUpdateOnNextStart:false,launchModule:'workspace',notificationsEnabled:true},
   unlocked:false,_booted:false,_resumeModule:null,diagrams:[],diagram:null,nodes:[],edges:[],layers:[],undo:[],redo:[],
   selected:null,selectedIds:new Set(),selectedEdge:null,snapshots:[],tags:[]
@@ -2959,6 +3049,9 @@ async function toggleTaskComplete(taskId,done){
       ]
     });
     await syncTaskToWalkTodos(task);
+    toast(done?'Marked done':'Reopened');
+    if(S.module==='workspace')try{renderWorkspace()}catch(_){}
+    if(S.module==='dashboard')try{renderDashboard()}catch(_){}
     if(done&&task.fields?.recurrence&&task.fields.recurrence!=='none'){
       const parentKey=task.recurrenceParentId||task.id;
       const baseDue=task.recurrenceMode==='after_completion'?now().slice(0,10):task.fields?.dueDate;
@@ -3275,17 +3368,17 @@ function hubRowHtml(it,opts={}){
   const isWait=!isFlow&&isWaitingOrDelegated(t);
   const waitInfo=isWait?waitingMetaInfo(t):{isWaiting:false};
   const metaBits=[];
+  const ownerStr=(!isFlow && t.fields?.owner) ? String(t.fields.owner).split(/[,;]/)[0].trim() : '';
   if(isFlow){
     if(proj?.code||proj?.title)metaBits.push(proj.code||proj.title);
     metaBits.push(it.diagram?.title||'Flow');
   }else{
-    if(proj&&(proj.code||proj.title))metaBits.push(proj.code||proj.title);
-    if(waitInfo.isWaiting&&waitInfo.waitingFor)metaBits.push('@'+waitInfo.waitingFor);
+    if(ownerStr)metaBits.push(ownerStr);
+    else metaBits.push('Unassigned');
     if(waitInfo.isWaiting&&waitInfo.followUp)metaBits.push('Follow-up '+waitInfo.followUp);
-    else if(t.snoozeUntil)metaBits.push('Snoozed '+formatSnoozeLabel(t.snoozeUntil));
     else if(due)metaBits.push((due===todayStr?'Today':due)+(tm?' · '+tm:''));
-    else if(tm)metaBits.push(tm);
-    else metaBits.push('No due date');
+    else metaBits.push('No due');
+    if(proj&&proj.code)metaBits.push(proj.code);
   }
   const openAttr=isFlow?`data-hub-flow="${esc(it.node?.projectId||'')}|${esc(it.node?.diagramId||'')}|${esc(t.id)}"`:`data-hub-open="${esc(t.id)}"`;
   const odPill=isOdRow?`<span class="rh-od-pill" aria-label="Overdue">Overdue</span>`:'';
@@ -3309,7 +3402,7 @@ function hubRowHtml(it,opts={}){
       ${tileHtml}
       <div class="rem-hub-main c-main" ${openAttr} ${isFlow?'':`data-jump="${esc(t.id)}"`} tabindex="0" role="button" aria-label="${esc(rowAria)}" ${waitInfo.isWaiting?`title="${esc(waitInfo.label)}"`:''}>
         <div class="c-main-open">
-          <div class="rem-hub-title"><span class="rem-hub-title-txt c-title">${esc(t.title||'Untitled')}</span>${odPill}${delPill}</div>
+          <div class="rem-hub-title"><span class="rem-hub-title-txt c-title">${esc(t.title||'Untitled')}</span>${odPill}${waitInfo.isWaiting&&waitInfo.waitingFor?`<span class="rh-del-pill">Waiting on ${esc(waitInfo.waitingFor)}</span>`:delPill}</div>
         </div>
         <div class="c-footer">
           <div class="rem-hub-meta">${esc(metaBits.join(' · '))}</div>
@@ -3712,14 +3805,19 @@ async function openReminderHub(){
       else if(d&&d>tm&&d<=end7Str)up7.push(entry);
       else rest.push(entry);
     });
-    return [
+    const showMore=window.__rhShowMore||false;
+    const actionSecs=[
       section(prefix+'-overdue','Overdue',od,false,'rem-hub-sec--overdue','',rowOpts),
       section(prefix+'-today','Today',tod,false,'rem-hub-sec--today','',{...rowOpts,timeline:true}),
-      section(prefix+'-tomorrow','Tomorrow',tom,false,'','',rowOpts),
-      section(prefix+'-waiting','Waiting',wait,true,'','',rowOpts),
+      section(prefix+'-waiting','Waiting',wait,false,'','',rowOpts)
+    ];
+    const moreSecs=showMore?[
+      section(prefix+'-tomorrow','Tomorrow',tom,true,'','',rowOpts),
       section(prefix+'-upcoming','Upcoming 7 Days',up7,true,'','',rowOpts),
-      section(prefix+'-remaining','Remaining scheduled',rest,true,'','',rowOpts)
-    ].join('');
+      section(prefix+'-remaining','Later',rest,true,'','',rowOpts)
+    ]:[];
+    const moreBtn=!showMore&&(tom.length||up7.length||rest.length)?`<button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="rh-show-more" style="margin:8px 0">Show later items</button>`:'';
+    return actionSecs.join('')+moreSecs.join('')+moreBtn;
   };
   if(rhTab==='focus'){
     const secHtml=renderUnifiedTimeline('focus',groups.allFocus,{});
@@ -3747,6 +3845,7 @@ async function openReminderHub(){
   if(!body)return;
   const rhRefBtn=document.getElementById('rh-refresh-btn');
   if(rhRefBtn)rhRefBtn.onclick=()=>hubApi.refreshQueue(rhRefBtn);
+  body.querySelector('#rh-show-more')?.addEventListener('click',()=>{window.__rhShowMore=true;openReminderHub()});
   const sheet=document.getElementById('global-side-sheet');
   if(sheet){
     sheet.classList.add('rem-hub-sheet');
@@ -3958,6 +4057,7 @@ try{
 
 async function renderRemBarSummary(focusItem){
   const bar=document.getElementById('rem-bar');if(!bar)return;
+  if(S.settings&&S.settings.inAppRemindersEnabled===false){bar.classList.remove('show');bar.innerHTML='';return}
   const groups=await collectHubGroups(S.allTasks);
   const todayStr=now().slice(0,10);
   const top=focusItem||groups.immediate[0]||groups.todayFocus[0]||null;
@@ -4134,7 +4234,7 @@ async function openBackupModal(defaultProjId='',defaultFlowId=''){
   const{m}=openModal('Export Backup',`
     <div class="field"><label>Backup Scope</label>
       <select class="sel" id="bk-scope">
-        <option value="all" ${initScope==='all'?'selected':''}>All Workspace Data (Projects, Hubs, Flows, Settings)</option>
+        <option value="all" ${initScope==='all'?'selected':''}>All Workspace Data (Projects, Workspace, Flows, Settings)</option>
         <option value="project" ${initScope==='project'?'selected':''}>Individual Project Only</option>
         <option value="flow" ${initScope==='flow'?'selected':''}>Individual Project Flow Only</option>
       </select>
@@ -5017,9 +5117,9 @@ function showShortcutsModal(){
   openModal('Keyboard Shortcuts',`
     <h4 class="set-sec">Global</h4>
     <div class="layer-row"><span style="flex:1">Quick Jump / Search</span><span><span class="kbd">Ctrl/⌘ + K</span> or <span class="kbd">/</span></span></div>
-    <div class="layer-row"><span style="flex:1">Home / Hubs / Flows / Comments / Reminders / Settings</span><span><span class="kbd">1</span> <span class="kbd">2</span> <span class="kbd">3</span> <span class="kbd">4</span> <span class="kbd">5</span> <span class="kbd">6</span></span></div>
+    <div class="layer-row"><span style="flex:1">Home / Workspace / Flows / Comments / Reminders / Settings</span><span><span class="kbd">1</span> <span class="kbd">2</span> <span class="kbd">3</span> <span class="kbd">4</span> <span class="kbd">5</span> <span class="kbd">6</span></span></div>
     <div class="layer-row"><span style="flex:1">Keyboard Shortcuts / Close Popup</span><span><span class="kbd">?</span> / <span class="kbd">Esc</span></span></div>
-    <h4 class="set-sec" style="margin-top:14px">Hubs (Actions &amp; Notes)</h4>
+    <h4 class="set-sec" style="margin-top:14px">Workspace (Actions &amp; Notes)</h4>
     <div class="layer-row"><span style="flex:1">New Action / Note</span><span class="kbd">N</span></div>
     <div class="layer-row"><span style="flex:1">Navigate list / Toggle complete</span><span><span class="kbd">↑</span> <span class="kbd">↓</span> / <span class="kbd">X</span></span></div>
     <div class="layer-row"><span style="flex:1">Toggle Reading Comments</span><span class="kbd">C</span></div>
@@ -5381,12 +5481,13 @@ async function openQuickJump(){
   back.hidden=false;inp.value='';inp.setAttribute('placeholder','Type a command or search notes, actions, flows…');inp.focus();
   let grpFilter='all';
   const actions=[
-    {key:'act:new-action',group:'action',badge:'Action',pill:'pill-b',label:'New Action',sub:'Create action in Hubs',kbd:'N',hay:'new action create task add todo',run:async()=>{await quickCreateAction()}},
+    {key:'act:new-action',group:'action',badge:'Action',pill:'pill-b',label:'New Action',sub:'Create action in Workspace',kbd:'N',hay:'new action create task add todo',run:async()=>{await quickCreateAction()}},
     {key:'act:new-note',group:'action',badge:'Note',pill:'pill-g',label:'New Note',sub:'Create rich note',kbd:'',hay:'new note create memo doc',run:async()=>{await quickCreateNote({title:'Untitled note'})}},
-    {key:'act:today',group:'action',badge:'View',pill:'pill-n',label:'Go to Today',sub:'Open Hubs Today stream',kbd:'',hay:'today view schedule hubs',run:async()=>{S.module='workspace';S.wsView='today';S.wsProj='all';await saveUI();await render()}},
+    {key:'act:today',group:'action',badge:'View',pill:'pill-n',label:'Go to Today',sub:'Open Workspace Today stream',kbd:'',hay:'today view schedule hubs',run:async()=>{S.module='workspace';S.wsView='today';S.wsProj='all';await saveUI();await render()}},
     {key:'act:reminders',group:'action',badge:'Hub',pill:'pill-o',label:'Open Reminder Hub',sub:'Overdue, Today & Waiting',kbd:'',hay:'reminder hub bell notifications waiting follow up',run:async()=>{await openReminderHub()}},
     {key:'act:focus',group:'action',badge:'Focus',pill:'pill-p',label:'Open Focus List',sub:'Reminder Hub · Focus tab',kbd:'',hay:'focus starred priority',run:async()=>{setRemHubTab('focus');await openReminderHub()}},
-    {key:'act:switch-project',group:'action',badge:'Project',pill:'pill-b',label:'Switch Project',sub:'Open Project Switcher carousel',kbd:'Ctrl/Cmd+Shift+P',hay:'switch project change workspace carousel',run:async()=>{await openProjectSwitcher()}},
+    {key:'act:switch-project',group:'action',badge:'Project',pill:'pill-b',label:'Switch Project',sub:'Open Project Manager',kbd:'Ctrl/Cmd+Shift+P',hay:'switch project change workspace',run:async()=>{openProjectManager()}},
+    ...(S.projects||[]).slice(0,12).map(p=>({key:'proj:'+p.id,group:'project',badge:'Project',pill:'pill-b',label:p.code+' — '+p.title,sub:'Open in Workspace',kbd:'',hay:(p.code+' '+p.title+' project').toLowerCase(),run:async()=>{S.module='workspace';S.wsProj=p.id;S.project=p;S.wsView='all';S.activeId=null;await saveUI();await render();toast('Opened '+(p.code||p.title))}})),
     {key:'act:project-map',group:'action',badge:'Map',pill:'pill-p',label:'Project Map',sub:'Inspect dependencies & links',kbd:'',hay:'project map graph cytoscape links dependencies',run:async()=>{await openProjectMap()}},
     {key:'act:export',group:'action',badge:'Backup',pill:'pill-n',label:'Export Backup',sub:'Encrypted JSON workspace backup',kbd:'',hay:'export backup save json settings',run:async()=>{S.module='settings';S.setSection='backup';await saveUI();await render();setTimeout(()=>document.getElementById('set-bk-now')?.click(),80)}}
   ];
@@ -5453,12 +5554,8 @@ async function openQuickJump(){
   back.onclick=e=>{if(e.target===back)closeQuickJump(true)};paint();
 }
 
-function isSplitSupported(){
-  return false; /* v6.5.1: split-screen removed */
-}
-function isSplitRightReadOnly(){
-  return false; /* split-screen removed */
-}
+function isSplitSupported(){ return false; }
+function isSplitRightReadOnly(){ return false; }
 /** Wait for deferred TipTap vendor bundle (fixes race on first note open). */
 function waitForTiptap(maxMs=3500){
   if(window.PocketCardsTiptap&&typeof window.PocketCardsTiptap.createNoteEditor==='function')return Promise.resolve(true);
@@ -5475,17 +5572,8 @@ function waitForTiptap(maxMs=3500){
 async function flushAllHostEditors(){
   await flushHostEditor(document.getElementById('sl-detail'));
 }
-async function closeSplitPane(){
-  /* split-screen removed — clear any legacy state */
-  if(S.splitOpen||S.splitRightId){
-    S.splitOpen=false;S.splitRightId=null;S.splitActivePane='left';
-    try{await saveUI()}catch(_){}
-  }
-}
-async function toggleSplitScreen(){
-  /* split-screen removed */
-  toast('Split Screen is not available in this version');
-}
+async function closeSplitPane(){ /* removed */ }
+async function toggleSplitScreen(){ toast('Split Screen is not available in this version'); }
 function getSwitcherProjects(){
   const list=[...(S.projects||[])];
   list.sort((a,b)=>{
@@ -5499,26 +5587,13 @@ async function switchToProjectById(pid,opts={}){
   await flushAllHostEditors();
   const p=S.projects.find(x=>x.id===pid)||null;
   if(!p&&pid!=='all')return;
-  if(false&&opts.inSplit&&isSplitSupported()){
-    const firstTask=(S.allTasks||[]).find(t=>t.projectId===pid)||S.allTasks[0];
-    if(firstTask){
-      await toggleSplitScreen(firstTask.id);
-      return;
-    }
-  }
+  /* inSplit path removed */
   if(S.module==='flows'&&p){
     S.project=p;S.diagram=null;S.drawerOpen=false;
     await saveUI();await refreshFlow();await refreshSnapshots();renderFlows();
     return;
   }
-  if(S.splitOpen&&isSplitSupported()&&S.splitActivePane==='right'&&p){
-    const pTask=(S.allTasks||[]).find(t=>t.projectId===p.id);
-    if(pTask){
-      S.splitRightId=pTask.id;
-      await renderWorkspace();
-      return;
-    }
-  }
+  /* split right pane project switch removed */
   S.wsProj=pid==='all'?'all':p.id;
   if(p)S.project=p;
   S.activeId=null;S.drawerOpen=false;
@@ -5543,6 +5618,10 @@ function closeProjectSwitcher(restoreFocus=true){
   window.__psPrevFocus=null;
 }
 async function openProjectSwitcher(){
+  /* Unified into Project Manager — redirect */
+  openProjectManager();
+  return;
+  /* legacy below */
   const back=document.getElementById('proj-switcher-back');
   if(!back)return;
   if(back.hidden){
@@ -5591,7 +5670,7 @@ async function openProjectSwitcher(){
             </div>
             <div class="ps-card-acts">
               <button type="button" class="pc-btn pc-btn--primary pc-btn--sm" data-ps-open="${p.id}" style="flex:1;min-height:28px;font-size:11.5px">Open</button>
-              ${splitOk?`<button type="button" class="pc-btn pc-btn--secondary pc-btn--sm sl-split-only" data-ps-split="${p.id}" style="min-height:28px;font-size:11.5px">Open in split</button>`:''}
+              
             </div>
           </div>`;
         }).join('')}
@@ -5633,10 +5712,7 @@ async function openProjectSwitcher(){
       e.stopPropagation();const pid=b.dataset.psOpen;
       closeProjectSwitcher(false);await switchToProjectById(pid);
     });
-    back.querySelectorAll('[data-ps-split]').forEach(b=>b.onclick=async e=>{
-      e.stopPropagation();const pid=b.dataset.psSplit;
-      closeProjectSwitcher(false);await switchToProjectById(pid,{inSplit:true});
-    });
+    /* data-ps-split handlers removed */
     back.querySelectorAll('.ps-card').forEach(el=>{
       el.onclick=()=>{
         const i=+el.dataset.psIdx;
@@ -5698,7 +5774,7 @@ function openProjectManager(){
           <button type="button" role="tab" data-pmf="closed">Completed</button>
         </div>
         <div class="pm-actions">
-          <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="pm-view-all-hub" title="Filter Hubs to show all projects">Show All in Hubs</button>
+          <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm" id="pm-view-all-hub" title="Filter Workspace to show all projects">Show All in Workspace</button>
           <button type="button" class="pc-btn pc-btn--primary pc-btn--sm" id="pm-new">${ico('plus',13)} New Project</button>
         </div>
       </div>
@@ -5758,7 +5834,7 @@ function openProjectManager(){
     m.querySelector('#pm-list').innerHTML=list.length?list.map(p=>{
       const st=(p.status||'active').toLowerCase();
       return`
-      <div class="pm-card" data-pid="${p.id}">
+      <div class="pm-card" data-pid="${p.id}" data-pm-open-card="${p.id}" style="cursor:pointer">
         <div class="pm-main">
           <button type="button" class="pm-star ${p.starred?'on':''}" data-pm-star="${p.id}" title="${p.starred?'Unstar':'Pin to Carousel'}" aria-label="${p.starred?'Unstar':'Pin'} ${esc(p.title)}">${p.starred?'★':'☆'}</button>
           <div class="pm-info">
@@ -5833,8 +5909,24 @@ function openProjectManager(){
       S.wsProj=c.dataset.carOpen;S.project=S.projects.find(p=>p.id===S.wsProj)||S.project;S.activeId=null;close();refreshFlow();renderWorkspace();
     });
     m.querySelectorAll('[data-pm-edit]').forEach(b=>b.onclick=()=>openEditProject(b.dataset.pmEdit));
+    m.querySelectorAll('[data-pm-open-card]').forEach(card=>{
+      card.onclick=e=>{
+        if(e.target.closest('button'))return;
+        const pid=card.dataset.pmOpenCard;
+        const proj=S.projects.find(p=>p.id===pid);
+        S.wsProj=pid;S.project=proj||S.project;S.activeId=null;
+        S.module='workspace';S.wsView='all';
+        close();refreshFlow();renderWorkspace();
+        toast('Opened '+(proj?.code||proj?.title||'project'));
+      };
+    });
     m.querySelectorAll('[data-pm-open]').forEach(b=>b.onclick=()=>{
-      S.wsProj=b.dataset.pmOpen;S.project=S.projects.find(p=>p.id===S.wsProj)||S.project;S.activeId=null;close();refreshFlow();renderWorkspace();
+      const pid=b.dataset.pmOpen;
+      const proj=S.projects.find(p=>p.id===pid);
+      S.wsProj=pid;S.project=proj||S.project;S.activeId=null;
+      S.module='workspace';S.wsView='all';
+      close();refreshFlow();renderWorkspace();
+      toast('Opened '+(proj?.code||proj?.title||'project'));
     });
     m.querySelectorAll('[data-pm-ms]').forEach(b=>b.onclick=()=>{const p=S.projects.find(x=>x.id===b.dataset.pmMs);if(p){close();openMilestonesModal(p)}});
     m.querySelectorAll('[data-pm-bk]').forEach(b=>b.onclick=()=>{close();openBackupModal(b.dataset.pmBk)});
@@ -6248,9 +6340,9 @@ function openAllProjectsModal(){
 /* ==================== UNIFIED HUBS (MERGED ACTIONS & NOTES) ==================== */
 let _wsRenderedIds=[];
 
-/** Standalone / reminder tasks shown under Hubs → Tasks (N/A project by default) */
+/** Standalone / reminder tasks shown under Workspace → Tasks (N/A project by default) */
 
-/** Left-menu pins for Hubs/Flows — projects + notes, max 5 */
+/** Left-menu pins for Workspace/Flows — projects + notes, max 5 */
 function getHubPins(){
   const raw=S.settings?.hubPins;
   return Array.isArray(raw)?raw.slice(0,5):[];
@@ -6732,15 +6824,11 @@ function getFilteredHubItems(){
 function getGroupInfo(t,mode){
   if(mode==='due'){
     const d=taskEffectiveDueDate(t);
-    if(!d)return{key:'nodue',label:'No Due Date',order:8,cls:''};
-    const td=now().slice(0,10),tm=dayOff(1),w7=dayOff(7);
-    if(d<td)return{key:'past',label:'Past due',order:1,cls:'overdue'};
-    if(d===td)return{key:'today',label:'Today',order:2,cls:'today'};
-    if(d===tm)return{key:'tomorrow',label:'Tomorrow',order:3,cls:''};
-    if(d<=w7)return{key:'week',label:'Within 7 days',order:4,cls:''};
-    if(d.slice(0,7)===td.slice(0,7))return{key:'month',label:'Future — This Month',order:5,cls:''};
-    if(d.slice(0,4)===td.slice(0,4))return{key:'year',label:'Future — This Year',order:6,cls:''};
-    return{key:'later',label:'Future — Next Year+',order:7,cls:''};
+    if(!d)return{key:'later',label:'Later / No date',order:3,cls:''};
+    const td=now().slice(0,10),w7=dayOff(7);
+    if(d<td)return{key:'overdue',label:'Overdue',order:1,cls:'overdue'};
+    if(d<=w7)return{key:'week',label:'This week',order:2,cls:'today'};
+    return{key:'later',label:'Later',order:3,cls:''};
   }
   if(mode==='status'){
     const m=Status.meta(t.fields?.status);
@@ -6790,24 +6878,43 @@ function renderHubRowHtml(t,depth,subCount=0){
   const subCollapsed=subCount>0&&!!getCollapsedHubSubs()[t.id];
   const subToggleHtml=subCount>0?`<button type="button" class="sl-sub-toggle" data-sub-toggle="${esc(t.id)}" aria-expanded="${subCollapsed?'false':'true'}" aria-label="${subCollapsed?'Show':'Hide'} ${subCount} sub-task${subCount>1?'s':''}" title="${subCollapsed?'Show':'Hide'} ${subCount} sub-task${subCount>1?'s':''}"><span aria-hidden="true">${subCollapsed?'▸':'▾'}</span><span>${subCount}</span></button>`:'';
   const rowTitleAttr=waitInfo.isWaiting?`title="${esc(waitInfo.label)}" aria-label="${esc((t.title||'Untitled')+' · '+waitInfo.label)}"`:'';
-  return`<div class="sl-row ${on?'on':''} ${done?'done':''} ${depth?'is-sub':''} ${waitInfo.isWaiting?'is-waiting':''}" data-open-task="${t.id}" role="button" tabindex="0" ${rowTitleAttr}>
-    <div class="sl-chk ${done?'done':''}" data-chk-task="${t.id}" role="checkbox" tabindex="0" aria-checked="${done?'true':'false'}" aria-label="Mark complete">${done?ico('check',12):''}</div>
-    <div class="sl-row-main">
-      <div class="sl-row-t" style="display:flex;align-items:center;gap:6px">${depth?'<span style="color:var(--text3)">↳</span>':''}${pr?.cls?`<span class="prio-dot ${pr.cls}" title="${pr.l} priority"></span>`:''}${t.emoji?`<span>${esc(t.emoji)}</span>`:''}<span data-row-title style="flex:1;min-width:0">${esc(t.title||'Untitled')}</span>${waitIco}</div>
-      <div class="sl-row-meta">
-        ${waitInfo.isWaiting?'':statusPill(t.fields?.status)}
-        ${waitInfo.isWaiting&&waitInfo.waitingFor?`<span class="pill pill-waiting">${ico('user',10)} ${esc(waitInfo.waitingFor)}</span>`:''}
-        ${waitInfo.isWaiting&&waitInfo.followUp?`<span style="color:${waitInfo.overdue?'var(--pc-clay,var(--orange))':(waitInfo.dueToday?'var(--pc-amber,var(--orange))':'#5B46C4')};font-weight:${waitInfo.overdue||waitInfo.dueToday?'700':'600'};display:inline-flex;align-items:center;gap:3px">${ico('cal',11)} Follow-up ${esc(waitInfo.followUp)}</span>`:''}
-        ${dueStr?`<span style="color:${!waitInfo.isWaiting&&od?'var(--pc-clay,var(--orange))':(!waitInfo.isWaiting&&isTodayDue?'var(--pc-amber,var(--orange))':'inherit')};font-weight:${!waitInfo.isWaiting&&(od||isTodayDue)?'700':'500'};display:inline-flex;align-items:center;gap:3px">${!waitInfo.isWaiting&&od?'! Overdue · ':''}${!waitInfo.isWaiting&&isTodayDue?'Today · ':''}${ico('cal',11)} ${esc(dueStr)}</span>`:''}
-        ${p?`<span class="pill pill-n">${ico('folder',11)} ${esc(p.code||p.title)}</span>`:''}
-        ${t.focus?`<span class="pill pill-p" title="Focus">★ Focus</span>`:''}
-        ${owners.length?`<span class="pill pill-b">${ico('user',10)} ${esc(owners[0])}${owners.length>1?' +'+(owners.length-1):''}</span>`:''}
-        ${tags.length?(()=>{const c=getTagColor(tags[0]);return`<span class="pill" style="background:${c}22;color:${c}">#${esc(tags[0])}${tags.length>1?' +'+(tags.length-1):''}</span>`})():''}
+
+  const whoHtml=owners.length?`<span class="pc-task-who" title="Owner">${ico('user',12)} ${esc(owners[0])}${owners.length>1?' +'+(owners.length-1):''}</span>`:'<span class="pc-task-who" style="opacity:.55">Unassigned</span>';
+  const whenCls=!waitInfo.isWaiting&&od?'is-overdue':(!waitInfo.isWaiting&&isTodayDue?'is-today':'');
+  const whenHtml=dueStr?`<span class="pc-task-when ${whenCls}">${ico('cal',12)} ${!waitInfo.isWaiting&&od?'Overdue · ':''}${!waitInfo.isWaiting&&isTodayDue?'Today · ':''}${esc(dueStr)}</span>`:'';
+
+  const cardCls=[
+    'pc-task-card','sl-row',
+    on?'on':'',
+    done?'done':'',
+    depth?'is-sub':'',
+    waitInfo.isWaiting?'is-waiting':'',
+    !waitInfo.isWaiting&&od?'is-overdue':'',
+    !waitInfo.isWaiting&&isTodayDue?'is-due-today':''
+  ].filter(Boolean).join(' ');
+
+  return`<div class="${cardCls}" data-open-task="${t.id}" role="button" tabindex="0" ${rowTitleAttr}>
+    <div class="pc-task-leading">
+      <div class="sl-chk ${done?'done':''}" data-chk-task="${t.id}" role="checkbox" tabindex="0" aria-checked="${done?'true':'false'}" aria-label="Mark complete">${done?ico('check',12):''}</div>
+    </div>
+    <div class="pc-task-body">
+      <div class="pc-task-title">
+        ${depth?'<span style="color:var(--text3)">↳</span>':''}
+        ${pr?.cls?`<span class="prio-dot ${pr.cls}" title="${pr.l} priority"></span>`:''}
+        ${t.emoji?`<span>${esc(t.emoji)}</span>`:''}
+        <span data-row-title>${esc(t.title||'Untitled')}</span>
+        ${waitIco}
+      </div>
+      <div class="pc-task-meta">
+        ${whoHtml}
+        ${whenHtml}
+        ${waitInfo.isWaiting&&waitInfo.waitingFor?`<span class="pill pill-waiting" style="font-weight:700;background:var(--amber-soft);color:var(--amber)">${ico('user',10)} Waiting on ${esc(waitInfo.waitingFor)}</span>`:''}
+        ${p?`<span class="pill pill-n" style="opacity:.7">${esc(p.code||'')}</span>`:''}
       </div>
     </div>
-    <div class="sl-row-right">
+    <div class="pc-task-trailing">
       ${subToggleHtml}
-      ${done?'':`<button type="button" class="pc-btn pc-btn--secondary pc-btn--sm pc-icon-btn sl-adv" data-adv-status="${t.id}" title="Advance status (Todo → In progress → Review → Done)" aria-label="Advance status">${ico('checkSq',14)}</button>`}
+      ${done?'':`<button type="button" class="pc-btn pc-btn--secondary pc-btn--sm pc-icon-btn sl-adv" data-adv-status="${t.id}" title="Advance status" aria-label="Advance status">${ico('checkSq',14)}</button>`}
     </div>
   </div>`;
 }
@@ -6865,7 +6972,7 @@ function paintHubListRows(listHost){
       description:hasFilter?'Clear your active filters or create a new item.':'Add an action or note to start your day.',
       actionId:'sl-empty-new',
       actionLabel:hasFilter?'Clear filters':'Add Today item'
-    }):`<div class="sl-empty-state"><div>Nothing here yet</div></div>`;
+    }):`<div class="pc-empty"><div class="pc-empty__icon">○</div><div class="pc-empty__title">Nothing here yet</div><div class="pc-empty__desc">Create a task to get started.</div><button type="button" class="pc-btn pc-btn--primary" id="sl-empty-new" style="margin-top:10px">Add item</button></div>`;
     listHost.querySelector('#sl-empty-new')?.addEventListener('click',()=>{
       if(hasFilter){S.wsTag='';S.wsProj='all';S.wsProjStatus='all';renderWorkspace()}
       else document.getElementById('sl-quick-add')?.focus();
@@ -6983,38 +7090,52 @@ function paintHubListRows(listHost){
       toast('Could not update task — restored');
     }
   });
-  listHost.querySelectorAll('[data-open-task]').forEach(r=>r.onclick=e=>{
+  listHost.querySelectorAll('[data-open-task]').forEach(r=>r.onclick=async e=>{
     const subTog=e.target.closest('[data-sub-toggle]');
     if(subTog){
-      e.stopPropagation();
+      e.stopPropagation();e.preventDefault();
       toggleCollapsedHubSub(subTog.getAttribute('data-sub-toggle'));
       paintHubListRows(listHost);
       return;
     }
     const adv=e.target.closest('[data-adv-status]');
     if(adv){
-      e.stopPropagation();
+      e.stopPropagation();e.preventDefault();
       advanceTaskStatus(adv.getAttribute('data-adv-status'));
       return;
     }
     const parentBtn=e.target.closest('[data-parent]');
     if(parentBtn){
-      e.stopPropagation();
+      e.stopPropagation();e.preventDefault();
       const parent=S.allTasks.find(x=>x.id===parentBtn.dataset.parent);
       if(parent)jumpToAction(parent);
       else toast('Parent note not found');
       return;
     }
     const id=r.dataset.openTask;
-    if(S.splitOpen&&isSplitSupported()&&S.splitActivePane==='right'){
-      S.splitRightId=id;
-      touchActiveWork(id);
-      renderWorkspace();
-      return;
-    }
+    if(!id)return;
+    e.stopPropagation();
+    // Preserve scroll position
+    const listBody=listHost.closest('.sl-list-body')||listHost;
+    const scrollTop=listBody.scrollTop||0;
     S.activeId=id;
-    touchActiveWork(id);
-    renderWorkspace();
+    try{await touchActiveWork(id)}catch(_){}
+    // Update selection highlight without full rebuild
+    listHost.querySelectorAll('.pc-task-card.on,.sl-row.on').forEach(el=>el.classList.remove('on'));
+    r.classList.add('on');
+    // Open detail pane directly
+    const det=document.getElementById('sl-detail');
+    if(det){
+      det.classList.remove('empty');
+      try{
+        await renderDetailPane(det,id);
+      }catch(err){
+        console.error('Failed to open task',err);
+        toast('Could not open item: '+(err&&err.message||'unknown'));
+      }
+    }
+    // Restore scroll
+    requestAnimationFrame(()=>{try{listBody.scrollTop=scrollTop}catch(_){}});
   });
 }
 
@@ -7175,7 +7296,7 @@ async function renderWorkspace(){
   }
 
   /* split-screen removed — never activate is-split */
-  if(S.splitOpen||S.splitRightId){S.splitOpen=false;S.splitRightId=null;S.splitActivePane='left'}
+  /* split state cleared */
   const splitActive=false;
   const curProjLabel=activeProj?activeProj.code:(S.wsProj==='projects'?'Projects':'All');
   const tagCounts=new Map();
@@ -7191,12 +7312,8 @@ async function renderWorkspace(){
     <aside class="sl-side ${S.railPinned?'pinned':''} ${S.drawerOpen?'open':''}">
       <button type="button" class="pc-btn pc-btn--ghost pc-icon-btn" id="sl-side-close" title="Close drawer" aria-label="Close drawer" style="display:none;align-self:flex-end;margin-bottom:4px">${ico('x',16)}</button>
       <div class="nav-sec-lbl sl-rail-hide">Workspace</div>
-      <div class="m3-split" id="sl-all-split" style="width:100%;margin-bottom:4px">
-        <button type="button" class="m3-split-main ${S.wsView==='all'?'on':''}" data-wsv="all" title="All Actions">${ico('checkSq',15)}<span class="sl-nav-txt">All Actions</span><span class="cnt sl-rail-hide" style="margin-left:auto">${openCount}</span></button>
-        <span class="m3-split-sep"></span>
-        <button type="button" class="m3-split-more" id="sl-all-add" title="Add Flow, Note, or Project" aria-label="Add Flow, Note, or Project" style="padding:6px 10px">${ico('plus',14)}</button>
-      </div>
-      <button type="button" class="sl-switch-btn" id="sl-switch-proj" title="Switch Project (Ctrl/Cmd+Shift+P)" aria-label="Switch Project">${ico('folder',15)}<span class="sl-nav-txt">Switch Project</span><span class="sl-switch-code">${esc(activeProj?activeProj.code:(S.wsProj==='projects'?'PRJ':'All'))}</span></button>
+      <div class="sl-nav-item ${S.wsView==='all'?'on':''}" data-wsv="all" title="All Actions" role="button" tabindex="0">${ico('checkSq',15)}<span class="sl-nav-txt">All Actions</span><span class="cnt">${openCount}</span></div>
+      <div class="sl-nav-item" id="sl-switch-proj" title="Switch Project" role="button" tabindex="0">${ico('folder',15)}<span class="sl-nav-txt">Projects</span><span class="cnt sl-rail-hide">${esc(activeProj?activeProj.code:'All')}</span></div>
       
       <div class="sl-nav-item ${S.wsView==='today'?'on':''}" data-wsv="today" title="Today" role="button" tabindex="0">${ico('cal',15)}<span class="sl-nav-txt">Today</span><span class="cnt ${overCount?'hot':''}">${todayCount}</span></div>
       <div class="sl-nav-item ${S.wsView==='followup'?'on':''}" data-wsv="followup" title="Follow-up: captures + in progress" role="button" tabindex="0">${ico('bell',15)}<span class="sl-nav-txt">Follow-up</span><span class="cnt ${followupCount?'hot':''}">${followupCount}</span></div>
@@ -7212,7 +7329,7 @@ async function renderWorkspace(){
     <section class="sl-list-pane">
       <div class="sl-list-head">
         <div class="sl-list-title">
-          <h2 style="flex-shrink:0">${esc(viewTitles[S.wsView]||'Hubs')}</h2>
+          <h2 style="flex-shrink:0">${esc(viewTitles[S.wsView]||'Workspace')}</h2>
           ${S.wsView==='today'?`<span class="sub" style="flex-shrink:0">${esc(todayLabel)}</span>`:''}
           ${S.wsView==='followup'?`<span class="sub" style="flex-shrink:0">Captures + in progress</span>`:''}
           <button type="button" class="pc-btn pc-btn--secondary pc-btn--sm hide-sm" id="sl-map-btn" title="Project Map" style="margin-left:auto;min-height:28px;padding:0 9px;font-size:11.5px;flex-shrink:0">Map</button>
@@ -7292,7 +7409,7 @@ async function renderWorkspace(){
   const createNewNote=async()=>{
     await quickCreateNote({title:'',due:S.wsView==='today'?now().slice(0,10):''});
   };
-  root.querySelector('#sl-all-add').onclick=e=>{
+  root.querySelector('#sl-all-add')?.addEventListener('click',e=>{
     e.stopPropagation();
     const pop=document.getElementById('inapp-pop');
     pop.innerHTML=`<div style="display:grid;gap:2px;min-width:176px">
@@ -7307,11 +7424,11 @@ async function renderWorkspace(){
     pop.querySelector('#sa-new-flow').onclick=async()=>{pop.hidden=true;S.drawerOpen=false;S.module='flows';await saveUI();render()};
     pop.querySelector('#sa-new-note').onclick=async()=>{pop.hidden=true;S.drawerOpen=false;await createNewNote()};
     pop.querySelector('#sa-new-proj').onclick=()=>{pop.hidden=true;S.drawerOpen=false;openNewProjectCenterModal()};
-  };
-  root.querySelector('#sl-tags-toggle').onclick=async()=>{S.tagsCollapsed=!S.tagsCollapsed;await saveUI();renderWorkspace()};
-  root.querySelector('#sl-side-bd').onclick=()=>{S.drawerOpen=false;renderWorkspace()};
-  root.querySelector('#sl-side-close').onclick=()=>{S.drawerOpen=false;renderWorkspace()};
-  root.querySelector('#cc-bd').onclick=()=>{S.commentsOpen=false;renderWorkspace()};
+  });
+  root.querySelector('#sl-tags-toggle')?.addEventListener('click',async()=>{S.tagsCollapsed=!S.tagsCollapsed;await saveUI();renderWorkspace()});
+  root.querySelector('#sl-side-bd')?.addEventListener('click',()=>{S.drawerOpen=false;renderWorkspace()});
+  root.querySelector('#sl-side-close')?.addEventListener('click',()=>{S.drawerOpen=false;renderWorkspace()});
+  root.querySelector('#cc-bd')?.addEventListener('click',()=>{S.commentsOpen=false;renderWorkspace()});
   root.querySelectorAll('[data-ws-tag]').forEach(el=>el.onclick=()=>{const tg=el.dataset.wsTag;S.wsTag=(S.wsTag===tg?'':tg);S.drawerOpen=false;renderWorkspace()});
   root.querySelectorAll('[data-wsv]').forEach(el=>el.onclick=async()=>{
     S.wsView=el.dataset.wsv;S.activeId=null;S.drawerOpen=false;
@@ -7320,7 +7437,7 @@ async function renderWorkspace(){
     if(el.dataset.wsv==='followup'){S.wsStatus='open';S.wsProj='all';S.wsTag=''}
     await saveUI();renderWorkspace();
   });
-  root.querySelector('#sl-switch-proj')?.addEventListener('click',()=>{S.drawerOpen=false;openProjectSwitcher()});
+  root.querySelector('#sl-switch-proj')?.addEventListener('click',()=>{S.drawerOpen=false;openProjectManager()});
   try{wireHubPinsNav(root)}catch(_){}
   root.querySelector('#sl-map-btn')?.addEventListener('click',()=>openProjectMap());
   root.querySelectorAll('[data-wsp]').forEach(el=>el.onclick=async()=>{
@@ -7398,39 +7515,7 @@ async function renderWorkspace(){
     };
   }
 
-  const srz=root.querySelector('#sl-split-resizer'),detRight=root.querySelector('#sl-detail-right');
-  if(splitActive&&srz&&detRight){
-    const setActiveSplitPane=pane=>{
-      S.splitActivePane=pane;
-      det?.classList.toggle('is-active-pane',pane==='left');
-      detRight.classList.toggle('is-active-pane',pane==='right');
-    };
-    det?.addEventListener('pointerdown',()=>setActiveSplitPane('left'));
-    detRight.addEventListener('pointerdown',()=>setActiveSplitPane('right'));
-    srz.onpointerdown=e=>{
-      e.preventDefault();srz.classList.add('drag');srz.setPointerCapture(e.pointerId);
-      const listPane=root.querySelector('.sl-list-pane');
-      const sidePane=root.querySelector('.sl-side');
-      const areaLeft=(sidePane?.offsetWidth||0)+(listPane?.offsetWidth||0);
-      const availW=Math.max(520,window.innerWidth-areaLeft);
-      const move=ev=>{
-        const rw=Math.max(260,window.innerWidth-ev.clientX);
-        const ratio=Math.min(0.75,Math.max(0.20,Math.round((rw/availW)*1000)/1000));
-        detRight.style.width=(ratio*100).toFixed(2)+'%';
-        S.splitRatio=ratio;
-      };
-      const up=()=>{
-        srz.classList.remove('drag');
-        window.removeEventListener('pointermove',move);
-        window.removeEventListener('pointerup',up);
-        saveUI();
-      };
-      window.addEventListener('pointermove',move);window.addEventListener('pointerup',up);
-    };
-    srz.ondblclick=()=>{
-      S.splitRatio=0.5;detRight.style.width='50%';saveUI();
-    };
-  }
+  /* split resizer / right pane logic removed */
 
   try{attachQuickAddAutocomplete(root.querySelector('#sl-quick-add'))}catch(_){}
   root.querySelector('#sl-quick-add').onkeydown=async e=>{
@@ -7459,7 +7544,7 @@ async function renderWorkspace(){
   };
 
   await renderDetailPane(det,S.activeId);
-  if(splitActive&&detRight)await renderDetailPane(detRight,S.splitRightId);
+  /* right pane render removed */
 }
 
 /* Note Toolbar — block-first + bold/italic + highlighters */
@@ -8636,24 +8721,14 @@ async function renderDetailPane(host,optTaskId){
   const owners=parseOwners(task.fields?.owner);
   const curStatusKey=Status.normalize(task.fields?.status||'01. Todo');
   const isFs=host.id==='dt-popout-host';
-  const isRightSplit=host.id==='sl-detail-right';
-  const sameTaskAsLeft=isRightSplit&&taskId===S.activeId;
-  const isReadOnly=false; /* split-screen removed */
+  const isReadOnly=false; /* split-screen removed — detail is always editable */
   const taskProj=task.projectId?S.projects.find(p=>p.id===task.projectId):null;
-  const showSplitBar=false;
 
   host.innerHTML=`
-    ${showSplitBar?`<div class="sl-split-pane-bar">
-      <span class="sl-split-pane-badge">${isRightSplit?'Right':'Left'} · ${esc(taskProj?.code||'Unassigned')}</span>
-      <span class="sl-split-pane-title">${esc(task.title||'Untitled')}</span>
-      <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" data-split-switch-proj style="min-height:22px;padding:0 6px;font-size:11px">Switch</button>
-      ${isRightSplit?`<button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="dt-split-close" title="Close split pane (Esc)" aria-label="Close split pane" style="min-height:22px;padding:0 6px;font-size:11px">✕</button>`:''}
-    </div>`:''}
-    ${isReadOnly?`<div class="sl-split-ro-banner" id="dt-ro-banner">🔒 Read-only (${sameTaskAsLeft?'Same item is open in left pane':'Low-end / Reduced-motion mode'})</div>`:''}
     <div class="sl-det-top">
       ${isFs
         ? `<button type="button" class="fn-btn danger" id="dt-del" title="Move to Recycle Bin" aria-label="Delete">${ico('trash',15)}</button>`
-        : `<button type="button" class="pc-btn pc-btn--ghost pc-btn--sm sl-det-back" id="dt-back" title="${S.returnTo?.module==='dashboard'?'Back to Home':'Back to list'}" ${S.returnTo?.module==='dashboard'?'style="display:inline-flex"':''}>${ico('chevL',15)}<span class="sl-det-back-lbl">${S.returnTo?.module==='dashboard'?'Home':'All Actions'}</span></button>`}
+        : `<button type="button" class="pc-btn pc-btn--ghost pc-btn--sm sl-det-back" id="dt-back" title="${S.returnTo?.module==='dashboard'?'Back to Home':'Back to Workspace'}" style="display:inline-flex">${ico('chevL',15)}<span class="sl-det-back-lbl">${S.returnTo?.module==='dashboard'?'Home':'Workspace'}</span></button>`}
       ${src==='flows'?`<button type="button" class="btn btn-s btn-sm" id="dt-jump">${ico('flow',14)} Flow Step ↗</button>`:''}
       ${task.parentTaskId?`<button type="button" class="btn btn-s btn-sm" id="dt-parent" title="Jump to parent note">${ico('note',14)} Parent Note ↗</button>`:''}
       ${host.id==='sl-detail'?`<button type="button" class="fn-btn" id="dt-popout" title="Edit in Full Screen" aria-label="Edit in Full Screen">${ico('extWin',15)}</button>`:''}
@@ -9984,8 +10059,8 @@ async function renderDetailPane(host,optTaskId){
   q('#dt-pin-note')&&(q('#dt-pin-note').onclick=pinNote);
   q('#dt-pin-note-top')&&(q('#dt-pin-note-top').onclick=pinNote);
   q('#dt-del').onclick=()=>confirmAction('Move to Recycle Bin',`Move <b>${esc(task.title||'this item')}</b> to Recycle Bin?`,async()=>{await dbDel('tasks',task.id);S.activeId=null;await refreshWorkspaceData();if(isFs)document.querySelector('#dt-fs-title-slot')?.closest('.modal')?.querySelector('#mx')?.click();else renderWorkspace();toast('Moved to Recycle Bin')},'Move to Bin');
-  host.querySelector('#dt-split-close')?.addEventListener('click',e=>{e.stopPropagation();closeSplitPane()});
-  host.querySelector('[data-split-switch-proj]')?.addEventListener('click',e=>{e.stopPropagation();S.splitActivePane=isRightSplit?'right':'left';openProjectSwitcher()});
+  /* dt-split-close removed */
+  /* data-split-switch-proj removed */
   const mobActBtn=host.querySelector('#dt-mob-actions');
   if(mobActBtn)mobActBtn.onclick=e=>{
     e.stopPropagation();
@@ -11838,7 +11913,7 @@ function ensureGlobalListeners(){
       if(!document.getElementById('modal').hidden){document.getElementById('modal').hidden=true;return}
       if(document.getElementById('rem-bar').classList.contains('show')){document.getElementById('rem-bar').classList.remove('show');return}
       if(S.module==='workspace'&&S.commentsOpen){S.commentsOpen=false;syncChrome();renderWorkspace();return}
-      if(S.module==='workspace'&&S.splitOpen){await closeSplitPane();return}
+      /* split removed */
     }
     const tag=document.activeElement?.tagName;const typing=(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||document.activeElement?.isContentEditable);
     if(typing)return;
@@ -12086,7 +12161,7 @@ function renderFlows(){
       </div>
       <div class="sl-sec sl-rail-hide"><span>Flows (${esc(S.project.code)})</span><button type="button" class="btn btn-s btn-xs" id="fl-left-new-flow" style="min-height:22px;padding:0 7px;font-size:10.5px">${ico('plus',11)} Flow</button></div>
       ${(S.diagrams||[]).length?(S.diagrams||[]).map(d=>`<div class="sl-nav-item sl-rail-hide ${S.diagram?.id===d.id?'on':''}" data-fl-sw="${d.id}" title="${esc(d.title||'Walkthrough')}">${ico('flow',14)}<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(d.title||'Walkthrough')}</span><button type="button" class="pc-inline-icon-btn" data-fl-ren="${d.id}" title="Rename flow" aria-label="Rename">✎</button><button type="button" class="pc-inline-icon-btn pc-inline-icon-btn--danger" data-fl-del="${d.id}" title="Move flow to Recycle Bin" aria-label="Delete flow">${ico('x',14)}</button></div>`).join(''):'<div class="sc-empty sl-rail-hide" style="padding:4px 10px;font-size:11px;color:var(--text3)">No flows yet — click +</div>'}
-      <button type="button" class="sl-switch-btn" id="fl-switch-proj" title="Switch Project (Ctrl/Cmd+Shift+P)" aria-label="Switch Project">${ico('folder',15)}<span class="sl-nav-txt">Switch Project</span><span class="sl-switch-code">${esc(S.project?.code||'PRJ')}</span></button>
+      <button type="button" class="sl-switch-btn" id="fl-switch-proj" title="Projects (Ctrl/Cmd+Shift+P)" aria-label="Switch Project">${ico('folder',15)}<span class="sl-nav-txt">Switch Project</span><span class="sl-switch-code">${esc(S.project?.code||'PRJ')}</span></button>
       ${typeof renderHubPinsNavHtml==='function'?renderHubPinsNavHtml('flows'):''}
 
     </aside>
@@ -12843,7 +12918,7 @@ function openNodeDrawer(node){
   body.querySelectorAll('[data-rmi]').forEach(b=>b.onclick=async()=>{const cur=live();cur.indicators.splice(+b.dataset.rmi,1);await save();openNodeDrawer(live())});
   const renderTodos=()=>{
     const box=body.querySelector('#dn-todos');node.todos=node.todos||[];
-    box.innerHTML=node.todos.map((td,i)=>`<div style="border:1px solid var(--line);border-radius:8px;padding:6px;margin-bottom:6px;background:${td.done?'var(--subtle)':'var(--card)'}"><div style="display:flex;gap:6px;align-items:center"><input type="checkbox" ${td.done?'checked':''} data-done="${i}"/><input class="inp" style="flex:1;min-height:26px;font-size:12px" value="${esc(td.text||'')}" data-txt="${i}"/><button type="button" class="btn btn-g btn-sm" data-open-a="${i}" title="Open in Hubs">↗</button><button type="button" class="btn btn-g btn-sm" data-rmt="${i}">✕</button></div><div style="display:flex;gap:4px;margin-top:4px"><input class="inp" style="flex:1;min-height:26px;font-size:11px" placeholder="Owner (A; B)" value="${esc(td.owner||'')}" data-own="${i}"/><button type="button" class="sub-mini-in" data-due-b="${i}">${esc(td.due||'Due')}</button></div></div>`).join('');
+    box.innerHTML=node.todos.map((td,i)=>`<div style="border:1px solid var(--line);border-radius:8px;padding:6px;margin-bottom:6px;background:${td.done?'var(--subtle)':'var(--card)'}"><div style="display:flex;gap:6px;align-items:center"><input type="checkbox" ${td.done?'checked':''} data-done="${i}"/><input class="inp" style="flex:1;min-height:26px;font-size:12px" value="${esc(td.text||'')}" data-txt="${i}"/><button type="button" class="btn btn-g btn-sm" data-open-a="${i}" title="Open in Workspace">↗</button><button type="button" class="btn btn-g btn-sm" data-rmt="${i}">✕</button></div><div style="display:flex;gap:4px;margin-top:4px"><input class="inp" style="flex:1;min-height:26px;font-size:11px" placeholder="Owner (A; B)" value="${esc(td.owner||'')}" data-own="${i}"/><button type="button" class="sub-mini-in" data-due-b="${i}">${esc(td.due||'Due')}</button></div></div>`).join('');
     box.querySelectorAll('[data-done]').forEach(el=>el.onchange=async()=>{node.todos[+el.dataset.done].done=el.checked;await syncWalkTodoToTask(node,node.todos[+el.dataset.done]);await save();renderTodos();window._paintFlowSubTasks?.()});
     box.querySelectorAll('[data-txt]').forEach(el=>el.onchange=async()=>{node.todos[+el.dataset.txt].text=el.value;await syncWalkTodoToTask(node,node.todos[+el.dataset.txt]);await save();window._paintFlowSubTasks?.()});
     box.querySelectorAll('[data-own]').forEach(el=>el.onchange=async()=>{node.todos[+el.dataset.own].owner=el.value;await syncWalkTodoToTask(node,node.todos[+el.dataset.own]);await save();window._paintFlowSubTasks?.()});
@@ -13914,6 +13989,12 @@ function renderSettings(){
             </div>
           </div>
         </div>
+        <div class="set-inset-row">
+          <div style="flex:1"><div style="font-size:13.5px;font-weight:600">In-app reminder popup</div><div style="font-size:12px;color:var(--text2)">Show the floating reminder bar for due and follow-up items</div></div>
+          <button type="button" class="pc-switch" id="set-inapp-rem" aria-pressed="${S.settings.inAppRemindersEnabled!==false}" style="width:48px;height:28px;border-radius:14px;border:1px solid var(--line);background:${S.settings.inAppRemindersEnabled!==false?'var(--brand)':'var(--subtle)'};position:relative">
+            <span style="position:absolute;top:3px;${S.settings.inAppRemindersEnabled!==false?'right:3px':'left:3px'};width:20px;height:20px;border-radius:50%;background:#fff;transition:all .15s"></span>
+          </button>
+        </div>
         <div class="set-inset-row" style="flex-direction:column;align-items:stretch;gap:10px">
           <div>
             <div style="font-size:13.5px;font-weight:600">Accent Palette</div>
@@ -13973,7 +14054,7 @@ function renderSettings(){
           <div style="flex:1"><div style="font-size:13.5px;font-weight:600">Launch page</div><div style="font-size:12px;color:var(--text2)">Shown after open or unlock when there is no previous working page. Locking mid-session returns you to the page you left.</div></div>
           <select class="pc-select" id="set-launch-mod" style="width:140px">
             <option value="dashboard" ${(S.settings.launchModule||'dashboard')==='dashboard'?'selected':''}>Home</option>
-            <option value="workspace" ${S.settings.launchModule==='workspace'?'selected':''}>Hubs</option>
+            <option value="workspace" ${S.settings.launchModule==='workspace'?'selected':''}>Workspace</option>
             <option value="flows" ${S.settings.launchModule==='flows'?'selected':''}>Flows</option>
           </select>
         </div>
@@ -14029,7 +14110,7 @@ function renderSettings(){
     detailHtml=`
       <div class="set-inset-group">
         <div class="set-inset-row" style="flex-direction:column;align-items:stretch">
-          <div style="font-size:12px;color:var(--text2);margin-bottom:10px">Available across Hubs, Notes, and inline #tag autocomplete.</div>
+          <div style="font-size:12px;color:var(--text2);margin-bottom:10px">Available across Workspace, Notes, and inline #tag autocomplete.</div>
           <div id="set-tags" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px"></div>
           <div style="display:flex;gap:8px;align-items:center"><input class="pc-input" id="set-tag-new" placeholder="New tag name"/><button type="button" class="pc-btn pc-btn--primary pc-btn--sm" id="set-tag-add">Add Tag</button></div>
         </div>
@@ -14110,7 +14191,7 @@ function renderSettings(){
     detailHtml=`
       <div class="set-inset-group">
         <div class="set-inset-row" style="flex-direction:column;align-items:flex-start;gap:8px">
-          <div style="font-size:14px;font-weight:800">PocketCards — Hubs &amp; Flows (${esc(appVersionLabel())})</div>
+          <div style="font-size:14px;font-weight:800">PocketCards — Workspace &amp; Flows (${esc(appVersionLabel())})</div>
           <div style="font-size:12.5px;color:var(--text2)">Copyright © 2026 <strong>Mr H</strong> · Licensed under the <strong>MIT License</strong></div>
           <div style="padding:10px 12px;border-radius:12px;background:var(--md-secondary-container);color:var(--md-on-secondary-container);font-size:12.5px;font-weight:600;line-height:1.5;width:100%">PocketCards is a personal, local-first utility built for individual workflow use. It stores data only on this device (IndexedDB). It is provided as-is with no support, no uptime commitment, and no warranty of any kind.</div>
         </div>
@@ -14198,6 +14279,16 @@ function renderSettings(){
       root.querySelector('#set-theme-dark')?.addEventListener('click',async()=>{
         S.settings.theme='dark';applyTheme('dark');await saveSettings({theme:'dark'});syncChrome();renderSettings();
       });
+      root.querySelector('#set-inapp-rem')?.addEventListener('click',async()=>{
+        S.settings.inAppRemindersEnabled=!(S.settings.inAppRemindersEnabled!==false);
+        await saveSettings({inAppRemindersEnabled:S.settings.inAppRemindersEnabled});
+        if(S.settings.inAppRemindersEnabled===false){
+          document.getElementById('rem-bar')?.classList.remove('show');
+        }else{
+          try{await renderRemBarSummary()}catch(_){}
+        }
+        renderSettings();
+      });
       root.querySelectorAll('[data-set-palette]').forEach(b=>b.onclick=async()=>{
         const pal=b.dataset.setPalette||'default';
         S.settings.palette=pal;
@@ -14235,7 +14326,7 @@ function renderSettings(){
         const v=e.target.value;
         if(!['dashboard','workspace','flows'].includes(v))return;
         S.settings.launchModule=v;await saveSettings();
-        const labels={dashboard:'Home',workspace:'Hubs',flows:'Flows'};
+        const labels={dashboard:'Home',workspace:'Workspace',flows:'Flows'};
         toast('Launch page: '+(labels[v]||v));
       });
     }else if(sec==='milestones'){
@@ -14397,7 +14488,7 @@ function initChromeIcons(){
   const fnav=document.getElementById('float-nav');
   if(fnav){
     const d=fnav.querySelector('[data-mod="dashboard"]');if(d)d.innerHTML=`${ico('dash',14)} Home`;
-    const w=fnav.querySelector('[data-mod="workspace"]');if(w)w.innerHTML=`${ico('hub',14)} Hubs`;
+    const w=fnav.querySelector('[data-mod="workspace"]');if(w)w.innerHTML=`${ico('hub',14)} Workspace`;
     const fl=fnav.querySelector('[data-mod="flows"]');if(fl)fl.innerHTML=`${ico('flow',14)} Flows`;
     const nc=fnav.querySelector('#nav-comments');if(nc)nc.innerHTML=ico('comment',15);
     const nr=fnav.querySelector('#nav-reminders');
@@ -14409,9 +14500,9 @@ function initChromeIcons(){
   const bnav=document.getElementById('bnav');
   if(bnav){
     const d=bnav.querySelector('[data-mod="dashboard"]');if(d)d.innerHTML=`${ico('dash',17)}<span>Home</span>`;
-    const w=bnav.querySelector('[data-mod="workspace"]');if(w)w.innerHTML=`${ico('hub',17)}<span>Hubs</span>`;
+    const w=bnav.querySelector('[data-mod="workspace"]');if(w)w.innerHTML=`${ico('hub',17)}<span>Workspace</span>`;
     const fl=bnav.querySelector('[data-mod="flows"]');if(fl)fl.innerHTML=`${ico('flow',17)}<span>Flows</span>`;
-    /* Settings lives in profile menu; bottom nav is Home / Hubs / Flows */
+    /* Settings lives in profile menu; bottom nav is Home / Workspace / Flows */
 
   }
   initM3Tooltips();
@@ -14465,6 +14556,10 @@ function backupNudgeReason(){
   return 'Last backup is over 14 days old.';
 }
 function syncChrome(){
+  // Highlight current module in nav
+  document.querySelectorAll('[data-mod]').forEach(b=>{
+    b.classList.toggle('on', b.dataset.mod===S.module);
+  });
   const fab=document.getElementById('quick-note-fab');
   if(fab)fab.hidden=true;
 
@@ -14584,7 +14679,7 @@ function openTutorialModal(){
         <div>The dashboard shows active projects ordered by started status, then most recently modified. Use the <b>Manage</b> button to open Project Manager and create or edit projects.</div>
       </div>
       <div class="set-card" style="padding:12px 14px">
-        <div style="font-weight:800;color:var(--text);margin-bottom:4px">2. Hubs — Projects & Notes</div>
+        <div style="font-weight:800;color:var(--text);margin-bottom:4px">2. Workspace — Projects & Notes</div>
         <div>Create projects from the <b>All Actions | +</b> button or the <b>Project Manager</b> (split button next to My Projects). <b>All Actions</b> shows every item including unassigned notes. <b>My Projects</b> shows only items assigned to a project. New notes are unassigned by default unless you create them while a project is selected. Unassigned notes show <b>N/A</b> in the project dropdown. Sub-tasks show a <b>Parent Note ↗</b> link that jumps to the parent. Pin key items to <b>Shortcuts</b> with ★.</div>
       </div>
       <div class="set-card" style="padding:12px 14px">
@@ -14949,7 +15044,9 @@ async function renderDashboard(){
     const rDue=(rt.fields?.dueDate||'').slice(0,10);
     const rTm=(rt.fields?.dueTime||'').slice(0,5);
     const rSt=rt.fields?.status||'01. Todo';
-    const rMeta=[rSt,rDue?(rDue===todayYmd?'Today':rDue)+(rTm?' · '+rTm:''):'No due date',rt.assignee||rt.waitingFor?'@'+(rt.assignee||rt.waitingFor):''].filter(Boolean).join(' · ');
+    const rOwner=(rt.fields?.owner||'').split(/[,;]/)[0].trim()||'Unassigned';
+    const rWhen=rDue?(rDue===todayYmd?'Today':rDue)+(rTm?' · '+rTm:''):'No due date';
+    const rMeta=[rOwner, rWhen, rSt].filter(Boolean).join(' · ');
     const isFlowResume=resumeItem.kind==='Flow'&&resumeItem.node;
     nextHtml=`<section class="dash-next v95-next" id="dash-sec-next" aria-label="Next action">
       <div class="nx-body">
@@ -14972,10 +15069,10 @@ async function renderDashboard(){
       <div class="nx-body">
         <div class="v95-next-pills"><span class="nx-label">NEXT</span></div>
         <div class="nx-title c-title">You're clear for now</div>
-        <div class="nx-meta">Capture an action or open Hubs to plan your next block.</div>
+        <div class="nx-meta">Capture an action or open Workspace to plan your next block.</div>
       </div>
       <div class="nx-actions">
-        <button type="button" class="pc-btn pc-btn--primary" id="dash-next-hubs">Open Hubs</button>
+        <button type="button" class="pc-btn pc-btn--primary" id="dash-next-hubs">Open Workspace</button>
         <button type="button" class="pc-btn pc-btn--secondary" id="dash-cap-now">${ico('plus',14)} Capture</button>
       </div>
     </section>`;
@@ -15128,6 +15225,42 @@ async function renderDashboard(){
   const queueCount=qTab==='today'?todayItems.length:(qTab==='date'?dateItems.length:(qTab==='focus'?focusItems.length:(qTab==='wait'?waitItems.length:summary.total)));
   const refreshSvg='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>';
 
+
+  // Project Health cards (started first, then recently modified)
+  const projHealth = (S.projects||[]).map(p=>{
+    const pts = (S.allTasks||[]).filter(t=>t.projectId===p.id && !isTaskDone(t));
+    const open = pts.length;
+    const nextDue = pts.map(t=>(t.fields?.dueDate||'')).filter(Boolean).sort()[0]||'';
+    const owners = [...new Set(pts.flatMap(t=>parseOwners(t.fields?.owner||'')))].slice(0,2);
+    const started = (p.status||'active')==='active' || open>0;
+    return {p, open, nextDue, owners, started, updated: p.updatedAt||p.createdAt||''};
+  }).sort((a,b)=>{
+    if(a.started!==b.started) return a.started?-1:1;
+    return String(b.updated).localeCompare(String(a.updated));
+  }).slice(0,6);
+
+  const projHealthHtml = projHealth.length ? `
+    <section class="v95-panel" id="dash-sec-projects" aria-label="Project Health" style="margin-bottom:14px">
+      <div class="v95-panel-hd" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <strong>Project Health</strong>
+        <button type="button" class="pc-btn pc-btn--ghost pc-btn--sm" id="dash-manage-projects">Manage</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px">
+        ${projHealth.map(({p,open,nextDue,owners})=>`
+          <button type="button" class="dash-proj-card" data-open-proj="${esc(p.id)}" style="text-align:left;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface);cursor:pointer">
+            <div style="font-size:11px;font-weight:700;color:var(--brand);margin-bottom:2px">${esc(p.code||'')}</div>
+            <div style="font-weight:650;font-size:14px;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.title||'Untitled')}</div>
+            <div style="font-size:12px;color:var(--text2);display:flex;flex-wrap:wrap;gap:6px">
+              <span>${open} open</span>
+              ${nextDue?`<span style="font-weight:600">· next ${esc(nextDue)}</span>`:''}
+              ${owners.length?`<span>· ${esc(owners.join(', '))}</span>`:''}
+            </div>
+          </button>
+        `).join('')}
+      </div>
+    </section>
+  ` : '';
+
   if(_dashGen!==renderDashboard._gen)return;
 
   root.innerHTML=`<div class="dash-shell v95-shell">
@@ -15159,6 +15292,13 @@ async function renderDashboard(){
           <span class="v95-kpi-lbl">Waiting</span>
         </button>
       </div>
+      <div class="dash-primary-cta" style="display:flex;gap:10px;margin:4px 0 14px;flex-wrap:wrap">
+        <button type="button" class="pc-btn pc-btn--primary" id="dash-open-today" style="min-height:44px">${ico('checkSq',16)} Open Today Workspace</button>
+        <button type="button" class="pc-btn pc-btn--secondary" id="dash-open-overdue" style="min-height:44px">Open Overdue</button>
+      </div>
+      
+
+      ${projHealthHtml}
 
       <div class="v95-bento">
         <section class="v95-panel v95-cal-panel" id="dash-sec-calendar" aria-label="Calendar">
@@ -15266,7 +15406,7 @@ async function renderDashboard(){
   });
   root.querySelector('#dash-cap-now')?.addEventListener('click',()=>openQuickCapturePopup(addTargetDate));
 
-  // KPI strip: Overdue -> all, Today -> today + reset selectedDate, Waiting -> wait
+  // KPI strip: filter dashboard; long-press / CTA buttons jump to Workspace
   root.querySelectorAll('[data-signal]').forEach(b=>{
     b.addEventListener('click',()=>{
       const sig=b.dataset.signal;
@@ -15275,6 +15415,25 @@ async function renderDashboard(){
       else if(sig==='waiting'){S.dashQueueTab='wait'}
       hubApi.scheduleRender(renderDashboard);
     });
+  });
+  root.querySelector('#dash-open-today')?.addEventListener('click',async()=>{
+    S.module='workspace';S.wsView='today';S.wsProj='all';S.activeId=null;
+    await saveUI();render();
+  });
+  root.querySelector('#dash-open-overdue')?.addEventListener('click',async()=>{
+    S.module='workspace';S.wsView='overdue';S.wsProj='all';S.activeId=null;
+    await saveUI();render();
+  });
+  root.querySelectorAll('[data-open-proj]').forEach(b=>b.addEventListener('click',async()=>{
+    const pid=b.dataset.openProj;
+    if(!pid)return;
+    S.module='workspace';S.wsView='all';S.wsProj=pid;S.activeId=null;
+    const proj=S.projects.find(p=>p.id===pid);
+    if(proj)S.project=proj;
+    await saveUI();render();
+  }));
+  root.querySelector('#dash-manage-projects')?.addEventListener('click',()=>{
+    if(typeof openProjectManager==='function')openProjectManager();
   });
 
   // Calendar controls
@@ -15464,7 +15623,7 @@ async function renderDashboard(){
         <h2 style="font-family:var(--font-serif);font-weight:500;margin:0 0 8px">Home could not load</h2>
         <p style="color:var(--text2);font-size:14px;line-height:1.5;margin:0 0 16px">${esc(String(err&&err.message||err||'Unknown error'))}</p>
         <button type="button" class="btn btn-p" id="dash-retry">Try again</button>
-        <button type="button" class="btn btn-s" id="dash-goto-hubs" style="margin-left:8px">Open Hubs</button>
+        <button type="button" class="btn btn-s" id="dash-goto-hubs" style="margin-left:8px">Open Workspace</button>
       </div></div>`;
       root.querySelector('#dash-retry')?.addEventListener('click',()=>renderDashboard());
       root.querySelector('#dash-goto-hubs')?.addEventListener('click',async()=>{S.module='workspace';await saveUI();render()});
@@ -15631,7 +15790,7 @@ window.closeGlobalSideSheet=closeGlobalSideSheet;
 window.dbAll=dbAll;
 window.dbGet=dbGet;
 window.hardDel=hardDel;
-window.isSplitSupported=isSplitSupported;
+/* window.isSplitSupported removed */
 window.dbPut=dbPut;
 window.dbAtomicBatch=dbAtomicBatch;
 window.openDB=openDB;
