@@ -203,13 +203,13 @@
 
   /* Night mode via explicit toggle OR system preference when not overridden */
   html[data-theme="dark"] {
-    --pc-ink: oklch(95% 0.006 162);
-    --pc-ink-2: oklch(82% 0.01 162);
-    --pc-ink-3: oklch(70% 0.01 162);
-    --pc-paper: oklch(16.5% 0.008 162);
-    --pc-surface: oklch(21.5% 0.01 162);
-    --pc-surface-med: oklch(26% 0.011 162);
-    --pc-surface-high: oklch(31% 0.012 162);
+    --pc-ink: oklch(96.5% 0.005 162);
+    --pc-ink-2: oklch(86% 0.008 162);
+    --pc-ink-3: oklch(72% 0.01 162);
+    --pc-paper: oklch(14.5% 0.01 162);
+    --pc-surface: oklch(19% 0.012 162);
+    --pc-surface-med: oklch(24% 0.012 162);
+    --pc-surface-high: oklch(29.5% 0.013 162);
     --pc-line: color-mix(in oklch, var(--pc-ink) 14%, transparent);
     --pc-line-strong: color-mix(in oklch, var(--pc-ink) 26%, transparent);
     --pc-chip-bg: oklch(26.5% 0.01 162);

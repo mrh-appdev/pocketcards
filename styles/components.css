@@ -977,7 +977,8 @@
   .v95-kpi--td.on{background:#fff7e8;border-color:rgba(146,86,20,.3)}
   .v95-kpi--wait .sg-n{color:#5a3f96}
   .v95-kpi--wait.on{background:#f6f4fc;border-color:rgba(124,92,191,.32);box-shadow:inset 3px 0 0 #7c5cbf}
-  .v95-bento{display:grid;grid-template-columns:minmax(320px,370px) minmax(0,1fr);gap:18px;align-items:start;min-width:0}
+  .v95-bento{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%;min-width:0}
+  .v95-cal-panel,.v95-queue-panel,#dash-sec-projects{width:100%;max-width:100%;box-sizing:border-box}
   .v95-panel{border:1px solid rgba(203,213,225,.68);border-radius:16px;background:var(--surface);padding:14px 16px;display:flex;flex-direction:column;gap:12px;min-width:0;contain:layout style}
   .v95-panel-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
   .v95-cal-nav{display:flex;align-items:center;gap:4px}
@@ -1044,7 +1045,7 @@
   /* PC (>= 1120px): 3-Column Bento + Docked Sticky Columns + Top-Bar Triggers */
   @media (min-width: 1120px){
     .v95-dash-main{width:100%!important;max-width:1100px!important;margin-inline:auto!important}
-    .v95-bento{grid-template-columns:minmax(300px,360px) minmax(0,1fr);gap:18px}
+    .v95-bento{grid-template-columns:minmax(0,1fr);gap:18px}
     .v95-cal-panel{position:static;transform:none}
     .v95-comments-panel{display:none!important}
     .v95-pc-map-btn,.v95-pc-hub-btn{display:inline-flex}
@@ -1053,7 +1054,7 @@
   /* Tablet landscape (horizontal): 2-column bento — calendar | queue */
   @media (min-width: 768px) and (max-width: 1119px) and (orientation: landscape){
     .v95-dash-main{width:100%!important;max-width:100%!important;margin-inline:0!important;box-sizing:border-box}
-    .v95-bento{grid-template-columns:minmax(260px,320px) minmax(0,1fr)!important;gap:14px;width:100%}
+    .v95-bento{grid-template-columns:minmax(0,1fr)!important;gap:14px;width:100%}
     .v95-cal-panel{position:static;transform:none}
     .v95-comments-panel{display:none!important} /* keep two columns clean on iPad landscape */
     .global-side-sheet.rem-hub-sheet{width:min(480px,92vw)!important}
@@ -3558,4 +3559,9 @@ button.pc-btn,
   .v95-top-sub{ font-size: 12px; }
   .v95-topbar{ align-items: flex-start; }
   .v95-kpi{ min-height: 56px; }
+}
+
+@media (max-width:1023px){
+  .v95-bento{display:flex!important;flex-direction:column!important;grid-template-columns:none!important}
+  .v95-cal-panel,.v95-queue-panel,#dash-sec-projects{width:100%!important;grid-column:auto!important}
 }
